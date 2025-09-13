@@ -101,7 +101,8 @@
       align-items: center;
       gap: 16px;
       position: relative;
-      min-width: 280px;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
     
     .user-avatar {
@@ -678,6 +679,22 @@
       font-size: 13px;
       border-width: 1px;
     }
+
+    /* Copyright Footer */
+    .copyright-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      margin-top: 24px;
+      text-align: center;
+    }
+    
+    .copyright-footer p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+      font-weight: 500;
+    }
   </style>
 </head>
 <body>
@@ -965,5 +982,10 @@
       });
     });
   </script>
+
+  <!-- Copyright Footer -->
+  <div class="copyright-footer">
+    <p>&copy; WATCHER Copyright 2025 v1.0</p>
+  </div>
 </body>
 </html>
