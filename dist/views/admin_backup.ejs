@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Backup Management — WATCHER</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { 
+      --bg:#0a0a0a; 
+      --surface:#111111; 
+      --surface-elevated:#1a1a1a;
+      --txt:#ffffff; 
+      --txt-secondary:#a0a0a0; 
+      --txt-muted:#666666; 
+      --border:#2a2a2a; 
+      --border-light:#333333;
+      --primary:#3b82f6; 
+      --primary-hover:#2563eb;
+      --secondary:#374151; 
+      --success:#10b981; 
+      --warning:#f59e0b; 
+      --danger:#ef4444; 
+      --danger-hover:#dc2626;
+      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius:8px;
+      --radius-lg:12px;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+      background:var(--bg); 
+      color:var(--txt); 
+      margin:0; 
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px;
+    }
+    
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .logo-container {
+      margin-bottom: 8px;
+    }
+    
+    .logo {
+      height: 32px;
+      width: auto;
+      filter: brightness(0) invert(1); /* Make logo white */
+    }
+    
+    .header-info h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .header-info .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    /* User Profile Section */
+    .user-profile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      min-width: 280px;
+    }
+    
+    .user-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .user-avatar:hover {
+      background: var(--primary-hover);
+      transform: scale(1.05);
+    }
+    
+    .user-info {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .user-name {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .user-role {
+      margin: 0;
+      font-size: 14px;
+    }
+    
+    .role-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .role-badge.standard {
+      background: var(--secondary);
+      color: var(--txt);
+    }
+    
+    .role-badge.premium {
+      background: var(--warning);
+      color: white;
+    }
+    
+    .role-badge.admin {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .user-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      min-width: 200px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.2s;
+      z-index: 1000;
+    }
+    
+    .user-profile:hover .user-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    
+    .dropdown-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    
+    .dropdown-header .user-name {
+      margin: 0 0 2px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .dropdown-header .user-email {
+      margin: 0;
+      font-size: 12px;
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-menu {
+      padding: 8px 0;
+    }
+    
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      color: var(--txt);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background 0.2s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+    }
+    
+    .dropdown-item:hover {
+      background: var(--border);
+    }
+    
+    .dropdown-item.admin {
+      color: var(--danger);
+    }
+    
+    .dropdown-item.logout {
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+    
+    /* Main Content */
+    .main {
+      padding: 2rem 0;
+    }
+    
+    .page-title {
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 2rem;
+      color: var(--txt);
+    }
+    
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--txt);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .card-title .icon {
+      font-size: 1.5rem;
+    }
+    
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: #059669;
+    }
+    
+    .btn-warning {
+      background: var(--warning);
+      color: white;
+    }
+    
+    .btn-warning:hover {
+      background: #d97706;
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+    
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--txt);
+    }
+    
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+    
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      gap: 1.5rem;
+    }
+    
+    .grid-2 {
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+    
+    .grid-3 {
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+    
+    /* Stats */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: var(--surface-elevated);
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+      color: var(--txt-secondary);
+      font-size: 0.875rem;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    
+    /* Status Messages */
+    .status-message {
+      padding: 1rem;
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      display: none;
+    }
+    
+    .status-success {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+    
+    .status-error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+    
+    .status-warning {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid var(--warning);
+      color: var(--warning);
+    }
+    
+    /* Loading States */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Tables */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    
+    .table th,
+    .table td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .table th {
+      background: var(--surface-elevated);
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .table td {
+      color: var(--txt-secondary);
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .user-profile {
+        flex-direction: column;
+        text-align: center;
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      /* Fix user dropdown positioning on mobile */
+      .user-dropdown {
+        right: auto;
+        left: 0;
+        width: 100%;
+        min-width: auto;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+      }
+      
+      .btn {
+        justify-content: center;
+      }
+      
+      .stat-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 12px;
+      }
+      
+      .header {
+        padding: 16px 0;
+        margin-bottom: 16px;
+      }
+      
+      .user-profile {
+        padding: 16px;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+      
+      .user-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+      }
+      
+      .page-title {
+        font-size: 1.5rem;
+      }
+      
+      .stat-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+      
+      .stat-card {
+        padding: 1rem;
+      }
+      
+      .stat-value {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="header-info">
+            <div class="logo-container">
+              <img src="/logo.svg" alt="WATCHER" class="logo" />
+            </div>
+            <p class="subtitle">Database backup and restore management</p>
+          </div>
+        </div>
+        
+        <!-- User Profile Section -->
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+          </div>
+          
+          <div class="user-info">
+            <h3 class="user-name"><%= (user && user.username) || 'User' %></h3>
+            <p class="user-role">
+              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+              </span>
+            </p>
+          </div>
+          
+          <!-- User Dropdown -->
+          <div class="user-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+              <div class="user-name"><%= (user && user.username) || 'User' %></div>
+              <div class="user-email"><%= (user && user.email) || '—' %></div>
+            </div>
+            
+            <div class="dropdown-menu">
+              <a href="/keywords" class="dropdown-item">
+                <span>🏠</span>
+                Home
+              </a>
+              
+              <a href="/user-profile" class="dropdown-item">
+                <span>👤</span>
+                Profile Settings
+              </a>
+              
+              <% if (user && user.role === 'admin') { %>
+              <a href="/admin" class="dropdown-item admin">
+                <span>⚙️</span>
+                Admin Panel
+              </a>
+              <a href="/admin/backup" class="dropdown-item admin">
+                <span>💾</span>
+                Backup Management
+              </a>
+              <a href="/admin/api-keys" class="dropdown-item admin">
+                <span>🔑</span>
+                API Keys
+              </a>
+              <div class="dropdown-separator"></div>
+              <% } %>
+              
+              <a href="/cron-editor" class="dropdown-item">
+                <span>🎯</span>
+                Sniper Configuration
+              </a>
+              
+              <a href="/telegram-config" class="dropdown-item">
+                <span>📱</span>
+                Telegram Setup
+              </a>
+              
+              <a href="/logs" class="dropdown-item">
+                <span>📜</span>
+                View Logs
+              </a>
+              
+              <div class="dropdown-separator"></div>
+              
+              <form method="post" action="/logout" style="margin: 0;">
+                <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+                  <span>🚪</span>
+                  Logout
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="main">
+    <div class="container">
+      <h1 class="page-title">💾 Backup Management</h1>
+      
+      <!-- Status Messages -->
+      <div id="statusMessage" class="status-message"></div>
+      
+      <!-- Database Statistics -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="dbSize">-</div>
+          <div class="stat-label">Database Size</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="totalUsers">-</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="totalKeywords">-</div>
+          <div class="stat-label">Total Keywords</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="lastBackup">-</div>
+          <div class="stat-label">Last Backup</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <!-- Backup Actions -->
+        <div class="card">
+          <h2 class="card-title">
+            <span class="icon">📦</span>
+            Backup Actions
+          </h2>
+          
+          <div class="action-buttons">
+            <button class="btn btn-primary" onclick="createBackup()">
+              <span class="icon">💾</span>
+              Create Backup Now
+            </button>
+            
+            <button class="btn btn-success" onclick="downloadBackup()">
+              <span class="icon">⬇️</span>
+              Download Complete Backup
+            </button>
+            
+            <button class="btn btn-secondary" onclick="downloadSourceCode()">
+              <span class="icon">📦</span>
+              Download Source Code
+            </button>
+          </div>
+          
+          <!-- File Upload Section -->
+          <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+            <h3 style="margin: 0 0 1rem 0; color: var(--txt); font-size: 1.1rem;">
+              <span class="icon">📤</span>
+              Upload & Restore Backup
+            </h3>
+            
+            <form id="backupUploadForm" enctype="multipart/form-data" style="margin-bottom: 1rem;">
+              <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                <input 
+                  type="file" 
+                  id="backupFileInput" 
+                  accept=".json" 
+                  style="
+                    padding: 0.5rem;
+                    border: 1px solid var(--border);
+                    border-radius: var(--radius);
+                    background: var(--surface-elevated);
+                    color: var(--txt);
+                    font-size: 0.875rem;
+                    flex: 1;
+                    min-width: 200px;
+                  "
+                />
+                <button type="button" class="btn btn-warning" onclick="uploadBackup()">
+                  <span class="icon">📤</span>
+                  Upload & Validate
+                </button>
+                <button type="button" class="btn btn-danger" onclick="restoreFromUpload()" id="restoreBtn" disabled>
+                  <span class="icon">🔄</span>
+                  Restore Database
+                </button>
+              </div>
+            </form>
+            
+            <div id="uploadStatus" style="display: none; margin-top: 1rem;"></div>
+          </div>
+          
+          <p style="color: var(--txt-secondary); margin-top: 1rem;">
+            <strong>💡 Tip:</strong> Regular backups are automatically created daily. 
+            You can create additional backups before major changes.
+          </p>
+        </div>
+
+        <!-- Backup History -->
+        <div class="card">
+          <h2 class="card-title">
+            <span class="icon">📋</span>
+            Recent Backups
+          </h2>
+          
+          <div id="backupList">
+            <p style="color: var(--txt-secondary);">Loading backup history...</p>
+          </div>
+          
+          <button class="btn btn-secondary" onclick="refreshBackupList()" style="margin-top: 1rem;">
+            <span class="icon">🔄</span>
+            Refresh List
+          </button>
+        </div>
+
+        <!-- System Status -->
+        <div class="card">
+          <h2 class="card-title">
+            <span class="icon">⚙️</span>
+            System Status
+          </h2>
+          
+          <div id="systemStatus">
+            <p style="color: var(--txt-secondary);">Loading system status...</p>
+          </div>
+        </div>
+
+        <!-- Backup Configuration -->
+        <div class="card">
+          <h2 class="card-title">
+            <span class="icon">⏰</span>
+            Automatic Backups
+          </h2>
+          
+          <div id="autoBackupStatus">
+            <p style="color: var(--txt-secondary);">Checking automatic backup status...</p>
+          </div>
+          
+          <div class="action-buttons">
+            <button class="btn btn-primary" onclick="setupAutoBackup()">
+              <span class="icon">⚙️</span>
+              Configure Auto-Backup
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Backup Management JavaScript
+    class BackupManager {
+      constructor() {
+        this.init();
+      }
+
+      async init() {
+        await this.loadDatabaseStats();
+        await this.loadBackupList();
+        await this.loadSystemStatus();
+        await this.checkAutoBackupStatus();
+      }
+
+      async loadDatabaseStats() {
+        try {
+          const response = await fetch('/admin/database-stats');
+          const data = await response.json();
+          
+          if (data.ok) {
+            document.getElementById('totalUsers').textContent = data.stats.users || 0;
+            document.getElementById('totalKeywords').textContent = data.stats.keywords || 0;
+            document.getElementById('dbSize').textContent = data.stats.dbSize || 'Unknown';
+            document.getElementById('lastBackup').textContent = data.stats.lastBackup || 'Never';
+          }
+        } catch (error) {
+          console.error('Error loading database stats:', error);
+        }
+      }
+
+      async loadBackupList() {
+        // This would need a backend endpoint to list backups
+        const backupList = document.getElementById('backupList');
+        backupList.innerHTML = `
+          <p style="color: var(--txt-secondary);">
+            <em>Backup listing feature coming soon...</em><br>
+            Use the terminal command: <code>./scripts/backup-manager.sh list</code>
+          </p>
+        `;
+      }
+
+      async loadSystemStatus() {
+        const systemStatus = document.getElementById('systemStatus');
+        systemStatus.innerHTML = `
+          <div style="margin-bottom: 1rem;">
+            <strong>🟢 Database:</strong> <span style="color: var(--success);">Online</span>
+          </div>
+          <div style="margin-bottom: 1rem;">
+            <strong>💾 Storage:</strong> <span style="color: var(--success);">Available</span>
+          </div>
+          <div style="margin-bottom: 1rem;">
+            <strong>🔧 Backup Scripts:</strong> <span style="color: var(--success);">Ready</span>
+          </div>
+        `;
+      }
+
+      async checkAutoBackupStatus() {
+        const autoBackupStatus = document.getElementById('autoBackupStatus');
+        autoBackupStatus.innerHTML = `
+          <div style="margin-bottom: 1rem;">
+            <strong>Status:</strong> <span style="color: var(--warning);">Check via crontab -l</span>
+          </div>
+          <p style="color: var(--txt-secondary); font-size: 0.875rem;">
+            Use the backup manager script to set up automatic backups:<br>
+            <code>./scripts/backup-manager.sh auto-backup</code>
+          </p>
+        `;
+      }
+
+      showMessage(message, type = 'success') {
+        const statusMessage = document.getElementById('statusMessage');
+        statusMessage.className = `status-message status-${type}`;
+        statusMessage.textContent = message;
+        statusMessage.style.display = 'block';
+        
+        setTimeout(() => {
+          statusMessage.style.display = 'none';
+        }, 5000);
+      }
+    }
+
+    // Global functions for button actions
+    async function createBackup() {
+      try {
+        const response = await fetch('/admin/backup/create', { method: 'POST' });
+        const data = await response.json();
+        
+        if (data.ok) {
+          backupManager.showMessage('✅ Backup created successfully!', 'success');
+          await backupManager.loadDatabaseStats();
+          await backupManager.loadBackupList();
+        } else {
+          backupManager.showMessage('❌ Failed to create backup: ' + (data.error || 'Unknown error'), 'error');
+        }
+      } catch (error) {
+        backupManager.showMessage('❌ Error creating backup: ' + error.message, 'error');
+      }
+    }
+
+    async function downloadBackup() {
+      try {
+        window.location.href = '/admin/backup/download';
+      } catch (error) {
+        backupManager.showMessage('❌ Error downloading backup: ' + error.message, 'error');
+      }
+    }
+
+    async function downloadSourceCode() {
+      try {
+        window.location.href = '/admin/download-source';
+      } catch (error) {
+        backupManager.showMessage('❌ Error downloading source code: ' + error.message, 'error');
+      }
+    }
+
+    // Global variables for backup management
+    let uploadedBackupData = null;
+    let isBackupValidated = false;
+
+    async function uploadBackup() {
+      const fileInput = document.getElementById('backupFileInput');
+      const uploadStatus = document.getElementById('uploadStatus');
+      const restoreBtn = document.getElementById('restoreBtn');
+      
+      if (!fileInput.files || fileInput.files.length === 0) {
+        backupManager.showMessage('❌ Please select a backup file first', 'error');
+        return;
+      }
+      
+      const file = fileInput.files[0];
+      if (!file.name.endsWith('.json')) {
+        backupManager.showMessage('❌ Please select a JSON backup file', 'error');
+        return;
+      }
+      
+      // Show loading state
+      uploadStatus.style.display = 'block';
+      uploadStatus.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--txt-secondary);">
+          <div class="spinner"></div>
+          <span>Uploading and validating backup file...</span>
+        </div>
+      `;
+      
+      try {
+        const formData = new FormData();
+        formData.append('backupFile', file);
+        
+        const response = await fetch('/admin/backup/upload', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.ok) {
+          uploadedBackupData = data;
+          isBackupValidated = true;
+          restoreBtn.disabled = false;
+          
+          uploadStatus.innerHTML = `
+            <div style="color: var(--success); padding: 1rem; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); border-radius: var(--radius);">
+              <strong>✅ Backup validated successfully!</strong><br>
+              <div style="margin-top: 0.5rem; font-size: 0.875rem;">
+                <strong>File:</strong> ${file.name}<br>
+                <strong>Created:</strong> ${new Date(data.metadata.created).toLocaleString()}<br>
+                <strong>Version:</strong> ${data.metadata.version}<br>
+                <strong>Tables:</strong> ${data.tables.length}<br>
+                <strong>Total Records:</strong> ${data.metadata.total_records || 'Unknown'}
+              </div>
+            </div>
+          `;
+          
+          backupManager.showMessage('✅ Backup file uploaded and validated successfully!', 'success');
+        } else {
+          throw new Error(data.error || 'Upload failed');
+        }
+      } catch (error) {
+        console.error('Upload error:', error);
+        uploadStatus.innerHTML = `
+          <div style="color: var(--danger); padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); border-radius: var(--radius);">
+            <strong>❌ Upload failed:</strong> ${error.message}
+          </div>
+        `;
+        backupManager.showMessage('❌ Failed to upload backup: ' + error.message, 'error');
+      }
+    }
+
+    async function restoreFromUpload() {
+      if (!isBackupValidated || !uploadedBackupData) {
+        backupManager.showMessage('❌ Please upload and validate a backup file first', 'error');
+        return;
+      }
+      
+      const confirmed = confirm(
+        '⚠️ WARNING: This will completely replace your current database!\n\n' +
+        'This action cannot be undone. A safety backup will be created first.\n\n' +
+        `You are about to restore:\n` +
+        `• File: ${document.getElementById('backupFileInput').files[0].name}\n` +
+        `• Created: ${new Date(uploadedBackupData.metadata.created).toLocaleString()}\n` +
+        `• Tables: ${uploadedBackupData.tables.length}\n` +
+        `• Records: ${uploadedBackupData.metadata.total_records || 'Unknown'}\n\n` +
+        'Do you want to continue?'
+      );
+      
+      if (!confirmed) return;
+      
+      const uploadStatus = document.getElementById('uploadStatus');
+      const restoreBtn = document.getElementById('restoreBtn');
+      
+      // Show loading state
+      restoreBtn.disabled = true;
+      uploadStatus.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--txt-secondary);">
+          <div class="spinner"></div>
+          <span>Creating safety backup and restoring database...</span>
+        </div>
+      `;
+      
+      try {
+        const fileInput = document.getElementById('backupFileInput');
+        const formData = new FormData();
+        formData.append('backupFile', fileInput.files[0]);
+        
+        const response = await fetch('/admin/backup/restore', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.ok) {
+          uploadStatus.innerHTML = `
+            <div style="color: var(--success); padding: 1rem; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); border-radius: var(--radius);">
+              <strong>✅ Database restored successfully!</strong><br>
+              <div style="margin-top: 0.5rem; font-size: 0.875rem;">
+                <strong>Total Records Restored:</strong> ${data.total_restored}<br>
+                <strong>Restore Details:</strong><br>
+                ${Object.entries(data.restore_results).map(([table, result]) => 
+                  `• ${table}: ${result.restored} restored, ${result.skipped} skipped${result.error ? ` (Error: ${result.error})` : ''}`
+                ).join('<br>')}
+              </div>
+            </div>
+          `;
+          
+          backupManager.showMessage('✅ Database restored successfully!', 'success');
+          
+          // Reset form
+          isBackupValidated = false;
+          uploadedBackupData = null;
+          restoreBtn.disabled = true;
+          document.getElementById('backupFileInput').value = '';
+          
+          // Refresh stats
+          await backupManager.loadDatabaseStats();
+        } else {
+          throw new Error(data.error || 'Restore failed');
+        }
+      } catch (error) {
+        console.error('Restore error:', error);
+        uploadStatus.innerHTML = `
+          <div style="color: var(--danger); padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); border-radius: var(--radius);">
+            <strong>❌ Restore failed:</strong> ${error.message}
+          </div>
+        `;
+        backupManager.showMessage('❌ Failed to restore database: ' + error.message, 'error');
+        restoreBtn.disabled = false;
+      }
+    }
+
+    function setupAutoBackup() {
+      backupManager.showMessage(
+        '💡 To set up automatic backups, run this terminal command:\n./scripts/backup-manager.sh auto-backup', 
+        'warning'
+      );
+    }
+
+    async function refreshBackupList() {
+      await backupManager.loadBackupList();
+      backupManager.showMessage('🔄 Backup list refreshed', 'success');
+    }
+
+    // Initialize the backup manager when the page loads
+    let backupManager;
+    document.addEventListener('DOMContentLoaded', () => {
+      backupManager = new BackupManager();
+    });
+
+    // Make functions globally accessible
+    window.createBackup = createBackup;
+    window.downloadBackup = downloadBackup;
+    window.downloadSourceCode = downloadSourceCode;
+    window.uploadBackup = uploadBackup;
+    window.restoreFromUpload = restoreFromUpload;
+    window.setupAutoBackup = setupAutoBackup;
+    window.refreshBackupList = refreshBackupList;
+  </script>
+</body>
+</html>

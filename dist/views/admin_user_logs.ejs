@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>User Logs — WATCHER</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { 
+      --bg:#0a0a0a; 
+      --surface:#111111; 
+      --surface-elevated:#1a1a1a;
+      --txt:#ffffff; 
+      --txt-secondary:#a0a0a0; 
+      --txt-muted:#666666; 
+      --border:#2a2a2a; 
+      --border-light:#333333;
+      --primary:#3b82f6; 
+      --primary-hover:#2563eb;
+      --secondary:#374151; 
+      --success:#10b981; 
+      --warning:#f59e0b; 
+      --danger:#ef4444; 
+      --danger-hover:#dc2626;
+      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius:8px;
+      --radius-lg:12px;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+      background:var(--bg); 
+      color:var(--txt); 
+      margin:0; 
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px;
+    }
+    
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    
+    .logo-container {
+      margin-bottom: 8px;
+    }
+    
+    .logo {
+      height: 32px;
+      width: auto;
+      filter: brightness(0) invert(1);
+    }
+    
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    /* User Profile Section */
+    .user-profile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      min-width: 280px;
+    }
+    
+    .user-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    .user-avatar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+    
+    .user-info h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .user-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .role-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .role-badge.admin {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    .role-badge.premium {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .role-badge.standard {
+      background: rgba(156, 163, 175, 0.1);
+      color: var(--txt-secondary);
+      border: 1px solid rgba(156, 163, 175, 0.2);
+    }
+    
+    /* User Dropdown */
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      min-width: 240px;
+      z-index: 1000;
+      margin-top: 8px;
+    }
+    
+    .user-dropdown.show {
+      display: block;
+    }
+    
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .dropdown-menu {
+      padding: 8px 0;
+    }
+    
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--txt);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    
+    .dropdown-item:hover {
+      background: var(--surface);
+    }
+    
+    .dropdown-item.admin {
+      color: var(--danger);
+    }
+    
+    .dropdown-item.logout {
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+    
+    /* Back Link */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      margin-bottom: 20px;
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      transition: background-color 0.2s;
+    }
+    
+    .back-link:hover {
+      background: var(--surface-elevated);
+      text-decoration: none;
+    }
+    
+    /* Page Header */
+    .page-header {
+      margin-bottom: 30px;
+    }
+    
+    .page-header h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.8rem;
+      color: var(--txt);
+    }
+    
+    .page-header p {
+      margin: 0;
+      color: var(--txt-secondary);
+      font-size: 0.9rem;
+    }
+    
+    /* Target User Info */
+    .target-user-info {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .target-user-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 24px;
+    }
+    
+    .target-user-details h3 {
+      margin: 0 0 4px 0;
+      font-size: 1.2rem;
+      color: var(--txt);
+    }
+    
+    .target-user-details p {
+      margin: 0 0 8px 0;
+      color: var(--txt-secondary);
+      font-size: 0.9rem;
+    }
+    
+    /* Controls */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .pagination-info {
+      font-size: 0.9rem;
+      color: var(--txt-secondary);
+    }
+    
+    .pagination-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    
+    .btn-page {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--txt);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    
+    .btn-page:hover:not(:disabled) {
+      background: var(--surface);
+    }
+    
+    .btn-page:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .btn-page.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    
+    /* Section */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    
+    /* Table */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .table th {
+      background: var(--surface-elevated);
+      padding: 16px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--txt-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .table td {
+      padding: 16px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+    
+    .table tbody tr:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* Log Item */
+    .log-item {
+      font-size: 0.9rem;
+    }
+    
+    .log-title {
+      font-weight: 600;
+      color: var(--txt);
+      margin-bottom: 4px;
+    }
+    
+    .log-meta {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--txt-secondary);
+    }
+    
+    .log-keyword {
+      background: rgba(59, 130, 246, 0.1);
+      color: #3b82f6;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    
+    .log-price {
+      font-weight: 600;
+      color: var(--success);
+    }
+    
+    .log-format {
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    
+    .log-time {
+      font-family: monospace;
+      font-size: 0.8rem;
+    }
+    
+    .log-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .log-link:hover {
+      text-decoration: underline;
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--txt-secondary);
+    }
+    
+    .empty-state h3 {
+      margin: 0 0 10px 0;
+      color: var(--txt);
+    }
+    
+    .empty-state p {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--txt-secondary);
+    }
+    
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .table {
+        font-size: 12px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 12px 8px;
+      }
+      
+      .pagination-controls {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="logo-container">
+            <img src="/logo.svg" alt="WATCHER" class="logo" />
+          </div>
+          <h1>User Logs</h1>
+        </div>
+        
+        <div class="header-right">
+          <div class="user-profile">
+            <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+              <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+            </div>
+            
+            <div class="user-info">
+              <h3><%= (user && user.username) || 'User' %></h3>
+              <p class="user-role">
+                <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                  <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+                </span>
+              </p>
+            </div>
+            
+            <!-- User Dropdown -->
+            <div class="user-dropdown" id="userDropdown">
+              <div class="dropdown-header">
+                <div class="user-name"><%= (user && user.username) || 'User' %></div>
+                <div class="user-email"><%= (user && user.email) || '—' %></div>
+              </div>
+              
+              <div class="dropdown-menu">
+                <a href="/keywords" class="dropdown-item">
+                  <span>🏠</span>
+                  Home
+                </a>
+                
+                          <% if (user && user.role === 'admin') { %>
+            <a href="/admin" class="dropdown-item admin">
+              <span>⚙️</span>
+              Admin Panel
+            </a>
+            <div class="dropdown-separator"></div>
+          <% } %>
+          
+          <a href="/cron-editor" class="dropdown-item">
+            <span>🎯</span>
+            Sniper Configuration
+          </a>
+          
+          <a href="/telegram-config" class="dropdown-item">
+            <span>📱</span>
+            Telegram Setup
+          </a>
+          
+          <a href="/logs" class="dropdown-item">
+            <span>📜</span>
+            View Logs
+          </a>
+          
+          <div class="dropdown-separator"></div>
+          
+          <form method="post" action="/logout" style="margin: 0;">
+            <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+              <span>🚪</span>
+              Logout
+            </button>
+          </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <a href="/admin/sniper-monitor" class="back-link">
+      ← Back to Sniper Monitor
+    </a>
+    
+    <div class="page-header">
+      <h1>📋 User Logs</h1>
+      <p>View sniper alerts and activity for this user</p>
+    </div>
+
+    <!-- Target User Info -->
+    <div class="target-user-info">
+      <div class="target-user-avatar">
+        <%= targetUser.username.charAt(0).toUpperCase() %>
+      </div>
+      <div class="target-user-details">
+        <h3><%= targetUser.username %></h3>
+        <p><%= targetUser.email %></p>
+        <span class="role-badge role-<%= targetUser.role %>">
+          <%= targetUser.role.charAt(0).toUpperCase() + targetUser.role.slice(1) %>
+        </span>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div class="pagination-info">
+        Showing <span id="showingInfo">—</span> of <span id="totalInfo">—</span> logs
+      </div>
+      <div class="pagination-controls" id="paginationControls">
+        <!-- Pagination will be populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="section">
+      <div id="logsContainer">
+        <div class="loading">
+          <span class="spinner"></span>
+          Loading logs...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentPage = 1;
+    let pageSize = 50;
+    let totalPages = 1;
+    let totalLogs = 0;
+    let isLoading = false;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      loadLogs();
+      setupUserDropdown();
+    });
+
+    function setupUserDropdown() {
+      const avatar = document.getElementById("userAvatar");
+      const dropdown = document.getElementById("userDropdown");
+
+      if (avatar && dropdown) {
+        avatar.addEventListener("click", (e) => {
+          e.stopPropagation();
+          dropdown.classList.toggle("show");
+        });
+        
+        document.addEventListener("click", (e) => {
+          if (!avatar.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.classList.remove("show");
+          }
+        });
+      }
+    }
+
+    async function loadLogs() {
+      if (isLoading) return;
+      
+      isLoading = true;
+      const container = document.getElementById('logsContainer');
+      container.innerHTML = `
+        <div class="loading">
+          <span class="spinner"></span>
+          Loading logs...
+        </div>
+      `;
+      
+      try {
+        const response = await fetch(`/admin/sniper-monitor/<%= userId %>/logs?page=${currentPage}&pageSize=${pageSize}`);
+        const data = await response.json();
+        
+        if (data.success) {
+          totalLogs = data.pagination.total;
+          totalPages = data.pagination.totalPages;
+          currentPage = data.pagination.page;
+          
+          updatePaginationInfo();
+          updatePaginationControls();
+          updateLogsTable(data.logs);
+        } else {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>Error Loading Logs</h3>
+              <p>${data.error || 'Failed to load logs'}</p>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('Failed to load logs:', error);
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>Error Loading Logs</h3>
+            <p>Failed to load logs. Please check your connection.</p>
+          </div>
+        `;
+      } finally {
+        isLoading = false;
+      }
+    }
+
+    function updatePaginationInfo() {
+      const start = (currentPage - 1) * pageSize + 1;
+      const end = Math.min(currentPage * pageSize, totalLogs);
+      
+      document.getElementById('showingInfo').textContent = totalLogs > 0 ? `${start}-${end}` : '0';
+      document.getElementById('totalInfo').textContent = totalLogs;
+    }
+
+    function updatePaginationControls() {
+      const controls = document.getElementById('paginationControls');
+      
+      if (totalPages <= 1) {
+        controls.innerHTML = '';
+        return;
+      }
+      
+      const maxVisible = 7;
+      let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+      let end = start + maxVisible - 1;
+      
+      if (end > totalPages) {
+        end = totalPages;
+        start = Math.max(1, end - maxVisible + 1);
+      }
+      
+      let html = '';
+      
+      // Previous button
+      html += `<button class="btn-page" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`;
+      
+      // Page numbers
+      for (let i = start; i <= end; i++) {
+        html += `<button class="btn-page ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+      }
+      
+      // Next button
+      html += `<button class="btn-page" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>›</button>`;
+      
+      controls.innerHTML = html;
+    }
+
+    function updateLogsTable(logs) {
+      const container = document.getElementById('logsContainer');
+      
+      if (logs.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>No Logs Found</h3>
+            <p>This user hasn't received any sniper alerts yet.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      const table = `
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Alert</th>
+              <th>Keyword</th>
+              <th>Price</th>
+              <th>Format</th>
+              <th>Time</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${logs.map(log => `
+              <tr class="log-item">
+                <td>
+                  <div class="log-title">${escapeHtml(log.title || 'No title')}</div>
+                  <div class="log-meta">
+                    <span class="log-time">${formatTime(log.sent_at)}</span>
+                    ${log.item_start_utc ? `<span>Live: ${formatTime(log.item_start_utc)}</span>` : ''}
+                  </div>
+                </td>
+                <td>
+                  <span class="log-keyword">${escapeHtml(log.keyword || 'Unknown')}</span>
+                </td>
+                <td>
+                  <span class="log-price">${escapeHtml(log.price_value || '—')} ${escapeHtml(log.price_currency || '')}</span>
+                </td>
+                <td>
+                  <span class="log-format">${escapeHtml(log.listing_format || '—')}</span>
+                </td>
+                <td>
+                  <div class="log-time">${formatTime(log.sent_at)}</div>
+                </td>
+                <td>
+                  ${log.url ? `<a href="${log.url}" target="_blank" class="log-link">Open →</a>` : '—'}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      
+      container.innerHTML = table;
+    }
+
+    function goToPage(page) {
+      if (page < 1 || page > totalPages || page === currentPage) return;
+      
+      currentPage = page;
+      loadLogs();
+    }
+
+    function formatTime(isoString) {
+      if (!isoString) return '—';
+      
+      const date = new Date(isoString);
+      return date.toLocaleString('en-GB', {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Europe/London'
+      });
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

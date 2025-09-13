@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>User Profile — WATCHER</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { 
+      --bg:#0a0a0a; 
+      --surface:#111111; 
+      --surface-elevated:#1a1a1a;
+      --txt:#ffffff; 
+      --txt-secondary:#a0a0a0; 
+      --txt-muted:#666666; 
+      --border:#2a2a2a; 
+      --border-light:#333333;
+      --primary:#3b82f6; 
+      --primary-hover:#2563eb;
+      --secondary:#374151; 
+      --success:#10b981; 
+      --warning:#f59e0b; 
+      --danger:#ef4444; 
+      --danger-hover:#dc2626;
+      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius:8px;
+      --radius-lg:12px;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+      background:var(--bg); 
+      color:var(--txt); 
+      margin:0; 
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .header h1 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      color: var(--txt);
+    }
+    
+    .header p {
+      color: var(--txt-secondary);
+    }
+    
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--txt);
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--txt);
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-elevated);
+      color: var(--txt);
+      font-size: 0.875rem;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--txt);
+    }
+    
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+    
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .info-item:last-child {
+      border-bottom: none;
+    }
+    
+    .info-label {
+      font-weight: 500;
+      color: var(--txt);
+    }
+    
+    .info-value {
+      color: var(--txt-secondary);
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+    
+    .status-standard {
+      background: var(--secondary);
+      color: var(--txt);
+    }
+    
+    .status-premium {
+      background: var(--warning);
+      color: white;
+    }
+    
+    .status-admin {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--primary);
+      text-decoration: none;
+      margin-bottom: 2rem;
+    }
+    
+    .back-link:hover {
+      color: var(--primary-hover);
+    }
+    
+    /* Header styles from keywords page */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .logo-container {
+      display: flex;
+      align-items: center;
+    }
+    
+    .logo {
+      width: 32px;
+      height: 32px;
+    }
+    
+    .subtitle {
+      color: var(--txt-secondary);
+      margin: 0;
+      font-size: 14px;
+    }
+    
+    /* User Profile Section */
+    .user-profile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .user-profile:hover {
+      border-color: var(--border-light);
+      background: var(--surface);
+    }
+    
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      transition: transform 0.2s ease;
+    }
+    
+    .user-avatar:hover {
+      transform: scale(1.05);
+    }
+    
+    .user-info {
+      flex: 1;
+    }
+    
+    .user-info h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .user-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .role-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .role-badge.admin {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    .role-badge.premium {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .role-badge.standard {
+      background: rgba(156, 163, 175, 0.1);
+      color: var(--txt-secondary);
+      border: 1px solid rgba(156, 163, 175, 0.2);
+    }
+    
+    /* User Dropdown */
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      min-width: 240px;
+      z-index: 1000;
+      margin-top: 8px;
+    }
+    
+    .user-dropdown.show {
+      display: block;
+    }
+    
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .user-name {
+      font-weight: 600;
+      color: var(--txt);
+      margin-bottom: 4px;
+    }
+    
+    .user-email {
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-menu {
+      padding: 8px 0;
+    }
+    
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--txt);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background-color 0.2s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+    }
+    
+    .dropdown-item:hover {
+      background: var(--surface);
+    }
+    
+    .dropdown-item.admin {
+      color: var(--danger);
+    }
+    
+    .dropdown-item.logout {
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+    
+    /* Content styles */
+    .main-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .content-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    
+    .content-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: var(--txt);
+    }
+    
+    .content-subtitle {
+      font-size: 16px;
+      color: var(--txt-secondary);
+      margin: 0;
+    }
+    
+    /* Notification Container */
+    .notification-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10000;
+      max-width: 400px;
+    }
+    
+    .notification {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform 0.3s ease-out;
+      border-left: 4px solid var(--primary);
+    }
+    
+    .notification.show {
+      transform: translateX(0);
+    }
+    
+    .notification.success {
+      border-left-color: var(--success);
+    }
+    
+    .notification.error {
+      border-left-color: var(--danger);
+    }
+    
+    .notification.warning {
+      border-left-color: var(--warning);
+    }
+    
+    /* Mobile responsive styles (matching keywords page) */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .user-profile {
+        width: 100%;
+      }
+      
+      .content-title {
+        font-size: 24px;
+      }
+      
+      .content-subtitle {
+        font-size: 14px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 12px;
+      }
+      
+      .header {
+        padding: 16px 0;
+        margin-bottom: 16px;
+      }
+      
+      .user-profile {
+        padding: 16px;
+        gap: 12px;
+      }
+      
+      .user-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+      }
+      
+      .content-title {
+        font-size: 20px;
+      }
+    }
+    
+    /* Footer styles */
+    .copyright-footer {
+      text-align: center;
+      padding: 2rem 0;
+      margin-top: 3rem;
+      border-top: 1px solid var(--border);
+      color: var(--txt-secondary);
+      font-size: 14px;
+    }
+    
+    .copyright-footer p {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Notification Container -->
+  <div id="notificationContainer" class="notification-container"></div>
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="header-info">
+            <div class="logo-container">
+              <img src="/logo.svg" alt="WATCHER" class="logo" />
+            </div>
+            <p class="subtitle">Monitor eBay listings with real-time alerts</p>
+          </div>
+        </div>
+        
+        <!-- User Profile Section -->
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+          </div>
+          
+          <div class="user-info">
+            <h3 class="user-name"><%= (user && user.username) || 'User' %></h3>
+            <p class="user-role">
+              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+              </span>
+            </p>
+          </div>
+          
+          <!-- User Dropdown -->
+          <div class="user-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+              <div class="user-name"><%= (user && user.username) || 'User' %></div>
+              <div class="user-email"><%= (user && user.email) || '—' %></div>
+            </div>
+            
+            <div class="dropdown-menu">
+              <a href="/keywords" class="dropdown-item">
+                <span>🏠</span>
+                Home
+              </a>
+              
+              <a href="/user-profile" class="dropdown-item">
+                <span>👤</span>
+                Profile Settings
+              </a>
+              
+              <% if (user && user.role === 'admin') { %>
+            <a href="/admin" class="dropdown-item admin">
+              <span>⚙️</span>
+              Admin Panel
+            </a>
+            <div class="dropdown-separator"></div>
+          <% } %>
+          
+          <a href="/cron-editor" class="dropdown-item">
+            <span>🎯</span>
+            Sniper Configuration
+          </a>
+          
+          <a href="/telegram-config" class="dropdown-item">
+            <span>📱</span>
+            Telegram Setup
+          </a>
+          
+          <a href="/logs" class="dropdown-item">
+            <span>📜</span>
+            View Logs
+          </a>
+          
+          <div class="dropdown-separator"></div>
+          
+          <form method="post" action="/logout" style="margin: 0;">
+            <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+              <span>🚪</span>
+              Logout
+            </button>
+          </form>
+        </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="main-content">
+    <!-- Account Information -->
+    <div class="card">
+      <h2 class="card-title">Account Information</h2>
+      
+      <div class="info-item">
+        <span class="info-label">Username</span>
+        <span class="info-value"><%= user.username %></span>
+      </div>
+      
+      <div class="info-item">
+        <span class="info-label">Email</span>
+        <span class="info-value"><%= user.email %></span>
+      </div>
+      
+      <div class="info-item">
+        <span class="info-label">Account Type</span>
+        <span class="status-badge status-<%= user.role || 'standard' %>">
+          <%= (user.role || 'standard').toUpperCase() %>
+        </span>
+      </div>
+      
+      <div class="info-item">
+        <span class="info-label">Member Since</span>
+        <span class="info-value">
+          <%= new Date(user.created_at).toLocaleDateString() %>
+        </span>
+      </div>
+      
+      <% if (user.last_login) { %>
+      <div class="info-item">
+        <span class="info-label">Last Login</span>
+        <span class="info-value">
+          <%= new Date(user.last_login).toLocaleString() %>
+        </span>
+      </div>
+      <% } %>
+    </div>
+
+    <!-- Username Change -->
+    <div class="card">
+      <h2 class="card-title">Change Username</h2>
+      
+      <% if (usernameChangeInfo && usernameChangeInfo.canChange) { %>
+        <form action="/user/profile/username" method="POST">
+          <div class="form-group">
+            <label for="newUsername" class="form-label">New Username</label>
+            <input 
+              type="text" 
+              id="newUsername" 
+              name="newUsername" 
+              class="form-input"
+              placeholder="Enter new username"
+              required
+            >
+          </div>
+          
+          <p style="color: var(--txt-secondary); font-size: 0.875rem; margin-bottom: 1rem;">
+            Changes remaining: <strong><%= usernameChangeInfo.maxChanges - usernameChangeInfo.changesUsed %></strong> of <%= usernameChangeInfo.maxChanges %>
+          </p>
+          
+          <button type="submit" class="btn btn-primary">
+            Update Username
+          </button>
+        </form>
+      <% } else { %>
+        <p style="color: var(--txt-secondary);">
+          <% if (usernameChangeInfo && usernameChangeInfo.reason) { %>
+            <%= usernameChangeInfo.reason %>
+          <% } else { %>
+            Username changes are not available for your account type.
+          <% } %>
+        </p>
+      <% } %>
+    </div>
+
+    </div>
+  </div>
+
+  <!-- Copyright Footer -->
+  <div class="copyright-footer">
+    <p>&copy; WATCHER Copyright 2025 v1.0</p>
+  </div>
+
+  <script>
+    // User dropdown functionality (same as keywords page)
+    document.addEventListener('DOMContentLoaded', function() {
+      const userProfile = document.querySelector('.user-profile');
+      const userDropdown = document.getElementById('userDropdown');
+      
+      if (userProfile && userDropdown) {
+        // Toggle dropdown on click
+        userProfile.addEventListener('click', function(e) {
+          e.stopPropagation();
+          userDropdown.classList.toggle('show');
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+          if (!userProfile.contains(e.target)) {
+            userDropdown.classList.remove('show');
+          }
+        });
+        
+        // Prevent dropdown from closing when clicking inside it
+        userDropdown.addEventListener('click', function(e) {
+          e.stopPropagation();
+        });
+      }
+    });
+  </script>
+</body>
+</html>

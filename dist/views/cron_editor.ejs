@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>WATCHER — Sniper Configuration</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root { 
+      --bg:#0a0a0a; 
+      --surface:#111111; 
+      --surface-elevated:#1a1a1a;
+      --txt:#ffffff; 
+      --txt-secondary:#a0a0a0; 
+      --txt-muted:#666666; 
+      --border:#2a2a2a; 
+      --border-light:#333333;
+      --primary:#3b82f6; 
+      --primary-hover:#2563eb;
+      --secondary:#374151; 
+      --success:#10b981; 
+      --warning:#f59e0b; 
+      --danger:#ef4444; 
+      --danger-hover:#dc2626;
+      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius:8px;
+      --radius-lg:12px;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+      background:var(--bg); 
+      color:var(--txt); 
+      margin:0; 
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px;
+    }
+    
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .logo-container {
+      margin-bottom: 8px;
+    }
+    
+    .logo {
+      height: 32px;
+      width: auto;
+      filter: brightness(0) invert(1); /* Make logo white */
+    }
+    
+    .header-info h1 {
+      margin: 0 0 4px 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .header-info .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    /* User Profile Section */
+    .user-profile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      min-width: 280px;
+    }
+    
+    .user-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    .user-avatar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+    
+    .user-info h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .user-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .role-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .role-badge.admin {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    .role-badge.premium {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .role-badge.standard {
+      background: rgba(156, 163, 175, 0.1);
+      color: var(--txt-secondary);
+      border: 1px solid rgba(156, 163, 175, 0.2);
+    }
+    
+    /* User Dropdown */
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      min-width: 240px;
+      z-index: 1000;
+      margin-top: 8px;
+    }
+    
+    .user-dropdown.show {
+      display: block;
+    }
+    
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .user-name {
+      font-weight: 600;
+      color: var(--txt);
+      margin-bottom: 4px;
+    }
+    
+    .user-email {
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-menu {
+      padding: 8px 0;
+    }
+    
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--txt);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    
+    .dropdown-item:hover {
+      background: var(--surface);
+    }
+    
+    .dropdown-item.admin {
+      color: var(--danger);
+    }
+    
+    .dropdown-item.logout {
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+    
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--surface);
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+    
+    .btn:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+      border-color: var(--secondary);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-outline:hover {
+      background: var(--surface);
+    }
+    
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .panel h2 {
+      margin: 0 0 20px 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .panel h3 {
+      margin: 0 0 16px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    /* Alerts */
+    .alert {
+      padding: 16px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    
+    .alert-error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+    
+    .alert-success {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+    }
+    
+    .alert-warning {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fcd34d;
+    }
+    
+    .alert-icon {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    
+    .alert h4 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .alert p {
+      margin: 0 0 8px 0;
+    }
+    
+    .alert ul {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+    }
+    
+    .alert li {
+      margin: 4px 0;
+    }
+    
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .header-left {
+        width: 100%;
+      }
+      
+      .user-profile {
+        min-width: auto;
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      
+      .back-navigation {
+        padding: 8px 0;
+      }
+      
+      .btn-thin {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .form-input,
+      .form-select {
+        font-size: 16px; /* Prevent zoom on iOS */
+        padding: 14px 16px;
+        min-height: 48px;
+      }
+      
+      .btn {
+        padding: 12px 16px;
+        font-size: 14px;
+        min-height: 48px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 12px;
+      }
+      
+      .header {
+        padding: 16px 0;
+        margin-bottom: 16px;
+      }
+      
+      .header h1 {
+        font-size: 20px;
+      }
+      
+      .user-profile {
+        padding: 16px;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+      
+      .user-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 14px 16px;
+        font-size: 16px;
+        min-height: 48px;
+      }
+    }
+    
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 24px;
+    }
+    
+    .label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--txt);
+      margin-bottom: 8px;
+    }
+    
+    .value {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+      margin-bottom: 4px;
+    }
+    
+    .muted {
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .capitalize {
+      text-transform: capitalize;
+    }
+    
+    code {
+      background: var(--surface-elevated);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+      font-size: 12px;
+      color: var(--txt);
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+    
+    /* Cron Options */
+    .cron-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    
+    .cron-option {
+      position: relative;
+    }
+    
+    .cron-radio {
+      position: absolute;
+      opacity: 0;
+    }
+    
+    .cron-label {
+      display: block;
+      padding: 16px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--surface-elevated);
+    }
+    
+    .cron-label:hover {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+    
+    .cron-label.selected {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.1);
+    }
+    
+    .cron-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .cron-title {
+      font-weight: 600;
+      color: var(--txt);
+      font-size: 16px;
+    }
+    
+    .cron-check {
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 18px;
+    }
+    
+    .cron-desc {
+      font-size: 13px;
+      color: var(--txt-secondary);
+      margin: 0;
+    }
+    
+    /* Admin-only cron options */
+    .cron-option.admin-only {
+      position: relative;
+    }
+    
+    .cron-option.admin-only::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, #ff6b6b, #ffd93d, #6bcf7f, #4d9de0, #e15f41);
+      border-radius: var(--radius);
+      z-index: -1;
+      animation: adminGlow 3s ease-in-out infinite;
+    }
+    
+    @keyframes adminGlow {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 0.7; }
+    }
+    
+    .cron-label.admin-label {
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(77, 158, 224, 0.1));
+      border: 2px solid #ff6b6b;
+      position: relative;
+    }
+    
+    .cron-label.admin-label:hover {
+      border-color: #ffd93d;
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(77, 158, 224, 0.2));
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    }
+    
+    .cron-label.admin-label.selected {
+      border-color: #ffd93d;
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(77, 158, 224, 0.2));
+      box-shadow: 0 0 20px rgba(255, 107, 107, 0.4);
+    }
+    
+    .admin-badge {
+      display: inline-block;
+      background: linear-gradient(45deg, #ff6b6b, #ffd93d);
+      color: #000;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      animation: adminPulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes adminPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .cron-desc.admin-desc {
+      color: #ffd93d;
+      font-weight: 500;
+    }
+    
+    /* Plan Comparison */
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    
+    .plan-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    
+    .plan-card.premium {
+      border-color: var(--primary);
+    }
+    
+    .plan-card.admin {
+      border-color: var(--danger);
+    }
+    
+    .plan-card h4 {
+      color: var(--txt);
+      margin-bottom: 16px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .plan-card ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    
+    .plan-card li {
+      color: var(--txt-secondary);
+      margin: 6px 0;
+      font-size: 13px;
+    }
+    
+    /* Back Navigation */
+    .back-navigation {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+    
+    .btn-thin {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-width: 1px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="header-info">
+            <div class="logo-container">
+              <img src="/logo.svg" alt="WATCHER" class="logo" />
+            </div>
+            <h1>Sniper Configuration</h1>
+            <p class="subtitle">Configure how often your sniper checks for new listings</p>
+          </div>
+        </div>
+        
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+          </div>
+          
+          <div class="user-info">
+            <h3><%= (user && user.username) || 'User' %></h3>
+            <p class="user-role">
+              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+              </span>
+            </p>
+          </div>
+          
+          <!-- User Dropdown -->
+          <div class="user-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+              <div class="user-name"><%= (user && user.username) || 'User' %></div>
+              <div class="user-email"><%= (user && user.email) || '—' %></div>
+            </div>
+            
+                          <div class="dropdown-menu">
+                <a href="/keywords" class="dropdown-item">
+                  <span>🏠</span>
+                  Home
+                </a>
+                
+                <a href="/user-profile" class="dropdown-item">
+                  <span>👤</span>
+                  Profile Settings
+                </a>
+                
+                          <% if (user && user.role === 'admin') { %>
+            <a href="/admin" class="dropdown-item admin">
+              <span>⚙️</span>
+              Admin Panel
+            </a>
+            <div class="dropdown-separator"></div>
+          <% } %>
+          
+          <a href="/cron-editor" class="dropdown-item">
+            <span>🎯</span>
+            Sniper Configuration
+          </a>
+          
+          <a href="/telegram-config" class="dropdown-item">
+            <span>📱</span>
+            Telegram Setup
+          </a>
+          
+          <a href="/logs" class="dropdown-item">
+            <span>📜</span>
+            View Logs
+          </a>
+          
+          <div class="dropdown-separator"></div>
+          
+          <form method="post" action="/logout" style="margin: 0;">
+            <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+              <span>🚪</span>
+              Logout
+            </button>
+          </form>
+              </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Back Navigation -->
+      <div class="back-navigation">
+        <a href="/keywords" class="btn btn-outline btn-thin">
+          ← Back to Keywords
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <% if (typeof error === 'string' && error) { %>
+      <div class="alert alert-error">
+        <div class="alert-icon">⚠️</div>
+        <div>
+          <h4>Error</h4>
+          <p><%= error %></p>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success">
+        <div class="alert-icon">✅</div>
+        <div>
+          <h4>Success</h4>
+          <p>Your scan frequency has been updated.</p>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="panel">
+      <h3>Current Sniper Settings</h3>
+      <div class="grid-2">
+        <div>
+          <label class="label">Current Sniper Frequency</label>
+          <div class="value"><%= cronDescription %></div>
+          <div class="muted">Cron: <code><%= currentCron %></code></div>
+        </div>
+        <div>
+          <label class="label">Your Plan</label>
+          <div class="value capitalize"><%= user.role || 'standard' %></div>
+          <div class="muted">
+            <% if (user.role === 'admin') { %>
+              Full access to all scan frequencies
+            <% } else if (user.role === 'premium') { %>
+              Access to fast and standard scan frequencies
+            <% } else { %>
+              Access to standard and slower scan frequencies
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Update Sniper Frequency</h3>
+      
+      <% if (hasActiveSniper) { %>
+        <div class="alert alert-warning" style="margin-bottom: 24px;">
+          <div class="alert-icon">⚠️</div>
+          <div>
+            <h4>Sniper Search Active</h4>
+            <p>You cannot change the cron schedule while a sniper search is running.</p>
+            <div style="margin-top: 12px; padding: 12px; background: rgba(0,0,0,0.1); border-radius: 6px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong>Current Schedule:</strong>
+                <span style="color: var(--primary); font-weight: 600;"><%= activeSearch.cronDescription %></span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong>Started:</strong>
+                <span><%= new Date(activeSearch.startedAt).toLocaleString() %></span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong>Total Runs:</strong>
+                <span><%= activeSearch.totalRuns %></span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong>Alerts Sent:</strong>
+                <span><%= activeSearch.totalAlerts %></span>
+              </div>
+            </div>
+            <div style="margin-top: 12px;">
+              <a href="/keywords" class="btn btn-outline btn-sm">Go to Keywords to Stop Sniper</a>
+            </div>
+          </div>
+        </div>
+      <% } %>
+      
+      <form action="/cron-editor/update" method="POST" <%= hasActiveSniper ? 'style="opacity: 0.5; pointer-events: none;"' : '' %>>
+        <div class="form-group">
+          <label class="label">Select New Sniper Frequency</label>
+          
+          <div class="cron-options">
+            <% cronOptions.forEach(function(option) { %>
+              <div class="cron-option <%= option.isAdminOnly ? 'admin-only' : '' %>">
+                <input 
+                  type="radio" 
+                  id="cron_<%= (option.value || '').replace(/[^a-zA-Z0-9]/g, '_') %>"
+                  name="cron_schedule" 
+                  value="<%= option.value || '' %>"
+                  <%= currentCron === option.value ? 'checked' : '' %>
+                  class="cron-radio"
+                >
+                <label 
+                  for="cron_<%= (option.value || '').replace(/[^a-zA-Z0-9]/g, '_') %>"
+                  class="cron-label <%= currentCron === option.value ? 'selected' : '' %> <%= option.isAdminOnly ? 'admin-label' : '' %>"
+                >
+                  <div class="cron-header">
+                    <span class="cron-title">
+                      <% if (option.isAdminOnly) { %>
+                        <span class="admin-badge">👑 ADMIN</span>
+                      <% } %>
+                      <%= option.label %>
+                    </span>
+                    <% if (currentCron === option.value) { %>
+                      <span class="cron-check">✓</span>
+                    <% } %>
+                  </div>
+                  <p class="cron-desc <%= option.isAdminOnly ? 'admin-desc' : '' %>"><%= option.description %></p>
+                </label>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <div class="alert alert-warning">
+          <div class="alert-icon">⚠️</div>
+          <div>
+            <h4>Important Note</h4>
+            <p>Faster sniper frequencies will check for new listings more frequently, which may result in:</p>
+            <ul>
+              <li>More immediate notifications when new items are listed</li>
+              <li>Higher server resource usage</li>
+              <li>Potentially more API calls to eBay</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="/keywords" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Update Sniper Frequency</button>
+        </div>
+      </form>
+    </div>
+
+    
+
+  </div>
+
+  <script>
+    // User dropdown functionality
+    const avatar = document.getElementById("userAvatar");
+    const dropdown = document.getElementById("userDropdown");
+
+    if (avatar && dropdown) {
+      avatar.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle("show");
+      });
+      
+      document.addEventListener("click", (e) => {
+        if (!avatar.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.remove("show");
+        }
+      });
+    }
+    
+    // Cron option selection functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const cronRadios = document.querySelectorAll('.cron-radio');
+      const cronLabels = document.querySelectorAll('.cron-label');
+      
+      // Handle radio button changes
+      cronRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+          // Remove selected class from all labels
+          cronLabels.forEach(label => {
+            label.classList.remove('selected');
+          });
+          
+          // Add selected class to the checked radio's label
+          if (this.checked) {
+            const label = document.querySelector(`label[for="${this.id}"]`);
+            if (label) {
+              label.classList.add('selected');
+            }
+          }
+        });
+      });
+      
+      // Handle label clicks to trigger radio selection
+      cronLabels.forEach(label => {
+        label.addEventListener('click', function() {
+          const radio = this.querySelector('input[type="radio"]');
+          if (radio) {
+            radio.checked = true;
+            radio.dispatchEvent(new Event('change'));
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sniper Monitor — WATCHER</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { 
+      --bg:#0a0a0a; 
+      --surface:#111111; 
+      --surface-elevated:#1a1a1a;
+      --txt:#ffffff; 
+      --txt-secondary:#a0a0a0; 
+      --txt-muted:#666666; 
+      --border:#2a2a2a; 
+      --border-light:#333333;
+      --primary:#3b82f6; 
+      --primary-hover:#2563eb;
+      --secondary:#374151; 
+      --success:#10b981; 
+      --warning:#f59e0b; 
+      --danger:#ef4444; 
+      --danger-hover:#dc2626;
+      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius:8px;
+      --radius-lg:12px;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+      background:var(--bg); 
+      color:var(--txt); 
+      margin:0; 
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .container { 
+      max-width: 1400px; 
+      margin: 0 auto; 
+      padding: 0 20px;
+    }
+    
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    
+    .logo-container {
+      margin-bottom: 8px;
+    }
+    
+    .logo {
+      height: 32px;
+      width: auto;
+      filter: brightness(0) invert(1);
+    }
+    
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .header-stats {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    
+    .stat {
+      background: var(--surface-elevated);
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--txt-secondary);
+    }
+    
+    .stat strong {
+      color: var(--txt);
+      font-weight: 600;
+    }
+    
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    /* User Profile Section */
+    .user-profile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      min-width: 280px;
+    }
+    
+    .user-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    .user-avatar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+    
+    .user-info h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .user-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .role-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .role-badge.admin {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    .role-badge.premium {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .role-badge.standard {
+      background: rgba(156, 163, 175, 0.1);
+      color: var(--txt-secondary);
+      border: 1px solid rgba(156, 163, 175, 0.2);
+    }
+    
+    /* User Dropdown */
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      min-width: 240px;
+      z-index: 1000;
+      margin-top: 8px;
+    }
+    
+    .user-dropdown.show {
+      display: block;
+    }
+    
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .dropdown-menu {
+      padding: 8px 0;
+    }
+    
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--txt);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    
+    .dropdown-item:hover {
+      background: var(--surface);
+    }
+    
+    .dropdown-item.admin {
+      color: var(--danger);
+    }
+    
+    .dropdown-item.logout {
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    
+    .stat-label {
+      color: var(--txt-secondary);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* Controls */
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    .auto-refresh {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .auto-refresh input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+    }
+    
+    .auto-refresh label {
+      font-size: 0.9rem;
+      color: var(--txt-secondary);
+    }
+    
+    .last-updated {
+      font-size: 0.8rem;
+      color: var(--txt-secondary);
+    }
+    
+    /* Messages */
+    .message {
+      padding: 12px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    
+    .message.error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+    }
+    
+    .message.success {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      color: #22c55e;
+    }
+    
+    /* Section */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    
+    .section-header {
+      background: var(--surface-elevated);
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--txt);
+    }
+    
+    .section-subtitle {
+      color: var(--txt-secondary);
+      font-size: 0.9rem;
+      margin-top: 5px;
+    }
+    
+    /* Table */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .table th {
+      background: var(--surface-elevated);
+      padding: 16px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--txt-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .table td {
+      padding: 16px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+    
+    .table tbody tr:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* Status Badges */
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .badge-active {
+      background: rgba(34, 197, 94, 0.1);
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+    
+    .badge-running {
+      background: rgba(59, 130, 246, 0.1);
+      color: #3b82f6;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+    
+    .badge-error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    
+    .badge-inactive {
+      background: rgba(156, 163, 175, 0.1);
+      color: #9ca3af;
+      border: 1px solid rgba(156, 163, 175, 0.2);
+    }
+    
+    /* User Info */
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    
+    .username {
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .email {
+      font-size: 0.8rem;
+      color: var(--txt-secondary);
+    }
+    
+    /* Time Info */
+    .time-info {
+      font-size: 0.85rem;
+      color: var(--txt-secondary);
+    }
+    
+    .uptime {
+      font-weight: 500;
+      color: var(--txt);
+    }
+    
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    
+    .btn-start {
+      background: #22c55e;
+      color: white;
+    }
+    
+    .btn-start:hover {
+      background: #16a34a;
+    }
+    
+    .btn-stop {
+      background: #ef4444;
+      color: white;
+    }
+    
+    .btn-stop:hover {
+      background: #dc2626;
+    }
+    
+    .btn-run {
+      background: #3b82f6;
+      color: white;
+    }
+    
+    .btn-run:hover {
+      background: #2563eb;
+    }
+    
+    .btn-logs {
+      background: #8b5cf6;
+      color: white;
+    }
+    
+    .btn-logs:hover {
+      background: #7c3aed;
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    /* Loading */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--txt-secondary);
+    }
+    
+    .empty-state h3 {
+      margin: 0 0 10px 0;
+      color: var(--txt);
+    }
+    
+    .empty-state p {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .table {
+        font-size: 12px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 12px 8px;
+      }
+      
+      .actions {
+        flex-direction: column;
+        gap: 4px;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      /* Fix user dropdown positioning on mobile */
+      .user-dropdown {
+        right: auto;
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="logo-container">
+            <img src="/logo.svg" alt="WATCHER" class="logo" />
+          </div>
+          <h1>Sniper Monitor</h1>
+        </div>
+        
+        <div class="header-right">
+          <div class="header-stats">
+            <div class="stat">
+              <strong id="totalActiveWatches">0</strong> Active
+            </div>
+            <div class="stat">
+              <strong id="currentlyRunning">0</strong> Running
+            </div>
+            <div class="stat">
+              <strong id="totalAlerts">0</strong> Alerts
+            </div>
+            <div class="stat">
+              <strong id="totalErrors">0</strong> Errors
+            </div>
+          </div>
+          
+          <div class="user-profile">
+            <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+              <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+            </div>
+            
+            <div class="user-info">
+              <h3><%= (user && user.username) || 'User' %></h3>
+              <p class="user-role">
+                <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                  <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+                </span>
+              </p>
+            </div>
+            
+            <!-- User Dropdown -->
+            <div class="user-dropdown" id="userDropdown">
+              <div class="dropdown-header">
+                <div class="user-name"><%= (user && user.username) || 'User' %></div>
+                <div class="user-email"><%= (user && user.email) || '—' %></div>
+              </div>
+              
+              <div class="dropdown-menu">
+                <a href="/keywords" class="dropdown-item">
+                  <span>🏠</span>
+                  Home
+                </a>
+                
+                          <% if (user && user.role === 'admin') { %>
+            <a href="/admin" class="dropdown-item admin">
+              <span>⚙️</span>
+              Admin Panel
+            </a>
+            <div class="dropdown-separator"></div>
+          <% } %>
+          
+          <a href="/cron-editor" class="dropdown-item">
+            <span>🎯</span>
+            Sniper Configuration
+          </a>
+          
+          <a href="/telegram-config" class="dropdown-item">
+            <span>📱</span>
+            Telegram Setup
+          </a>
+          
+          <a href="/logs" class="dropdown-item">
+            <span>📜</span>
+            View Logs
+          </a>
+          
+          <div class="dropdown-separator"></div>
+          
+          <form method="post" action="/logout" style="margin: 0;">
+            <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+              <span>🚪</span>
+              Logout
+            </button>
+          </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Statistics Cards -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-number" id="totalActiveWatchesCard">—</div>
+        <div class="stat-label">Active Watches</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="currentlyRunningCard">—</div>
+        <div class="stat-label">Currently Running</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="totalAlertsCard">—</div>
+        <div class="stat-label">Total Alerts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="totalErrorsCard">—</div>
+        <div class="stat-label">Users with Errors</div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div class="auto-refresh">
+        <input type="checkbox" id="autoRefresh" checked>
+        <label for="autoRefresh">Auto-refresh every 10 seconds</label>
+      </div>
+      <div class="last-updated">
+        Last updated: <span id="lastUpdated">—</span>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div id="messages"></div>
+
+    <!-- Active Watches -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Active Sniper Watches</h2>
+        <div class="section-subtitle">Users with currently running background processes</div>
+      </div>
+      <div class="section-content">
+        <table class="table" id="activeWatchesTable">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Status</th>
+              <th>Schedule</th>
+              <th>Last Run</th>
+              <th>Uptime</th>
+              <th>Alerts</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="activeWatchesBody">
+            <tr>
+              <td colspan="7" class="empty-state">
+                <h3>No active watches</h3>
+                <p>No users currently have active sniper watches running.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Inactive Users -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Inactive Users</h2>
+        <div class="section-subtitle">Users with cron schedules but no active watches</div>
+      </div>
+      <div class="section-content">
+        <table class="table" id="inactiveUsersTable">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Schedule</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inactiveUsersBody">
+            <tr>
+              <td colspan="4" class="empty-state">
+                <h3>No inactive users</h3>
+                <p>All users with cron schedules have active watches.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let autoRefreshInterval;
+    let isLoading = false;
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      loadData();
+      setupAutoRefresh();
+      setupUserDropdown();
+    });
+
+    function setupUserDropdown() {
+      const avatar = document.getElementById("userAvatar");
+      const dropdown = document.getElementById("userDropdown");
+
+      if (avatar && dropdown) {
+        avatar.addEventListener("click", (e) => {
+          e.stopPropagation();
+          dropdown.classList.toggle("show");
+        });
+        
+        document.addEventListener("click", (e) => {
+          if (!avatar.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.classList.remove("show");
+          }
+        });
+      }
+    }
+
+    function setupAutoRefresh() {
+      const checkbox = document.getElementById('autoRefresh');
+      checkbox.addEventListener('change', function() {
+        if (this.checked) {
+          startAutoRefresh();
+        } else {
+          stopAutoRefresh();
+        }
+      });
+      
+      if (checkbox.checked) {
+        startAutoRefresh();
+      }
+    }
+
+    function startAutoRefresh() {
+      stopAutoRefresh();
+      autoRefreshInterval = setInterval(loadData, 5000); // Refresh every 5 seconds for more responsive status updates
+    }
+
+    function stopAutoRefresh() {
+      if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+        autoRefreshInterval = null;
+      }
+    }
+
+    async function loadData() {
+      if (isLoading) return;
+      
+      isLoading = true;
+      document.body.classList.add('loading');
+      
+      try {
+        const response = await fetch('/admin/sniper-monitor.json');
+        const data = await response.json();
+        
+        if (data.ok) {
+          updateStats(data.statistics);
+          updateActiveWatches(data.activeWatches);
+          updateInactiveUsers(data.usersWithoutWatches);
+          updateLastUpdated();
+        } else {
+          showMessage('Error loading data: ' + (data.error || 'Unknown error'), 'error');
+        }
+      } catch (error) {
+        console.error('Failed to load data:', error);
+        showMessage('Failed to load data. Please check your connection.', 'error');
+      } finally {
+        isLoading = false;
+        document.body.classList.remove('loading');
+      }
+    }
+
+    function updateStats(stats) {
+      document.getElementById('totalActiveWatches').textContent = stats.totalActiveWatches;
+      document.getElementById('currentlyRunning').textContent = stats.currentlyRunning;
+      document.getElementById('totalAlerts').textContent = stats.totalAlerts;
+      document.getElementById('totalErrors').textContent = stats.totalErrors;
+      
+      // Update cards too
+      document.getElementById('totalActiveWatchesCard').textContent = stats.totalActiveWatches;
+      document.getElementById('currentlyRunningCard').textContent = stats.currentlyRunning;
+      document.getElementById('totalAlertsCard').textContent = stats.totalAlerts;
+      document.getElementById('totalErrorsCard').textContent = stats.totalErrors;
+    }
+
+    function updateActiveWatches(watches) {
+      const tbody = document.getElementById('activeWatchesBody');
+      
+      if (watches.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="empty-state">
+              <h3>No active watches</h3>
+              <p>No users currently have active sniper watches running.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      tbody.innerHTML = watches.map(watch => `
+        <tr>
+          <td>
+            <div class="user-info">
+              <div class="username">${escapeHtml(watch.username)}</div>
+              <div class="email">${escapeHtml(watch.email)}</div>
+              <span class="role-badge role-${watch.role}">${watch.role}</span>
+            </div>
+          </td>
+          <td>
+            <div class="badge ${getStatusClass(watch.watch)}">
+              ${getStatusIcon(watch.watch)}
+              ${getStatusText(watch.watch)}
+            </div>
+          </td>
+          <td>
+            <div class="time-info">
+              <div>${watch.watch.cronDescription}</div>
+              <div style="font-size: 0.75rem; opacity: 0.7;">${watch.watch.cronSchedule}</div>
+            </div>
+          </td>
+          <td>
+            <div class="time-info">
+              ${watch.watch.lastRunAgo ? formatTimeAgo(watch.watch.lastRunAgo) : 'Never'}
+            </div>
+          </td>
+          <td>
+            <div class="uptime">${formatUptime(watch.watch.uptime)}</div>
+          </td>
+          <td>
+            <div class="time-info">
+              <span class="uptime">${watch.watch.lastAlerts}</span> alerts
+            </div>
+          </td>
+          <td>
+            <div class="actions">
+              ${!watch.watch.active ? `
+                <button class="btn btn-start" onclick="startWatch(${watch.userId})">
+                  ▶️ Start
+                </button>
+              ` : ''}
+              ${watch.watch.active ? `
+                <button class="btn btn-stop" onclick="stopWatch(${watch.userId})">
+                  ⛔ Stop
+                </button>
+              ` : ''}
+              <button class="btn btn-logs" onclick="viewLogs(${watch.userId})">
+                📋 Logs
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateInactiveUsers(users) {
+      const tbody = document.getElementById('inactiveUsersBody');
+      
+      if (users.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="empty-state">
+              <h3>No inactive users</h3>
+              <p>All users with cron schedules have active watches.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      tbody.innerHTML = users.map(user => `
+        <tr>
+          <td>
+            <div class="user-info">
+              <div class="username">${escapeHtml(user.username)}</div>
+              <div class="email">${escapeHtml(user.email)}</div>
+              <span class="role-badge role-${user.role}">${user.role}</span>
+            </div>
+          </td>
+          <td>
+            <div class="time-info">
+              <div>${user.cronDescription}</div>
+              <div style="font-size: 0.75rem; opacity: 0.7;">${user.cronSchedule}</div>
+            </div>
+          </td>
+          <td>
+            <div class="badge badge-inactive">
+              ⏸️ Inactive
+            </div>
+          </td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-start" onclick="startWatch(${user.userId})">
+                ▶️ Start
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function getStatusClass(watch) {
+      if (watch.running) return 'badge-running';
+      if (watch.lastError) return 'badge-error';
+      if (watch.active) return 'badge-active';
+      return 'badge-inactive';
+    }
+
+    function getStatusIcon(watch) {
+      if (watch.running) return '🔄';
+      if (watch.lastError) return '⚠️';
+      if (watch.active) return '⏱️';
+      return '⏸️';
+    }
+
+    function getStatusText(watch) {
+      if (watch.running) return 'Running';
+      if (watch.lastError) return 'Error';
+      if (watch.active) return 'Active';
+      return 'Inactive';
+    }
+
+    function formatTimeAgo(seconds) {
+      if (seconds < 60) return `${seconds}s ago`;
+      if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+      if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+      return `${Math.floor(seconds / 86400)}d ago`;
+    }
+
+    function formatUptime(seconds) {
+      if (seconds < 60) return `${seconds}s`;
+      if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+      if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+      return `${Math.floor(seconds / 86400)}d`;
+    }
+
+    function updateLastUpdated() {
+      const now = new Date();
+      document.getElementById('lastUpdated').textContent = now.toLocaleTimeString();
+    }
+
+    async function startWatch(userId) {
+      try {
+        const response = await fetch(`/admin/sniper-monitor/${userId}/start`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+          showMessage(data.message, 'success');
+          loadData();
+        } else {
+          showMessage('Failed to start watch: ' + (data.error || 'Unknown error'), 'error');
+        }
+      } catch (error) {
+        console.error('Start watch error:', error);
+        showMessage('Failed to start watch. Please try again.', 'error');
+      }
+    }
+
+    async function stopWatch(userId) {
+      if (!confirm('Are you sure you want to stop this sniper watch?')) return;
+      
+      try {
+        const response = await fetch(`/admin/sniper-monitor/${userId}/stop`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+          showMessage(data.message, 'success');
+          loadData();
+        } else {
+          showMessage('Failed to stop watch: ' + (data.error || 'Unknown error'), 'error');
+        }
+      } catch (error) {
+        console.error('Stop watch error:', error);
+        showMessage('Failed to stop watch. Please try again.', 'error');
+      }
+    }
+
+    async function runWatchNow(userId) {
+      try {
+        const response = await fetch(`/admin/sniper-monitor/${userId}/run-now`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+          showMessage(`${data.message} (${data.alerts} alerts sent)`, 'success');
+          loadData();
+        } else {
+          showMessage('Failed to run watch: ' + (data.error || 'Unknown error'), 'error');
+        }
+      } catch (error) {
+        console.error('Run watch error:', error);
+        showMessage('Failed to run watch. Please try again.', 'error');
+      }
+    }
+
+    function viewLogs(userId) {
+      window.open(`/admin/sniper-monitor/${userId}/logs-page`, '_blank');
+    }
+
+    function showMessage(message, type) {
+      const messagesDiv = document.getElementById('messages');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${type}`;
+      messageDiv.textContent = message;
+      
+      messagesDiv.appendChild(messageDiv);
+      
+      setTimeout(() => {
+        messageDiv.remove();
+      }, 5000);
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

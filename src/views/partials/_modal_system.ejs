@@ -1,0 +1,332 @@
+<!-- Custom Modal System - Professional replacement for browser prompts -->
+<div id="customModal" class="custom-modal-overlay">
+  <div class="custom-modal">
+    <div class="custom-modal-header">
+      <div class="custom-modal-icon" id="customModalIcon"></div>
+      <div class="custom-modal-title-section">
+        <h3 class="custom-modal-title" id="customModalTitle">Title</h3>
+        <p class="custom-modal-subtitle" id="customModalSubtitle">Subtitle</p>
+      </div>
+    </div>
+    
+    <div class="custom-modal-body" id="customModalBody">
+      <!-- Content will be dynamically set -->
+    </div>
+    
+    <div class="custom-modal-footer" id="customModalFooter">
+      <!-- Buttons will be dynamically set -->
+    </div>
+  </div>
+</div>
+
+<style>
+/* Custom Modal System Styles */
+.custom-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(6px);
+}
+
+.custom-modal-overlay.show {
+  display: flex;
+}
+
+.custom-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  width: 90%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.custom-modal-header {
+  padding: 24px 24px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.custom-modal-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--primary);
+}
+
+.custom-modal-title-section {
+  flex: 1;
+}
+
+.custom-modal-title {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--txt);
+  line-height: 1.3;
+}
+
+.custom-modal-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--txt-secondary);
+  line-height: 1.4;
+}
+
+.custom-modal-body {
+  padding: 0 24px 24px;
+  overflow-y: auto;
+  color: var(--txt);
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+.custom-modal-footer {
+  padding: 20px 24px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-elevated);
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.custom-modal-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 80px;
+  justify-content: center;
+}
+
+.custom-modal-btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.custom-modal-btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.custom-modal-btn-secondary {
+  background: var(--surface);
+  color: var(--txt);
+  border: 1px solid var(--border);
+}
+
+.custom-modal-btn-secondary:hover {
+  background: var(--surface-elevated);
+}
+
+.custom-modal-btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.custom-modal-btn-danger:hover {
+  background: var(--danger-hover);
+}
+
+@media (max-width: 768px) {
+  .custom-modal {
+    width: 95%;
+    max-width: 380px;
+  }
+  
+  .custom-modal-header {
+    padding: 20px 20px 16px;
+  }
+  
+  .custom-modal-body {
+    padding: 0 20px 20px;
+  }
+  
+  .custom-modal-footer {
+    padding: 16px 20px;
+  }
+}
+</style>
+
+<script>
+// Simple Modal System - Start with basic functionality
+window.customModal = {
+  overlay: null,
+  currentResolve: null,
+  
+  init() {
+    this.overlay = document.getElementById('customModal');
+    
+    // Close on overlay click
+    this.overlay.addEventListener('click', (e) => {
+      if (e.target === this.overlay) {
+        this.close(false);
+      }
+    });
+    
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.overlay.classList.contains('show')) {
+        this.close(false);
+      }
+    });
+  },
+  
+  show() {
+    this.overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  },
+  
+  hide() {
+    this.overlay.classList.remove('show');
+    document.body.style.overflow = '';
+  },
+  
+  close(result) {
+    this.hide();
+    if (this.currentResolve) {
+      this.currentResolve(result);
+      this.currentResolve = null;
+    }
+  },
+  
+  // Simple confirm replacement
+  confirm(message, title = 'Confirm', options = {}) {
+    return new Promise((resolve) => {
+      this.currentResolve = resolve;
+      
+      const { 
+        confirmText = 'Confirm',
+        cancelText = 'Cancel',
+        type = 'question',
+        confirmStyle = 'danger'
+      } = options;
+      
+      // Set icon based on type
+      const icons = {
+        question: '❓',
+        warning: '⚠️',
+        danger: '🗑️'
+      };
+      
+      // Set content
+      document.getElementById('customModalIcon').textContent = icons[type] || icons.question;
+      document.getElementById('customModalTitle').textContent = title;
+      document.getElementById('customModalSubtitle').textContent = '';
+      document.getElementById('customModalBody').innerHTML = `<p style="margin: 0;">${message}</p>`;
+      
+      // Set buttons
+      document.getElementById('customModalFooter').innerHTML = `
+        <button class="custom-modal-btn custom-modal-btn-secondary" onclick="customModal.close(false)">
+          ${cancelText}
+        </button>
+        <button class="custom-modal-btn custom-modal-btn-${confirmStyle}" onclick="customModal.close(true)">
+          ${confirmText}
+        </button>
+      `;
+      
+      this.show();
+    });
+  },
+
+  // Enhanced delete confirmation with modern design
+  confirmDelete(itemName, itemType = 'item', options = {}) {
+    return new Promise((resolve) => {
+      this.currentResolve = resolve;
+      
+      const { 
+        confirmText = 'Delete',
+        cancelText = 'Cancel',
+        warningMessage = 'This action cannot be undone.'
+      } = options;
+      
+      // Set content with enhanced styling
+      document.getElementById('customModalIcon').textContent = '🗑️';
+      document.getElementById('customModalTitle').textContent = `Delete ${itemType.charAt(0).toUpperCase() + itemType.slice(1)}`;
+      document.getElementById('customModalSubtitle').textContent = 'This action cannot be undone';
+      
+      document.getElementById('customModalBody').innerHTML = `
+        <div style="text-align: center; padding: 8px 0;">
+          <div style="font-size: 48px; margin-bottom: 16px; opacity: 0.8;">🗑️</div>
+          <p style="margin: 0 0 12px 0; font-size: 16px; color: var(--txt);">
+            Are you sure you want to delete <strong style="color: var(--primary);">"${itemName}"</strong>?
+          </p>
+          <p style="margin: 0; font-size: 14px; color: var(--txt-secondary);">
+            ${warningMessage}
+          </p>
+        </div>
+      `;
+      
+      // Set buttons with enhanced styling
+      document.getElementById('customModalFooter').innerHTML = `
+        <button class="custom-modal-btn custom-modal-btn-secondary" onclick="customModal.close(false)" style="flex: 1;">
+          <span>↩️</span>
+          ${cancelText}
+        </button>
+        <button class="custom-modal-btn custom-modal-btn-danger" onclick="customModal.close(true)" style="flex: 1;">
+          <span>🗑️</span>
+          ${confirmText}
+        </button>
+      `;
+      
+      this.show();
+    });
+  },
+  
+  // Simple alert replacement
+  alert(message, title = 'Notice', type = 'success') {
+    return new Promise((resolve) => {
+      this.currentResolve = resolve;
+      
+      // Set icon based on type
+      const icons = {
+        success: '✅',
+        error: '❌',
+        warning: '⚠️',
+        info: 'ℹ️'
+      };
+      
+      // Set content
+      document.getElementById('customModalIcon').textContent = icons[type] || icons.success;
+      document.getElementById('customModalTitle').textContent = title;
+      document.getElementById('customModalSubtitle').textContent = '';
+      document.getElementById('customModalBody').innerHTML = `<p style="margin: 0;">${message}</p>`;
+      
+      // Set single OK button
+      document.getElementById('customModalFooter').innerHTML = `
+        <button class="custom-modal-btn custom-modal-btn-primary" onclick="customModal.close(true)">
+          OK
+        </button>
+      `;
+      
+      this.show();
+    });
+  }
+};
+
+// Initialize when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  customModal.init();
+});
+</script>

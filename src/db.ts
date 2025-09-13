@@ -1,0 +1,357 @@
+// src/db.js
+import Database from "better-sqlite3";
+
+const DB_FILE = process.env.SQLITE_FILE || (process.env.NODE_ENV === 'production' ? "/app/data/data.db" : "data.db");
+const db = new Database(DB_FILE);
+
+// --- Pragmas for reliability + performance ---------------------------------
+try {
+  db.pragma("journal_mode = WAL");     // better concurrency
+  db.pragma("synchronous = NORMAL");   // faster than FULL, safer than OFF
+  db.pragma("foreign_keys = ON");      // enforce FK constraints
+  db.pragma("temp_store = MEMORY");    // temp tables in RAM
+  db.pragma("cache_size = -16000");    // ~16MB cache
+  db.pragma("busy_timeout = 5000");    // 5s wait if locked
+} catch {
+  // ignore pragma errors on older SQLite builds
+}
+
+// --- Base schema (created if missing) --------------------------------------
+db.exec(`
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT UNIQUE NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'standard', -- 'standard' | 'premium' | 'admin'
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  last_login DATETIME,
+  last_username_change DATETIME DEFAULT NULL, -- Track when username was last changed
+  username_change_count INTEGER DEFAULT 0     -- Track total username changes
+);
+
+CREATE TABLE IF NOT EXISTS keywords (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,                -- owner (nullable for legacy rows or global)
+  term TEXT NOT NULL UNIQUE,
+  min_price REAL,                 -- GBP minimum
+  max_price REAL,                 -- GBP maximum
+  listing_format TEXT,            -- 'AUCTION' | 'FIXED_PRICE' | null
+  include_terms TEXT,             -- JSON array of strings
+  exclude_terms TEXT,             -- JSON array of strings
+  match_mode TEXT,                -- 'ALL' | 'ANY' | 'PHRASE' | 'EXACT' | 'REGEX'
+  exclude_sellers TEXT,           -- JSON array of seller usernames to exclude
+  created_at TEXT DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS seen_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  keyword_id INTEGER NOT NULL,
+  item_id TEXT NOT NULL,
+  first_seen TEXT DEFAULT (datetime('now')),
+  UNIQUE(keyword_id, item_id)
+);
+
+-- Optional per-user global de-dupe (kept from earlier)
+CREATE TABLE IF NOT EXISTS user_seen (
+  user_id INTEGER NOT NULL,
+  item_id TEXT NOT NULL,
+  PRIMARY KEY (user_id, item_id)
+);
+
+-- Global seen items table
+CREATE TABLE IF NOT EXISTS global_seen (
+  item_id TEXT PRIMARY KEY,
+  first_seen_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Per-user global de-dupe
+CREATE TABLE IF NOT EXISTS user_seen_global (
+  user_id INTEGER NOT NULL,
+  item_id TEXT NOT NULL,
+  first_seen_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, item_id)
+);
+
+CREATE TABLE IF NOT EXISTS alerts_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  keyword_id INTEGER NOT NULL,
+  item_id TEXT NOT NULL,
+  title TEXT,
+  description TEXT,
+  price_value TEXT,
+  price_currency TEXT,
+  listing_format TEXT,
+  url TEXT,
+  sent_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,
+  keyword_id INTEGER,
+  title TEXT,
+  error TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (keyword_id) REFERENCES keywords(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS app_kv (
+  key   TEXT PRIMARY KEY,
+  value TEXT
+);
+
+CREATE TABLE IF NOT EXISTS user_telegram_config (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  bot_token TEXT NOT NULL,
+  chat_id TEXT NOT NULL,
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  UNIQUE(user_id)
+);
+
+-- Sniper searches table for the new active system
+CREATE TABLE IF NOT EXISTS sniper_searches (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  keyword_ids TEXT NOT NULL, -- JSON array of keyword IDs
+  cron_schedule TEXT NOT NULL,
+  is_active INTEGER DEFAULT 1,
+  started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  stopped_at DATETIME,
+  last_run_at DATETIME,
+  total_runs INTEGER DEFAULT 0,
+  total_alerts INTEGER DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- API Keys rotation table
+CREATE TABLE IF NOT EXISTS api_keys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  client_id TEXT NOT NULL,
+  client_secret TEXT NOT NULL,
+  environment TEXT NOT NULL DEFAULT 'PROD', -- 'PROD' | 'SANDBOX'
+  is_active INTEGER NOT NULL DEFAULT 1,
+  priority INTEGER NOT NULL DEFAULT 0, -- Higher number = higher priority
+  daily_calls_used INTEGER DEFAULT 0,
+  daily_calls_limit INTEGER DEFAULT 5000,
+  last_used_at DATETIME,
+  last_429_error_at DATETIME,
+  total_calls INTEGER DEFAULT 0,
+  total_errors INTEGER DEFAULT 0,
+  notes TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- API call logs for tracking usage per key
+CREATE TABLE IF NOT EXISTS api_call_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  api_key_id INTEGER NOT NULL,
+  endpoint TEXT NOT NULL,
+  method TEXT NOT NULL DEFAULT 'GET',
+  status_code INTEGER,
+  response_time_ms INTEGER,
+  user_id INTEGER,
+  keyword_term TEXT,
+  error_message TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (api_key_id) REFERENCES api_keys(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- Sniper searches indexes for faster lookups
+CREATE INDEX IF NOT EXISTS idx_sniper_searches_user_active ON sniper_searches(user_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_sniper_searches_active ON sniper_searches(is_active);
+
+-- Helpful indexes
+CREATE INDEX IF NOT EXISTS idx_keywords_user ON keywords(user_id);
+CREATE INDEX IF NOT EXISTS idx_seen_items_kw ON seen_items(keyword_id);
+CREATE INDEX IF NOT EXISTS idx_alerts_kw ON alerts_log(keyword_id);
+CREATE INDEX IF NOT EXISTS idx_telegram_user ON user_telegram_config(user_id);
+CREATE INDEX IF NOT EXISTS idx_logs_user ON logs(user_id);
+CREATE INDEX IF NOT EXISTS idx_logs_keyword ON logs(keyword_id);
+CREATE INDEX IF NOT EXISTS idx_logs_created ON logs(created_at);
+
+-- API keys indexes
+CREATE INDEX IF NOT EXISTS idx_api_keys_active_priority ON api_keys(is_active, priority DESC);
+CREATE INDEX IF NOT EXISTS idx_api_keys_environment ON api_keys(environment);
+CREATE INDEX IF NOT EXISTS idx_api_call_logs_key ON api_call_logs(api_key_id);
+CREATE INDEX IF NOT EXISTS idx_api_call_logs_created ON api_call_logs(created_at);
+CREATE INDEX IF NOT EXISTS idx_api_call_logs_status ON api_call_logs(status_code);
+
+-- Global seen indexes
+CREATE INDEX IF NOT EXISTS idx_user_seen_global_user ON user_seen_global(user_id);
+
+-- API calls tracking table
+CREATE TABLE IF NOT EXISTS api_calls (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  endpoint TEXT NOT NULL,
+  method TEXT NOT NULL,
+  status_code INTEGER,
+  response_time_ms INTEGER,
+  user_id INTEGER,
+  keyword_id INTEGER,
+  error_message TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- API calls indexes
+CREATE INDEX IF NOT EXISTS idx_api_calls_created_at ON api_calls(created_at);
+CREATE INDEX IF NOT EXISTS idx_api_calls_user_id ON api_calls(user_id);
+CREATE INDEX IF NOT EXISTS idx_api_calls_status_code ON api_calls(status_code);
+`);
+
+// --- Migrations / backfills for older databases ----------------------------
+const safeExec = (sql: string) => { try { db.exec(sql); } catch { /* already applied or not needed */ } };
+
+// Legacy keywords columns
+safeExec(`ALTER TABLE keywords ADD COLUMN user_id INTEGER`);
+safeExec(`ALTER TABLE keywords ADD COLUMN min_price REAL`);
+safeExec(`ALTER TABLE keywords ADD COLUMN max_price REAL`);
+safeExec(`ALTER TABLE keywords ADD COLUMN listing_format TEXT`);
+safeExec(`ALTER TABLE keywords ADD COLUMN include_terms TEXT`);
+safeExec(`ALTER TABLE keywords ADD COLUMN exclude_terms TEXT`);
+safeExec(`ALTER TABLE keywords ADD COLUMN match_mode TEXT`);
+
+// Advanced filter columns for premium features
+safeExec(`ALTER TABLE keywords ADD COLUMN category_id TEXT`);
+safeExec(`ALTER TABLE keywords ADD COLUMN category_name TEXT`);
+safeExec(`ALTER TABLE keywords ADD COLUMN seller_username TEXT`);
+
+// Exclude sellers column for multiple seller exclusions
+safeExec(`ALTER TABLE keywords ADD COLUMN exclude_sellers TEXT DEFAULT '[]'`);
+safeExec(`ALTER TABLE keywords ADD COLUMN seller_include INTEGER DEFAULT 0`);
+safeExec(`ALTER TABLE keywords ADD COLUMN condition_filter TEXT`);
+safeExec(`ALTER TABLE keywords ADD COLUMN location_filter TEXT`);
+safeExec(`ALTER TABLE keywords ADD COLUMN shipping_filter TEXT`);
+safeExec(`ALTER TABLE keywords ADD COLUMN updated_at DATETIME DEFAULT CURRENT_TIMESTAMP`);
+
+// Legacy tables
+safeExec(`
+CREATE TABLE IF NOT EXISTS user_seen (
+  user_id INTEGER NOT NULL,
+  item_id TEXT NOT NULL,
+  PRIMARY KEY (user_id, item_id)
+)`);
+safeExec(`
+CREATE TABLE IF NOT EXISTS alerts_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  keyword_id INTEGER NOT NULL,
+  item_id TEXT NOT NULL,
+  title TEXT,
+  description TEXT,
+  price_value TEXT,
+  price_currency TEXT,
+  listing_format TEXT,
+  url TEXT,
+  sent_at DATETIME DEFAULT CURRENT_TIMESTAMP
+)`);
+safeExec(`
+CREATE TABLE IF NOT EXISTS logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,
+  keyword_id INTEGER,
+  title TEXT,
+  error TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (keyword_id) REFERENCES keywords(id) ON DELETE CASCADE
+)`);
+safeExec(`
+CREATE TABLE IF NOT EXISTS app_kv (
+  key   TEXT PRIMARY KEY,
+  value TEXT
+)`);
+
+// Legacy indexes
+safeExec(`CREATE INDEX IF NOT EXISTS idx_keywords_user ON keywords(user_id)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_seen_items_kw ON seen_items(keyword_id)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_alerts_kw ON alerts_log(keyword_id)`);
+
+// API Keys tables (new feature)
+safeExec(`
+CREATE TABLE IF NOT EXISTS api_keys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  client_id TEXT NOT NULL,
+  client_secret TEXT NOT NULL,
+  environment TEXT NOT NULL DEFAULT 'PROD',
+  is_active INTEGER NOT NULL DEFAULT 1,
+  priority INTEGER NOT NULL DEFAULT 0,
+  daily_calls_used INTEGER DEFAULT 0,
+  daily_calls_limit INTEGER DEFAULT 5000,
+  last_used_at DATETIME,
+  last_429_error_at DATETIME,
+  total_calls INTEGER DEFAULT 0,
+  total_errors INTEGER DEFAULT 0,
+  notes TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+)`);
+
+safeExec(`
+CREATE TABLE IF NOT EXISTS api_call_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  api_key_id INTEGER NOT NULL,
+  endpoint TEXT NOT NULL,
+  method TEXT NOT NULL DEFAULT 'GET',
+  status_code INTEGER,
+  response_time_ms INTEGER,
+  user_id INTEGER,
+  keyword_term TEXT,
+  error_message TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (api_key_id) REFERENCES api_keys(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+)`);
+
+// API keys indexes
+safeExec(`CREATE INDEX IF NOT EXISTS idx_api_keys_active_priority ON api_keys(is_active, priority DESC)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_api_keys_environment ON api_keys(environment)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_api_call_logs_key ON api_call_logs(api_key_id)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_api_call_logs_created ON api_call_logs(created_at)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_api_call_logs_status ON api_call_logs(status_code)`);
+
+// --- Role normalization ------------------------------------------------------
+// Convert legacy or invalid roles to our canonical set: 'standard' | 'premium' | 'admin'
+try {
+  // 'user' (old default) -> 'standard', empty/null -> 'standard'
+  db.exec(`
+    UPDATE users SET role='standard'
+    WHERE role IS NULL OR role='' OR lower(role)='user';
+  `);
+
+  // Anything not in the allowed set -> 'standard'
+  db.exec(`
+    UPDATE users SET role='standard'
+    WHERE lower(role) NOT IN ('standard','premium','admin');
+  `);
+} catch { /* ignore if users table didn't exist yet, etc. */ }
+
+// --- User profile migration -----------------------------------------------------
+// Add new columns for username change tracking if they don't exist
+try {
+  // Check if last_username_change column exists
+  const columns = db.prepare("PRAGMA table_info(users)").all();
+  const hasLastUsernameChange = columns.some((col: any) => col.name === 'last_username_change');
+  const hasUsernameChangeCount = columns.some((col: any) => col.name === 'username_change_count');
+  
+  if (!hasLastUsernameChange) {
+    db.exec(`ALTER TABLE users ADD COLUMN last_username_change DATETIME DEFAULT NULL`);
+  }
+  
+  if (!hasUsernameChangeCount) {
+    db.exec(`ALTER TABLE users ADD COLUMN username_change_count INTEGER DEFAULT 0`);
+  }
+} catch { /* ignore if migration fails */ }
+
+export default db;

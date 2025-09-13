@@ -1,0 +1,3903 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Dashboard — WATCHER</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { 
+      --bg:#0a0a0a; 
+      --surface:#111111; 
+      --surface-elevated:#1a1a1a;
+      --txt:#ffffff; 
+      --txt-secondary:#a0a0a0; 
+      --txt-muted:#666666; 
+      --border:#2a2a2a; 
+      --border-light:#333333;
+      --primary:#3b82f6; 
+      --primary-hover:#2563eb;
+      --secondary:#374151; 
+      --success:#10b981; 
+      --warning:#f59e0b; 
+      --danger:#ef4444; 
+      --danger-hover:#dc2626;
+      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius:8px;
+      --radius-lg:12px;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+      background:var(--bg); 
+      color:var(--txt); 
+      margin:0; 
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px;
+    }
+    
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    
+    .logo-container {
+      margin-bottom: 8px;
+    }
+    
+    .logo {
+      height: 32px;
+      width: auto;
+      filter: brightness(0) invert(1); /* Make logo white */
+    }
+    
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    /* Back Navigation */
+    .back-navigation {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+    
+    .btn-thin {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-width: 1px;
+    }
+    
+    .header-stats {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    
+    .stat {
+      background: var(--surface-elevated);
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--txt-secondary);
+    }
+    
+    .stat strong {
+      color: var(--txt);
+      font-weight: 600;
+    }
+    
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    /* User Profile Section */
+    .user-profile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      min-width: 280px;
+    }
+    
+    .user-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    .user-avatar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+    
+    .user-info h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .user-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .role-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .role-badge.admin {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    .role-badge.premium {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .role-badge.standard {
+      background: rgba(156, 163, 175, 0.1);
+      color: var(--txt-secondary);
+      border: 1px solid rgba(156, 163, 175, 0.2);
+    }
+    
+    /* User Dropdown */
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      min-width: 240px;
+      z-index: 1000;
+      margin-top: 8px;
+    }
+    
+    .user-dropdown.show {
+      display: block;
+    }
+    
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .user-name {
+      font-weight: 600;
+      color: var(--txt);
+      margin-bottom: 4px;
+    }
+    
+    .user-email {
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-menu {
+      padding: 8px 0;
+    }
+    
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--txt);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    
+    .dropdown-item:hover {
+      background: var(--surface);
+    }
+    
+    .dropdown-item.admin {
+      color: var(--danger);
+    }
+    
+    .dropdown-item.logout {
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+    
+    .dropdown-item.logout {
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+    
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .search-container {
+      flex: 1;
+      min-width: 300px;
+      position: relative;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 12px 16px 12px 40px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--txt-muted);
+      font-size: 16px;
+    }
+    
+    .filters {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .filter-select {
+      padding: 10px 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-outline:hover {
+      background: var(--surface-elevated);
+    }
+    
+    /* Table */
+    .table-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .table th {
+      background: var(--surface-elevated);
+      padding: 16px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--txt-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .table td {
+      padding: 16px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+    
+    .table tbody tr:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* Badges */
+    .badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .badge-success {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .badge-danger {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    .badge-info {
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--primary);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+    
+    /* User info */
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .user-name {
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .user-email {
+      font-size: 12px;
+      color: var(--txt-secondary);
+    }
+    
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    
+    /* Checkbox */
+    .checkbox-wrapper {
+      display: flex;
+      align-items: center;
+    }
+    
+    .checkbox {
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--surface-elevated);
+      cursor: pointer;
+      position: relative;
+    }
+    
+    .checkbox:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+    
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 90%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .modal-header {
+      padding: 24px 24px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    
+    .modal-title {
+      margin: 0 0 8px 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .modal-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    .modal-body {
+      padding: 0 24px 24px;
+      overflow-y: auto;
+    }
+    
+    .modal-footer {
+      padding: 12px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-elevated);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      position: relative;
+      z-index: 1001;
+    }
+    
+    .modal-footer .btn {
+      position: relative;
+      z-index: 1002;
+      pointer-events: auto;
+      cursor: pointer;
+      opacity: 1;
+      visibility: visible;
+      padding: 8px 16px;
+      font-size: 13px;
+      min-height: 36px;
+    }
+    
+    /* Form */
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--txt);
+      font-size: 14px;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      background: var(--surface);
+    }
+    
+    .form-input:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      background: var(--bg);
+      color: var(--txt-secondary);
+      border-color: var(--border-light);
+    }
+    
+    .form-input:disabled:hover {
+      border-color: var(--border-light);
+    }
+    
+    .form-input:not(:disabled):hover {
+      border-color: var(--border-light);
+      background: var(--surface);
+    }
+    
+    /* Inline input buttons */
+    .form-input-with-button {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    
+    .form-input-with-button .form-input {
+      padding-right: 80px;
+    }
+    
+    .form-input-with-button .inline-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 6px 12px;
+      font-size: 12px;
+      min-width: 70px;
+      height: 32px;
+      border-radius: 4px;
+    }
+    
+    .form-input-with-button .inline-btn.btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+      min-width: 60px;
+      height: 28px;
+    }
+    
+    /* Redesigned Modal Styles */
+    .modal-redesigned {
+      max-width: 900px;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    
+    /* Modal Header Redesigned */
+    .modal-header-redesigned {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    
+    .user-header-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .modal-header-redesigned .user-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .user-header-details {
+      flex: 1;
+    }
+    
+    .modal-header-redesigned .modal-title {
+      margin: 0 0 4px 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+    }
+    
+    .modal-header-redesigned .modal-subtitle {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .user-status-badge {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .status-badge, .role-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .status-badge {
+      background: rgba(34, 197, 94, 0.2);
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    
+    .status-badge.status-inactive {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    
+    .role-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #3b82f6;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    
+    .role-badge.role-premium {
+      background: rgba(168, 85, 247, 0.2);
+      color: #a855f7;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+    
+    .role-badge.role-admin {
+      background: rgba(245, 158, 11, 0.2);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+    
+    .modal-close-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    
+    .modal-close-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+    }
+    
+    /* Modal Body Redesigned */
+    .modal-body-redesigned {
+      padding: 0;
+      background: var(--surface);
+      overflow-y: auto;
+      max-height: calc(90vh - 140px);
+    }
+    
+    /* Tab Navigation */
+    .modal-tabs {
+      display: flex;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+    }
+    
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 24px;
+      border: none;
+      background: none;
+      color: var(--txt-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    
+    .tab-btn:hover {
+      color: var(--txt);
+      background: var(--surface);
+    }
+    
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--surface);
+    }
+    
+    .tab-icon {
+      font-size: 16px;
+    }
+    
+    /* Tab Content */
+    .tab-content {
+      padding: 32px;
+      min-height: 400px;
+    }
+    
+    .tab-panel {
+      display: none;
+    }
+    
+    .tab-panel.active {
+      display: block;
+    }
+    
+    /* Sections */
+    .section {
+      margin-bottom: 32px;
+    }
+    
+    .section:last-child {
+      margin-bottom: 0;
+    }
+    
+    .section-header {
+      margin-bottom: 20px;
+    }
+    
+    .section-title {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .section-description {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    /* Form Grid */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    /* Status Toggle Container */
+    .status-toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .status-text {
+      font-weight: 500;
+      color: var(--txt);
+    }
+    
+    /* Cron Input Container */
+    .cron-input-container {
+      position: relative;
+    }
+    
+    .cron-description {
+      position: absolute;
+      top: 50%;
+      right: 16px;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: var(--txt-secondary);
+      background: var(--surface);
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    
+    /* Modal Footer Redesigned */
+    .modal-footer-redesigned {
+      padding: 20px 32px;
+      background: var(--surface-elevated);
+      border-top: 1px solid var(--border);
+    }
+    
+    .footer-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    
+    .modal-footer-redesigned .btn {
+      padding: 10px 20px;
+      font-size: 14px;
+      min-height: 40px;
+    }
+    
+    /* Modal-specific input styling */
+    .modal .form-input {
+      font-size: 15px;
+      padding: 14px 16px;
+      border-radius: 8px;
+    }
+    
+    .modal .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      transform: translateY(-1px);
+    }
+    
+    .modal .form-input:not(:disabled) {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    
+    .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    /* Toggle Switch */
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 24px;
+    }
+    
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--border);
+      transition: 0.3s;
+      border-radius: 24px;
+    }
+    
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+    
+    .toggle input:checked + .toggle-slider {
+      background-color: var(--success);
+    }
+    
+    .toggle input:checked + .toggle-slider:before {
+      transform: translateX(24px);
+    }
+    
+    /* Grid Layout */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    .telegram-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    
+    .telegram-status-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    
+    .telegram-status-info {
+      flex: 1;
+    }
+    
+    .telegram-status-title {
+      font-weight: 600;
+      color: var(--txt);
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+    
+    .telegram-status-details {
+      font-size: 12px;
+      color: var(--txt-secondary);
+    }
+    
+    .telegram-config-details {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    
+    .config-section h4 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      color: var(--txt);
+    }
+    
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .config-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .config-field label {
+      font-size: 12px;
+      color: var(--txt-secondary);
+      font-weight: 500;
+    }
+    
+    .config-field input {
+      font-size: 12px;
+      padding: 6px 8px;
+    }
+    
+    .config-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .config-actions .btn {
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+    
+    .telegram-toggle-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: var(--txt-secondary);
+      transition: color 0.2s;
+    }
+    
+    .telegram-toggle-btn:hover {
+      color: var(--txt);
+    }
+    
+    .toggle-icon {
+      font-size: 12px;
+      transition: transform 0.2s;
+    }
+    
+    .toggle-icon.expanded {
+      transform: rotate(180deg);
+    }
+    
+    .telegram-setup-section {
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    
+    .setup-section h4 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: var(--txt);
+    }
+    
+    .setup-description {
+      margin: 0 0 16px 0;
+      font-size: 12px;
+      color: var(--txt-secondary);
+      line-height: 1.4;
+    }
+    
+    .telegram-setup-toggle {
+      margin-top: 12px;
+      text-align: center;
+    }
+    
+    .form-grid .form-group:last-child {
+      grid-column: 1 / -1;
+    }
+    
+    /* Mobile Misc Menu */
+    .mobile-misc-menu {
+      display: none;
+      position: relative;
+      width: 100%;
+    }
+    
+    .misc-menu-toggle {
+      width: 100%;
+      justify-content: center;
+    }
+    
+    .misc-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      z-index: 1000;
+      margin-top: 8px;
+    }
+    
+    .misc-dropdown.show {
+      display: block;
+    }
+    
+    .misc-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--txt);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background-color 0.2s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+    }
+    
+    .misc-dropdown-item:hover {
+      background: var(--surface);
+    }
+    
+    .misc-dropdown-item:first-child {
+      border-top-left-radius: var(--radius-lg);
+      border-top-right-radius: var(--radius-lg);
+    }
+    
+    .misc-dropdown-item:last-child {
+      border-bottom-left-radius: var(--radius-lg);
+      border-bottom-right-radius: var(--radius-lg);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .header-stats {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      
+      .stat {
+        font-size: 11px;
+        padding: 6px 10px;
+      }
+      
+      .admin-actions {
+        display: none; /* Hide desktop buttons on mobile */
+      }
+      
+      .mobile-misc-menu {
+        display: block; /* Show mobile menu on mobile */
+        width: 100%;
+        margin-top: 12px;
+      }
+      
+      .misc-menu-toggle {
+        width: 100%;
+        justify-content: center;
+        padding: 12px 16px;
+        font-size: 14px;
+        min-height: 44px;
+      }
+      
+      .user-profile {
+        min-width: auto;
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      /* Fix user dropdown positioning on mobile */
+      .user-dropdown {
+        right: auto;
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-width: auto;
+      }
+      
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      
+      .search-container {
+        min-width: auto;
+      }
+      
+      .filters {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      /* Table mobile optimization */
+      .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius);
+      }
+      
+      .table {
+        min-width: 800px;
+        font-size: 12px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 10px 8px;
+        white-space: nowrap;
+      }
+      
+      .table th:first-child,
+      .table td:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--surface-elevated);
+        z-index: 5;
+      }
+      
+      .actions {
+        flex-direction: column;
+        gap: 4px;
+        min-width: 120px;
+      }
+      
+      .btn-sm {
+        width: 100%;
+        justify-content: center;
+        padding: 8px 12px;
+        font-size: 12px;
+        min-height: 40px;
+      }
+      
+      .back-navigation {
+        padding: 8px 0;
+      }
+      
+      .btn-thin {
+        width: 100%;
+        justify-content: center;
+      }
+      
+    /* Modal mobile optimization */
+    .modal {
+      width: 95%;
+      max-height: 95vh;
+      margin: 20px;
+    }
+    
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+      padding: 16px;
+    }
+    
+    .modal-footer {
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      z-index: 1000;
+    }
+    
+    .modal-footer .btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 44px;
+      font-size: 16px;
+      position: relative;
+      z-index: 1001;
+      pointer-events: auto;
+      cursor: pointer;
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    /* Mobile inline button adjustments */
+    .form-input-with-button .inline-btn {
+      min-width: 60px;
+      height: 36px;
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+    
+    .form-input-with-button .form-input {
+      padding-right: 70px;
+    }
+    
+    /* Mobile Redesigned Modal */
+    .modal-redesigned {
+      width: 95%;
+      max-width: 95vw;
+      margin: 10px;
+    }
+    
+    .modal-header-redesigned {
+      padding: 20px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    
+    .user-header-info {
+      width: 100%;
+      justify-content: space-between;
+    }
+    
+    .modal-header-redesigned .user-avatar {
+      width: 50px;
+      height: 50px;
+      font-size: 20px;
+    }
+    
+    .modal-header-redesigned .modal-title {
+      font-size: 20px;
+    }
+    
+    .user-status-badge {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    
+    .modal-tabs {
+      padding: 0 20px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .tab-btn {
+      padding: 12px 16px;
+      font-size: 13px;
+      white-space: nowrap;
+      min-width: 80px;
+    }
+    
+    .tab-content {
+      padding: 20px;
+    }
+    
+    .form-grid-2 {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    
+    .section {
+      margin-bottom: 24px;
+    }
+    
+    .modal-footer-redesigned {
+      padding: 16px 20px;
+    }
+    
+    .footer-actions {
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .modal-footer-redesigned .btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 44px;
+      font-size: 16px;
+    }
+    
+    /* Mobile modal body scrolling */
+    .modal-body-redesigned {
+      max-height: calc(95vh - 180px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Mobile modal inline buttons - move below inputs */
+    .modal-redesigned .form-input-with-button {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    
+    .modal-redesigned .form-input-with-button .form-input {
+      padding-right: 16px;
+      margin-bottom: 8px;
+    }
+    
+    .modal-redesigned .form-input-with-button .inline-btn {
+      position: static;
+      transform: none;
+      width: 100%;
+      min-width: auto;
+      height: 40px;
+      font-size: 14px;
+      padding: 8px 16px;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    
+    .modal-redesigned .form-input-with-button .inline-btn:last-child {
+      margin-bottom: 0;
+    }
+    
+    /* Mobile form improvements */
+    .form-grid {
+      display: block;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    /* Mobile-friendly input groups */
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      position: relative;
+    }
+    
+    .input-group .form-input {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .input-group .btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      min-width: 80px;
+    }
+    
+    /* Modal input group styling */
+    .modal .input-group {
+      gap: 10px;
+    }
+    
+    .modal .input-group .form-input {
+      border-radius: 8px 0 0 8px;
+    }
+    
+    .modal .input-group .btn {
+      border-radius: 0 8px 8px 0;
+      border-left: none;
+    }
+    
+    .modal .input-group .btn:hover {
+      border-left: none;
+    }
+    
+    /* Edit button styling */
+    .modal .input-group .btn.btn-outline {
+      background: var(--surface-elevated);
+      border-color: var(--border);
+      color: var(--txt);
+      transition: all 0.2s ease;
+    }
+    
+    .modal .input-group .btn.btn-outline:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+      transform: translateY(-1px);
+    }
+    
+    .modal .input-group .btn.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+    
+    .modal .input-group .btn.btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+    
+    .cron-description {
+      font-size: 13px;
+      color: var(--txt-secondary);
+      min-width: 120px;
+      white-space: nowrap;
+    }
+    
+    /* Mobile overrides for input groups */
+    .form-group > div[style*="display: flex"] {
+      flex-direction: column !important;
+      gap: 8px !important;
+    }
+    
+    .form-group > div[style*="display: flex"] .form-input {
+      width: 100% !important;
+      flex: none !important;
+    }
+    
+    .form-group > div[style*="display: flex"] .btn {
+      width: 100%;
+      justify-content: center;
+    }
+    
+    /* Mobile-friendly config grid */
+    .config-grid {
+      display: block;
+    }
+    
+    .config-field {
+      margin-bottom: 16px;
+    }
+    
+    .config-actions {
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .config-actions .btn {
+      width: 100%;
+    }
+    
+    /* Mobile-friendly telegram status */
+    .telegram-status {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    
+    .telegram-status-info {
+      flex: 1;
+      width: 100%;
+    }
+    
+    .telegram-toggle-btn {
+      align-self: flex-end;
+    }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 12px;
+      }
+      
+      .header {
+        padding: 16px 0;
+        margin-bottom: 16px;
+      }
+      
+      .header h1 {
+        font-size: 20px;
+      }
+      
+      .header-stats {
+        display: none; /* Hide stats on very small screens */
+      }
+      
+      .admin-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+      
+      .admin-actions .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 12px 16px;
+        font-size: 14px;
+        min-height: 44px;
+      }
+      
+      .user-profile {
+        padding: 16px;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+      
+      .modal-header-redesigned .user-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+      }
+      
+      .toolbar {
+        padding: 16px;
+      }
+      
+      .search-input {
+        font-size: 16px; /* Prevent zoom on iOS */
+        padding: 14px 16px;
+      }
+      
+      .filter-select {
+        padding: 12px 16px;
+        font-size: 16px;
+        min-height: 48px;
+      }
+      
+      .table {
+        min-width: 700px;
+        font-size: 11px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 8px 6px;
+      }
+      
+      .btn-sm {
+        padding: 6px 10px;
+        font-size: 11px;
+        min-height: 36px;
+      }
+      
+      .modal {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        margin: 0;
+        border-radius: 0;
+      }
+      
+      /* Extra small screen modal improvements */
+      .modal-header,
+      .modal-body,
+      .modal-footer {
+        padding: 12px;
+      }
+      
+      .modal-title {
+        font-size: 18px;
+      }
+      
+      .modal-subtitle {
+        font-size: 13px;
+      }
+      
+      /* Stack all form elements vertically */
+      .input-group {
+        flex-direction: column !important;
+        gap: 8px !important;
+      }
+      
+      .input-group .form-input {
+        width: 100% !important;
+        flex: none !important;
+        font-size: 16px; /* Prevent zoom on iOS */
+        border-radius: 8px !important;
+        padding: 14px 16px !important;
+      }
+      
+      .input-group .btn {
+        width: 100% !important;
+        min-height: 44px; /* Touch-friendly */
+        font-size: 14px;
+        border-radius: 8px !important;
+        border-left: 1px solid var(--border) !important;
+      }
+      
+      .input-group .btn:hover {
+        border-left: 1px solid var(--primary) !important;
+      }
+      
+      .cron-description {
+        min-width: auto;
+        white-space: normal;
+        text-align: center;
+        margin-top: 4px;
+      }
+      
+      /* Legacy support for inline styles */
+      .form-group > div[style*="display: flex"] {
+        flex-direction: column !important;
+        gap: 6px !important;
+      }
+      
+      .form-group > div[style*="display: flex"] .form-input {
+        width: 100% !important;
+        flex: none !important;
+        font-size: 16px; /* Prevent zoom on iOS */
+      }
+      
+      .form-group > div[style*="display: flex"] .btn {
+        width: 100%;
+        min-height: 44px; /* Touch-friendly */
+        font-size: 14px;
+      }
+      
+      /* Ensure modal footer buttons are always visible and clickable */
+      .modal-footer .btn {
+        width: 100% !important;
+        min-height: 44px !important;
+        font-size: 16px !important;
+        position: relative !important;
+        z-index: 1002 !important;
+        pointer-events: auto !important;
+        cursor: pointer !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: var(--primary) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: var(--radius) !important;
+        font-weight: 500 !important;
+        transition: all 0.2s !important;
+      }
+      
+      .modal-footer .btn:hover {
+        background: var(--primary-hover) !important;
+        transform: translateY(-1px) !important;
+      }
+      
+      .modal-footer .btn.btn-outline {
+        background: transparent !important;
+        color: var(--txt) !important;
+        border: 1px solid var(--border) !important;
+      }
+      
+      .modal-footer .btn.btn-outline:hover {
+        background: var(--surface-elevated) !important;
+      }
+      
+      .modal-footer .btn.btn-danger {
+        background: var(--danger) !important;
+        color: white !important;
+      }
+      
+      .modal-footer .btn.btn-danger:hover {
+        background: var(--danger-hover) !important;
+      }
+      
+      /* Mobile-friendly toggle */
+      .toggle {
+        transform: scale(1.2);
+      }
+      
+      /* Better spacing for mobile */
+      .form-help {
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      
+      /* Telegram config mobile improvements */
+      .telegram-config-details,
+      .telegram-setup-section {
+        margin-top: 16px;
+      }
+      
+      .config-section h4,
+      .setup-section h4 {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+      
+      .setup-description {
+        font-size: 13px;
+        margin-bottom: 16px;
+      }
+    }
+    
+    /* Enhanced Mobile Modal Improvements */
+    @media (max-width: 768px) {
+      .modal {
+        width: 95% !important;
+        max-width: none !important;
+        max-height: 95vh !important;
+        margin: 0 !important;
+        border-radius: 12px !important;
+      }
+      
+      .modal-header {
+        padding: 16px !important;
+        border-bottom: 1px solid var(--border) !important;
+      }
+      
+      .modal-title {
+        font-size: 18px !important;
+        margin: 0 !important;
+      }
+      
+      .modal-subtitle {
+        font-size: 14px !important;
+        margin: 4px 0 0 0 !important;
+        color: var(--txt-secondary) !important;
+      }
+      
+      .modal-body {
+        padding: 16px !important;
+        max-height: calc(95vh - 140px) !important;
+        overflow-y: auto !important;
+      }
+      
+      .modal-footer {
+        padding: 16px !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        border-top: 1px solid var(--border) !important;
+      }
+      
+      .modal-footer .btn {
+        width: 100% !important;
+        min-height: 48px !important;
+        font-size: 16px !important;
+        border-radius: 8px !important;
+      }
+      
+      /* Form grid becomes single column on mobile */
+      .form-grid {
+        display: block !important;
+      }
+      
+      .form-group {
+        margin-bottom: 20px !important;
+      }
+      
+      .form-label {
+        font-size: 14px !important;
+        margin-bottom: 8px !important;
+        font-weight: 600 !important;
+      }
+      
+      /* Input groups stack vertically on mobile */
+      .input-group {
+        flex-direction: column !important;
+        gap: 8px !important;
+      }
+      
+      .input-group .form-input {
+        width: 100% !important;
+        flex: none !important;
+        font-size: 16px !important;
+        padding: 14px 16px !important;
+        border-radius: 8px !important;
+        border: 1px solid var(--border) !important;
+      }
+      
+      .input-group .btn {
+        width: 100% !important;
+        min-height: 48px !important;
+        font-size: 16px !important;
+        border-radius: 8px !important;
+        border: 1px solid var(--border) !important;
+      }
+      
+      /* Select elements */
+      .form-select {
+        width: 100% !important;
+        font-size: 16px !important;
+        padding: 14px 16px !important;
+        border-radius: 8px !important;
+        min-height: 48px !important;
+      }
+      
+      /* Toggle switches */
+      .toggle {
+        transform: scale(1.3) !important;
+      }
+      
+      /* Telegram config sections */
+      .telegram-config-details,
+      .telegram-setup-section {
+        padding: 16px !important;
+        margin-top: 16px !important;
+        border-radius: 8px !important;
+      }
+      
+      .config-grid {
+        display: block !important;
+      }
+      
+      .config-field {
+        margin-bottom: 16px !important;
+      }
+      
+      .config-field label {
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        margin-bottom: 8px !important;
+        display: block !important;
+      }
+      
+      .config-actions {
+        flex-direction: column !important;
+        gap: 12px !important;
+      }
+      
+      .config-actions .btn {
+        width: 100% !important;
+        min-height: 48px !important;
+        font-size: 16px !important;
+      }
+    }
+    
+    /* Loading states */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--txt-secondary);
+    }
+    
+    .empty-state h3 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      color: var(--txt);
+    }
+    
+    .empty-state p {
+      margin: 0;
+      font-size: 14px;
+    }
+    
+    /* Notification animations */
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideOut {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+    
+    /* Form help text */
+    .form-help {
+      font-size: 12px;
+      color: var(--txt-secondary);
+      margin-top: 4px;
+    }
+
+    /* Sniper Monitor Styles - matches existing admin theme */
+    .refresh-info {
+      color: var(--txt-muted);
+      font-size: 0.8rem;
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    /* Sniper table specific styles */
+    .cron-schedule {
+      background: var(--surface-elevated);
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="logo-container">
+            <img src="/logo.svg" alt="WATCHER" class="logo" />
+          </div>
+          <h1>Admin Dashboard</h1>
+        </div>
+        
+        <div class="header-right">
+          <div class="header-stats">
+            <div class="stat">
+              <strong id="totalUsers">0</strong> Users
+            </div>
+            <div class="stat">
+              <strong id="activeUsers">0</strong> Active
+            </div>
+            <div class="stat">
+              <strong id="totalKeywords">0</strong> Keywords
+            </div>
+          </div>
+          
+          <div class="admin-actions">
+            <a href="/admin/api-keys" class="btn btn-outline btn-sm">
+              🔑 API Keys
+            </a>
+            <a href="/admin/backup" class="btn btn-outline btn-sm">
+              🗄️ Backup Manager
+            </a>
+            <button class="btn btn-outline btn-sm" id="fixTelegramConfigs" onclick="adminDashboard.fixTelegramConfigs()">
+              🔧 Fix Telegram Configs
+            </button>
+          </div>
+          
+          <!-- Mobile Misc Menu -->
+          <div class="mobile-misc-menu">
+            <button class="btn btn-outline btn-sm misc-menu-toggle" id="miscMenuToggle">
+              📋 Misc
+            </button>
+            <div class="misc-dropdown" id="miscDropdown">
+              <a href="/admin/api-keys" class="misc-dropdown-item">
+                🔑 API Keys
+              </a>
+              <a href="/admin/backup" class="misc-dropdown-item">
+                🗄️ Backup Manager
+              </a>
+              <button class="misc-dropdown-item" id="mobileFixTelegramConfigs" onclick="adminDashboard.fixTelegramConfigs()">
+                🔧 Fix Telegram Configs
+              </button>
+            </div>
+          </div>
+          </div>
+          
+          <div class="user-profile">
+            <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+              <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+            </div>
+            
+                      <div class="user-info">
+            <h3><%= (user && user.username) || 'User' %></h3>
+            <p class="user-role">
+              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+              </span>
+            </p>
+          </div>
+            
+            <!-- User Dropdown -->
+            <div class="user-dropdown" id="userDropdown">
+              <div class="dropdown-header">
+                <div class="user-name"><%= (user && user.username) || 'User' %></div>
+                <div class="user-email"><%= (user && user.email) || '—' %></div>
+              </div>
+              
+              <div class="dropdown-menu">
+                <a href="/keywords" class="dropdown-item">
+                  <span>🏠</span>
+                  Home
+                </a>
+                
+                <a href="/user-profile" class="dropdown-item">
+                  <span>👤</span>
+                  Profile Settings
+                </a>
+                
+                <% if (user && user.role === 'admin') { %>
+                  <a href="/admin" class="dropdown-item admin">
+                    <span>⚙️</span>
+                    Admin Panel
+                  </a>
+                  <div class="dropdown-separator"></div>
+                <% } %>
+                
+                <a href="/cron-editor" class="dropdown-item">
+                  <span>🎯</span>
+                  Sniper Configuration
+                </a>
+                
+                <a href="/telegram-config" class="dropdown-item">
+                  <span>📱</span>
+                  Telegram Setup
+                </a>
+                
+                <a href="/logs" class="dropdown-item">
+                  <span>📜</span>
+                  View Logs
+                </a>
+                
+                <div class="dropdown-separator"></div>
+                
+                <form method="post" action="/logout" style="margin: 0;">
+                  <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+                    <span>🚪</span>
+                    Logout
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search users by name, email, or role...">
+      </div>
+      
+      <div class="filters">
+        <select id="roleFilter" class="filter-select">
+          <option value="">All Roles</option>
+          <option value="admin">Admin</option>
+          <option value="premium">Premium</option>
+          <option value="standard">Standard</option>
+        </select>
+        
+        <select id="statusFilter" class="filter-select">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        
+        <button id="bulkActionsBtn" class="btn btn-outline" style="display: none;">
+          Bulk Actions
+        </button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+      <table class="table" id="usersTable">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Keywords</th>
+            <th>Created</th>
+            <th>Last Login</th>
+            <th style="width: 200px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody">
+          <!-- Users will be populated here -->
+        </tbody>
+      </table>
+      
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <h3>No users found</h3>
+        <p>Try adjusting your search or filters</p>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- Manage User Modal -->
+  <div id="manageModal" class="modal-overlay">
+    <div class="modal modal-redesigned">
+      <!-- Modal Header with User Avatar and Info -->
+      <div class="modal-header-redesigned">
+        <div class="user-header-info">
+          <div class="user-avatar">
+            <span id="userAvatarInitial">U</span>
+          </div>
+          <div class="user-header-details">
+            <h2 class="modal-title" id="modalTitle">Manage User</h2>
+            <p class="modal-subtitle" id="modalSubtitle">Update user settings and permissions</p>
+            <div class="user-status-badge">
+              <span id="statusBadge" class="status-badge status-active">Active</span>
+              <span id="roleBadge" class="role-badge role-standard">Standard</span>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close-btn" onclick="adminDashboard.closeModal()">×</button>
+      </div>
+      
+      <div class="modal-body-redesigned">
+        <!-- Navigation Tabs -->
+        <div class="modal-tabs">
+          <button class="tab-btn active" data-tab="profile" onclick="adminDashboard.switchTab('profile')">
+            <span class="tab-icon">👤</span>
+            Profile
+          </button>
+          <button class="tab-btn" data-tab="security" onclick="adminDashboard.switchTab('security')">
+            <span class="tab-icon">🔒</span>
+            Security
+          </button>
+          <button class="tab-btn" data-tab="settings" onclick="adminDashboard.switchTab('settings')">
+            <span class="tab-icon">⚙️</span>
+            Settings
+          </button>
+          <button class="tab-btn" data-tab="notifications" onclick="adminDashboard.switchTab('notifications')">
+            <span class="tab-icon">📱</span>
+            Notifications
+          </button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+          <!-- Profile Tab -->
+          <div class="tab-panel active" id="profile-tab">
+            <div class="section">
+              <div class="section-header">
+                <h3 class="section-title">Basic Information</h3>
+                <p class="section-description">Manage user's basic profile information</p>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Username</label>
+                  <div class="form-input-with-button">
+                    <input type="text" id="modalUsername" class="form-input">
+                    <button type="button" id="editUsernameBtn" class="btn btn-outline btn-sm inline-btn" onclick="adminDashboard.toggleEdit('username')">
+                      ✏️ Edit
+                    </button>
+                  </div>
+                  <div class="form-help">Click Edit to modify the username</div>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Email Address</label>
+                  <div class="form-input-with-button">
+                    <input type="email" id="modalEmail" class="form-input">
+                    <button type="button" id="editEmailBtn" class="btn btn-outline btn-sm inline-btn" onclick="adminDashboard.toggleEdit('email')">
+                      ✏️ Edit
+                    </button>
+                  </div>
+                  <div class="form-help">Click Edit to modify the email address</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-header">
+                <h3 class="section-title">Account Details</h3>
+                <p class="section-description">View account creation and activity information</p>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label">Account Created</label>
+                  <input type="text" id="modalCreated" class="form-input" disabled>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Last IP Address</label>
+                  <input type="text" id="modalLastIp" class="form-input" disabled>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-header">
+                <h3 class="section-title">User Permissions</h3>
+                <p class="section-description">Manage user role and access level</p>
+              </div>
+              <div class="form-group">
+                <label class="form-label">User Role</label>
+                <select id="modalRole" class="form-select">
+                  <option value="standard">Standard</option>
+                  <option value="premium">Premium</option>
+                  <option value="admin">Admin</option>
+                </select>
+                <div class="form-help">Set user permission level</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Security Tab -->
+          <div class="tab-panel" id="security-tab">
+            <div class="section">
+              <div class="section-header">
+                <h3 class="section-title">Password Management</h3>
+                <p class="section-description">Reset or generate new passwords for this user</p>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Password Reset</label>
+                <div class="form-input-with-button">
+                  <input type="text" id="modalNewPassword" class="form-input" placeholder="New password will be generated" readonly>
+                  <button type="button" id="generatePasswordBtn" class="btn btn-warning btn-sm inline-btn" onclick="adminDashboard.generatePassword()">
+                    🔑 Generate
+                  </button>
+                  <button type="button" id="resetPasswordBtn" class="btn btn-danger btn-sm inline-btn" onclick="adminDashboard.resetPassword()" style="display: none;">
+                    🔄 Reset
+                  </button>
+                </div>
+                <div class="form-help">Generate a new secure password for this user</div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="section-header">
+                <h3 class="section-title">Account Status</h3>
+                <p class="section-description">Control user account access</p>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Account Status</label>
+                <div class="status-toggle-container">
+                  <label class="toggle">
+                    <input type="checkbox" id="modalActive">
+                    <span class="toggle-slider"></span>
+                  </label>
+                  <span id="statusText" class="status-text">Active</span>
+                </div>
+                <div class="form-help">Enable or disable user account access</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings Tab -->
+          <div class="tab-panel" id="settings-tab">
+            <div class="section">
+              <div class="section-header">
+                <h3 class="section-title">Sniper Configuration</h3>
+                <p class="section-description">Configure automated scanning frequency</p>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sniper Frequency</label>
+                <div class="cron-input-container">
+                  <input type="text" id="modalCronSchedule" class="form-input" placeholder="e.g., */5 * * * *">
+                  <div id="modalCronDescription" class="cron-description"></div>
+                </div>
+                <div class="form-help">
+                  Cron schedule for sniper scanning (e.g., */5 * * * * = every 5 minutes)
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notifications Tab -->
+          <div class="tab-panel" id="notifications-tab">
+            <div class="section">
+              <div class="section-header">
+                <h3 class="section-title">Telegram Alerts</h3>
+                <p class="section-description">Configure notification settings for this user</p>
+              </div>
+              
+              <div id="modalTelegramStatus" class="telegram-status">
+                <div class="telegram-status-icon" id="modalTelegramIcon">📱</div>
+                <div class="telegram-status-info">
+                  <div class="telegram-status-title" id="modalTelegramTitle">Checking...</div>
+                  <div class="telegram-status-details" id="modalTelegramDetails">Loading status...</div>
+                </div>
+                <button class="telegram-toggle-btn" id="telegramToggleBtn" onclick="adminDashboard.toggleTelegramConfig()">
+                  <span class="toggle-icon">▼</span>
+                </button>
+              </div>
+              
+              <!-- Telegram Configuration Details -->
+              <div id="telegramConfigDetails" class="telegram-config-details" style="display: none;">
+                <div class="config-section">
+                  <h4>Configuration Details</h4>
+                  <div class="config-grid">
+                    <div class="config-field">
+                      <label>Bot Token:</label>
+                      <input type="text" id="modalBotToken" class="form-input" placeholder="Bot token...">
+                    </div>
+                    <div class="config-field">
+                      <label>Chat ID:</label>
+                      <input type="text" id="modalChatId" class="form-input" placeholder="Chat ID...">
+                    </div>
+                  </div>
+                  <div class="config-actions">
+                    <button class="btn btn-primary btn-sm" onclick="adminDashboard.saveTelegramConfig()">💾 Save Changes</button>
+                    <button class="btn btn-outline btn-sm" onclick="adminDashboard.testTelegramConfig()">🧪 Test Connection</button>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Setup Button for Unconfigured Users -->
+              <div id="telegramSetupSection" class="telegram-setup-section" style="display: none;">
+                <div class="setup-section">
+                  <h4>Set Up Telegram Alerts</h4>
+                  <p class="setup-description">Configure Telegram notifications for this user. You'll need their bot token and chat ID.</p>
+                  <div class="config-grid">
+                    <div class="config-field">
+                      <label>Bot Token:</label>
+                      <input type="text" id="setupBotToken" class="form-input" placeholder="Bot token...">
+                    </div>
+                    <div class="config-field">
+                      <label>Chat ID:</label>
+                      <input type="text" id="setupChatId" class="form-input" placeholder="Chat ID...">
+                    </div>
+                  </div>
+                  <div class="config-actions">
+                    <button class="btn btn-primary btn-sm" onclick="adminDashboard.setupTelegramConfig()">🔧 Set Up Telegram</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer-redesigned">
+        <div class="footer-actions">
+          <button type="button" class="btn btn-outline" id="modalCancel">Cancel</button>
+          <button type="button" class="btn btn-danger" id="modalDelete">🗑️ Delete Account</button>
+          <button type="button" class="btn btn-primary" id="modalSave">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    // Pass current admin ID to JavaScript
+    const currentAdminId = <%= (user && user.id) || 'null' %>;
+    
+    class AdminDashboard {
+      constructor() {
+        this.users = [];
+        this.filteredUsers = [];
+        this.currentUser = null;
+        this.currentAdminId = currentAdminId; // Set from server data
+        
+        this.init();
+      }
+      
+      init() {
+        this.loadUsers();
+        this.bindEvents();
+        this.updateStats();
+        this.loadSniperData();
+        
+        // Set up auto-refresh for sniper data every 10 seconds
+        setInterval(() => {
+          this.loadSniperData();
+        }, 10000);
+      }
+      
+      async loadUsers() {
+        try {
+          const response = await fetch('/admin/users.json');
+          const data = await response.json();
+          
+          if (data.ok) {
+            this.users = data.users;
+            this.filteredUsers = [...this.users];
+            this.renderUsers();
+            this.updateStats();
+          }
+        } catch (error) {
+          console.error('Failed to load users:', error);
+        }
+      }
+      
+      bindEvents() {
+        // Search
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+          this.filterUsers();
+        });
+        
+        // Filters
+        document.getElementById('roleFilter').addEventListener('change', () => {
+          this.filterUsers();
+        });
+        
+        document.getElementById('statusFilter').addEventListener('change', () => {
+          this.filterUsers();
+        });
+        
+
+        
+        // Modal events
+        const modalCancel = document.getElementById('modalCancel');
+        const modalSave = document.getElementById('modalSave');
+        const modalDelete = document.getElementById('modalDelete');
+        
+        if (modalCancel) {
+          modalCancel.addEventListener('click', () => {
+            console.log('Cancel button clicked');
+            this.closeModal();
+          });
+        }
+        
+        if (modalSave) {
+          modalSave.addEventListener('click', () => {
+            console.log('Save button clicked');
+            this.saveUser();
+          });
+        }
+        
+        if (modalDelete) {
+          modalDelete.addEventListener('click', () => {
+            console.log('Delete button clicked');
+            this.deleteUser();
+          });
+        }
+        
+        // Close modal on overlay click
+        document.getElementById('manageModal').addEventListener('click', (e) => {
+          if (e.target.id === 'manageModal') {
+            this.closeModal();
+          }
+        });
+        
+        // Toggle status text
+        document.getElementById('modalActive').addEventListener('change', (e) => {
+          document.getElementById('statusText').textContent = e.target.checked ? 'Active' : 'Inactive';
+        });
+      }
+      
+      filterUsers() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const roleFilter = document.getElementById('roleFilter').value;
+        const statusFilter = document.getElementById('statusFilter').value;
+        
+        this.filteredUsers = this.users.filter(user => {
+          const matchesSearch = !searchTerm || 
+            user.username.toLowerCase().includes(searchTerm) ||
+            user.email.toLowerCase().includes(searchTerm) ||
+            user.role.toLowerCase().includes(searchTerm);
+          
+          const matchesRole = !roleFilter || user.role === roleFilter;
+          const matchesStatus = !statusFilter || 
+            (statusFilter === 'active' && user.is_active) ||
+            (statusFilter === 'inactive' && !user.is_active);
+          
+          return matchesSearch && matchesRole && matchesStatus;
+        });
+        
+        this.renderUsers();
+        this.updateStats();
+      }
+      
+      renderUsers() {
+        const tbody = document.getElementById('usersTableBody');
+        const emptyState = document.getElementById('emptyState');
+        
+        if (this.filteredUsers.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.style.display = 'block';
+          return;
+        }
+        
+        emptyState.style.display = 'none';
+        
+        tbody.innerHTML = this.filteredUsers.map(user => `
+          <tr data-user-id="${user.id}">
+            <td>
+              <div class="user-info">
+                <div class="user-name">${this.escapeHtml(user.username)}</div>
+                <div class="user-email">${this.escapeHtml(user.email)}</div>
+              </div>
+            </td>
+            <td>
+              <span class="badge badge-${this.getRoleBadgeClass(user.role)}">
+                ${user.role.toUpperCase()}
+              </span>
+            </td>
+            <td>
+              <span class="badge ${user.is_active ? 'badge-success' : 'badge-danger'}">
+                ${user.is_active ? 'Active' : 'Inactive'}
+              </span>
+            </td>
+            <td>${user.keyword_count || 0}</td>
+            <td>${this.formatDate(user.created_at)}</td>
+            <td>${user.last_login ? this.formatDate(user.last_login) : '—'}</td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-primary btn-sm" onclick="adminDashboard.openModal(${user.id})">
+                  Manage
+                </button>
+                <a href="/admin/users/${user.id}/keywords" class="btn btn-secondary btn-sm">
+                  Keywords
+                </a>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+      
+      async openModal(userId) {
+        try {
+          const response = await fetch(`/admin/users/${userId}.json`);
+          const data = await response.json();
+          
+          if (data.ok) {
+            this.currentUser = data.user;
+            this.populateModal();
+            this.showModal();
+          }
+        } catch (error) {
+          console.error('Failed to load user:', error);
+          alert('Failed to load user data');
+        }
+      }
+      
+      populateModal(userParam = null) {
+        const user = userParam || this.currentUser;
+        
+        // Store current user ID for Telegram operations
+        this.currentUserId = user.id;
+        
+        // Update header information
+        document.getElementById('modalTitle').textContent = `Manage ${user.username}`;
+        document.getElementById('modalSubtitle').textContent = user.email;
+        
+        // Update user avatar initial
+        const avatarInitial = document.getElementById('userAvatarInitial');
+        if (avatarInitial && user.username) {
+          avatarInitial.textContent = user.username.charAt(0).toUpperCase();
+        }
+        
+        // Update status and role badges
+        const statusBadge = document.getElementById('statusBadge');
+        const roleBadge = document.getElementById('roleBadge');
+        
+        if (statusBadge) {
+          statusBadge.textContent = user.is_active ? 'Active' : 'Inactive';
+          statusBadge.className = `status-badge ${user.is_active ? 'status-active' : 'status-inactive'}`;
+        }
+        
+        if (roleBadge) {
+          roleBadge.textContent = user.role || 'Standard';
+          roleBadge.className = `role-badge role-${user.role || 'standard'}`;
+        }
+        
+        // Update form fields
+        document.getElementById('modalUsername').value = user.username || '';
+        document.getElementById('modalEmail').value = user.email || '';
+        document.getElementById('modalCreated').value = this.formatDate(user.created_at) || '';
+        document.getElementById('modalLastIp').value = user.last_ip || '';
+        document.getElementById('modalActive').checked = !!user.is_active;
+        document.getElementById('modalRole').value = user.role || 'standard';
+        document.getElementById('statusText').textContent = user.is_active ? 'Active' : 'Inactive';
+        
+        // Ensure text inputs are disabled initially
+        document.getElementById('modalUsername').disabled = true;
+        document.getElementById('modalEmail').disabled = true;
+        
+        // Reset edit buttons to initial state
+        const usernameBtn = document.getElementById('editUsernameBtn');
+        const emailBtn = document.getElementById('editEmailBtn');
+        
+        if (usernameBtn) {
+          usernameBtn.textContent = '✏️ Edit';
+          usernameBtn.classList.remove('btn-primary');
+          usernameBtn.classList.add('btn-outline');
+          usernameBtn.disabled = false;
+        }
+        
+        if (emailBtn) {
+          emailBtn.textContent = '✏️ Edit';
+          emailBtn.classList.remove('btn-primary');
+          emailBtn.classList.add('btn-outline');
+          emailBtn.disabled = false;
+        }
+        
+        // Handle cron schedule
+        const cronSchedule = user.cron_schedule || this.getDefaultCronForRole(user.role || 'standard');
+        document.getElementById('modalCronSchedule').value = cronSchedule;
+        document.getElementById('modalCronDescription').textContent = this.getCronDescription(cronSchedule);
+        
+        // Add event listener for cron schedule changes
+        document.getElementById('modalCronSchedule').addEventListener('input', (e) => {
+          const description = this.getCronDescription(e.target.value);
+          document.getElementById('modalCronDescription').textContent = description;
+        });
+        
+        // Update Telegram status
+        this.updateTelegramStatus(user.telegram_config);
+      }
+      
+      showModal() {
+        const modal = document.getElementById('manageModal');
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        
+        console.log('Modal displayed:', modal.style.display);
+        console.log('Modal buttons:', {
+          cancel: document.getElementById('modalCancel'),
+          save: document.getElementById('modalSave'),
+          delete: document.getElementById('modalDelete')
+        });
+        
+        // Show/hide delete button based on user role and current admin
+        const deleteBtn = document.getElementById('modalDelete');
+        if (this.currentUser) {
+          // Don't show delete button for admin accounts or current admin's own account
+          const isAdmin = this.currentUser.role === 'admin';
+          const isCurrentAdmin = this.currentUser.id === this.currentAdminId;
+          console.log('Delete button visibility check:', { 
+            isAdmin, 
+            isCurrentAdmin, 
+            currentUserId: this.currentUser.id, 
+            currentAdminId: this.currentAdminId,
+            userRole: this.currentUser.role 
+          });
+          deleteBtn.style.display = (isAdmin || isCurrentAdmin) ? 'none' : 'inline-flex';
+        } else {
+          deleteBtn.style.display = 'none';
+        }
+      }
+      
+      closeModal() {
+        document.getElementById('manageModal').style.display = 'none';
+        document.body.style.overflow = '';
+        this.currentUser = null;
+      }
+      
+      switchTab(tabName) {
+        // Remove active class from all tabs and panels
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+        
+        // Add active class to selected tab and panel
+        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+        document.getElementById(`${tabName}-tab`).classList.add('active');
+      }
+      
+      async saveUser() {
+        if (!this.currentUser) return;
+        
+        const saveBtn = document.getElementById('modalSave');
+        const originalText = saveBtn.textContent;
+        
+        try {
+          saveBtn.textContent = 'Saving...';
+          saveBtn.disabled = true;
+          
+          const isActive = document.getElementById('modalActive').checked;
+          const role = document.getElementById('modalRole').value;
+          const cronSchedule = document.getElementById('modalCronSchedule').value;
+          
+          const [activeResponse, roleResponse, cronResponse] = await Promise.all([
+            fetch(`/admin/users/${this.currentUser.id}/set-active`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ active: isActive ? '1' : '0' })
+            }),
+            fetch(`/admin/users/${this.currentUser.id}/set-role`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ role })
+            }),
+            fetch(`/admin/users/${this.currentUser.id}/set-cron`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ cron_schedule: cronSchedule })
+            })
+          ]);
+          
+          const [activeData, roleData, cronData] = await Promise.all([
+            activeResponse.json(),
+            roleResponse.json(),
+            cronResponse.json()
+          ]);
+          
+          if (activeData.ok && roleData.ok && cronData.ok) {
+            // Refresh user data from server
+            await this.refreshUserData();
+            
+            this.filterUsers(); // Re-render
+            this.closeModal();
+            
+            // Show success notification
+            this.showNotification('✅ User updated successfully', 'success');
+          } else {
+            throw new Error('Failed to save changes');
+          }
+        } catch (error) {
+          console.error('Save failed:', error);
+          this.showNotification('❌ Failed to save changes: ' + error.message, 'error');
+        } finally {
+          saveBtn.textContent = originalText;
+          saveBtn.disabled = false;
+        }
+      }
+      
+      // Refresh user data from server
+      async refreshUserData() {
+        try {
+          const response = await fetch('/admin/users.json');
+          const data = await response.json();
+          
+          if (data.ok && data.users) {
+            this.users = data.users;
+            this.updateStats();
+            
+            // If we have a current user open in modal, refresh their data
+            if (this.currentUser) {
+              const updatedUser = this.users.find(u => u.id === this.currentUser.id);
+              if (updatedUser) {
+                this.currentUser = updatedUser;
+                // Update the modal with fresh data
+                this.populateModal(updatedUser);
+              }
+            }
+          }
+        } catch (error) {
+          console.error('Error refreshing user data:', error);
+        }
+      }
+      
+      updateStats() {
+        const totalUsers = this.users.length;
+        const activeUsers = this.users.filter(u => u.is_active).length;
+        const totalKeywords = this.users.reduce((sum, u) => sum + (u.keyword_count || 0), 0);
+        
+        // Update new header stats (safely)
+        const totalUsersEl = document.getElementById('totalUsers');
+        const activeUsersEl = document.getElementById('activeUsers');
+        const totalKeywordsEl = document.getElementById('totalKeywords');
+        const lastUpdatedEl = document.getElementById('usersLastUpdated');
+        
+        if (totalUsersEl) totalUsersEl.textContent = totalUsers;
+        if (activeUsersEl) activeUsersEl.textContent = activeUsers;
+        if (totalKeywordsEl) totalKeywordsEl.textContent = totalKeywords;
+        if (lastUpdatedEl) lastUpdatedEl.textContent = new Date().toLocaleTimeString();
+      }
+      
+      getRoleBadgeClass(role) {
+        switch (role) {
+          case 'admin': return 'danger';
+          case 'premium': return 'warning';
+          default: return 'info';
+        }
+      }
+      
+      formatDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      
+      escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+      
+      getCronDescription(schedule) {
+        try {
+          const parts = schedule.trim().split(/\s+/);
+          if (parts.length !== 5) return "Invalid";
+          
+          // Common patterns
+          if (schedule === "*/1 * * * *") return "Every minute";
+          if (schedule === "*/2 * * * *") return "Every 2 minutes";
+          if (schedule === "*/5 * * * *") return "Every 5 minutes";
+          if (schedule === "*/10 * * * *") return "Every 10 minutes";
+          if (schedule === "*/15 * * * *") return "Every 15 minutes";
+          if (schedule === "*/30 * * * *") return "Every 30 minutes";
+          if (schedule === "0 * * * *") return "Every hour";
+          if (schedule === "0 */2 * * *") return "Every 2 hours";
+          if (schedule === "0 */4 * * *") return "Every 4 hours";
+          if (schedule === "0 */6 * * *") return "Every 6 hours";
+          if (schedule === "0 */12 * * *") return "Every 12 hours";
+          if (schedule === "0 0 * * *") return "Daily at midnight";
+          
+          return "Custom schedule";
+        } catch {
+          return "Invalid";
+        }
+      }
+      
+      updateTelegramStatus(telegramConfig) {
+        const icon = document.getElementById('modalTelegramIcon');
+        const title = document.getElementById('modalTelegramTitle');
+        const details = document.getElementById('modalTelegramDetails');
+        const configDetails = document.getElementById('telegramConfigDetails');
+        const toggleBtn = document.getElementById('telegramToggleBtn');
+        
+        if (!telegramConfig || !telegramConfig.has_config) {
+          icon.textContent = '❌';
+          title.textContent = 'Not Configured';
+          details.textContent = 'User has not set up Telegram alerts';
+          configDetails.style.display = 'none';
+          toggleBtn.style.display = 'none';
+          
+          // Show setup button for unconfigured users
+          const setupSection = document.getElementById('telegramSetupSection');
+          if (setupSection) {
+            setupSection.style.display = 'block';
+          }
+          return;
+        }
+        
+        if (telegramConfig.bot_token && telegramConfig.chat_id) {
+          const isActive = telegramConfig.is_active === 1;
+          icon.textContent = isActive ? '✅' : '⚠️';
+          title.textContent = isActive ? 'Configured & Active' : 'Configured (Inactive)';
+          
+          let detailsText = `Updated: ${this.formatDate(telegramConfig.updated_at)}`;
+          if (!isActive) {
+            detailsText += ' | Status: Inactive';
+          }
+          details.textContent = detailsText;
+          
+          // Show toggle button for configured users
+          toggleBtn.style.display = 'block';
+          
+          // Hide setup section for configured users
+          const setupSection = document.getElementById('telegramSetupSection');
+          if (setupSection) {
+            setupSection.style.display = 'none';
+          }
+          
+          // Populate configuration details (but keep hidden initially)
+          document.getElementById('modalBotToken').value = telegramConfig.bot_token || '';
+          document.getElementById('modalChatId').value = telegramConfig.chat_id || '';
+          
+          // Store the full config for editing
+          this.currentTelegramConfig = telegramConfig;
+        } else {
+          icon.textContent = '⚠️';
+          title.textContent = 'Incomplete Setup';
+          details.textContent = 'Bot configuration is incomplete';
+          configDetails.style.display = 'none';
+          toggleBtn.style.display = 'none';
+          
+          // Show setup section for incomplete configs
+          const setupSection = document.getElementById('telegramSetupSection');
+          if (setupSection) {
+            setupSection.style.display = 'block';
+          }
+        }
+      }
+      
+      async fixTelegramConfigs() {
+        const button = document.getElementById('fixTelegramConfigs');
+        const originalText = button.textContent;
+        
+        try {
+          button.textContent = 'Fixing...';
+          button.disabled = true;
+          
+          const response = await fetch('/admin/fix-telegram-configs', { method: 'POST' });
+          const data = await response.json();
+          
+          if (data.success) {
+            alert(`✅ ${data.message}`);
+            // Reload users to get updated data
+            await this.loadUsers();
+          } else {
+            alert(`❌ Failed to fix configurations: ${data.error || 'Unknown error'}`);
+          }
+        } catch (error) {
+          console.error('Fix Telegram configs error:', error);
+          alert('❌ Failed to fix configurations - check console for details');
+        } finally {
+          button.textContent = originalText;
+          button.disabled = false;
+        }
+      }
+      
+      async saveTelegramConfig() {
+        if (!this.currentUserId || !this.currentTelegramConfig) {
+          alert('❌ No user or configuration selected');
+          return;
+        }
+        
+        const botToken = document.getElementById('modalBotToken').value.trim();
+        const chatId = document.getElementById('modalChatId').value.trim();
+        
+        if (!botToken || !chatId) {
+          alert('❌ Bot token and chat ID are required');
+          return;
+        }
+        
+        try {
+          const response = await fetch(`/admin/users/${this.currentUserId}/telegram-config`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bot_token: botToken, chat_id: chatId })
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            alert('✅ Telegram configuration updated successfully');
+            // Reload the user data to refresh the modal
+            await this.loadUsers();
+            // Re-populate the modal with updated data
+            const user = this.users.find(u => u.id === this.currentUserId);
+            if (user) {
+              this.populateModal(user);
+            }
+          } else {
+            alert(`❌ Failed to update configuration: ${data.error || 'Unknown error'}`);
+          }
+        } catch (error) {
+          console.error('Save Telegram config error:', error);
+          alert('❌ Failed to save configuration - check console for details');
+        }
+      }
+      
+      async testTelegramConfig() {
+        if (!this.currentUserId) {
+          alert('❌ No user selected');
+          return;
+        }
+        
+        const botToken = document.getElementById('modalBotToken').value.trim();
+        const chatId = document.getElementById('modalChatId').value.trim();
+        
+        if (!botToken || !chatId) {
+          alert('❌ Bot token and chat ID are required');
+          return;
+        }
+        
+        try {
+          const response = await fetch(`/admin/users/${this.currentUserId}/test-telegram`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bot_token: botToken, chat_id: chatId })
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            alert('✅ Test message sent successfully!');
+          } else {
+            alert(`❌ Test failed: ${data.error || 'Unknown error'}`);
+          }
+        } catch (error) {
+          console.error('Test Telegram config error:', error);
+          alert('❌ Test failed - check console for details');
+        }
+      }
+      
+      toggleTelegramConfig() {
+        const configDetails = document.getElementById('telegramConfigDetails');
+        const toggleIcon = document.querySelector('.toggle-icon');
+        const isVisible = configDetails.style.display !== 'none';
+        
+        if (isVisible) {
+          configDetails.style.display = 'none';
+          toggleIcon.classList.remove('expanded');
+        } else {
+          configDetails.style.display = 'block';
+          toggleIcon.classList.add('expanded');
+        }
+      }
+      
+      toggleTelegramSetup() {
+        const setupSection = document.getElementById('telegramSetupSection');
+        const isVisible = setupSection.style.display !== 'none';
+        
+        if (isVisible) {
+          setupSection.style.display = 'none';
+        } else {
+          setupSection.style.display = 'block';
+        }
+      }
+      
+      async setupTelegramConfig() {
+        if (!this.currentUserId) {
+          alert('❌ No user selected');
+          return;
+        }
+        
+        const botToken = document.getElementById('setupBotToken').value.trim();
+        const chatId = document.getElementById('setupChatId').value.trim();
+        
+        if (!botToken || !chatId) {
+          alert('❌ Bot token and chat ID are required');
+          return;
+        }
+        
+        try {
+          const response = await fetch(`/admin/users/${this.currentUserId}/telegram-config`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ bot_token: botToken, chat_id: chatId })
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            alert('✅ Telegram configuration set up successfully!');
+            // Reload the user data to refresh the modal
+            await this.loadUsers();
+            // Re-populate the modal with updated data
+            const user = this.users.find(u => u.id === this.currentUserId);
+            if (user) {
+              this.populateModal(user);
+            }
+          } else {
+            alert(`❌ Failed to set up configuration: ${data.error || 'Unknown error'}`);
+          }
+        } catch (error) {
+          console.error('Setup Telegram config error:', error);
+          alert('❌ Failed to set up configuration - check console for details');
+        }
+      }
+      
+      getDefaultCronForRole(role) {
+        switch (role) {
+          case "admin":
+            return "*/1 * * * *"; // Every minute
+          case "premium":
+            return "*/2 * * * *"; // Every 2 minutes
+          case "standard":
+          default:
+            return "*/5 * * * *"; // Every 5 minutes
+        }
+      }
+      
+      // Toggle edit mode for username/email fields
+      toggleEdit(field) {
+        const input = document.getElementById(`modal${field.charAt(0).toUpperCase() + field.slice(1)}`);
+        const button = document.getElementById(`edit${field.charAt(0).toUpperCase() + field.slice(1)}Btn`);
+        
+        if (input.disabled) {
+          // Enable editing
+          input.disabled = false;
+          input.focus();
+          input.select(); // Select all text for easy editing
+          button.textContent = '💾 Save';
+          button.classList.remove('btn-outline');
+          button.classList.add('btn-primary');
+          
+          // Add visual feedback
+          input.style.borderColor = 'var(--primary)';
+          input.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.1)';
+          
+          console.log(`Edit mode enabled for ${field}`);
+        } else {
+          // Save the changes
+          this.saveUserField(field, input.value);
+        }
+      }
+      
+      // Save individual user field
+      async saveUserField(field, value) {
+        const input = document.getElementById(`modal${field.charAt(0).toUpperCase() + field.slice(1)}`);
+        const button = document.getElementById(`edit${field.charAt(0).toUpperCase() + field.slice(1)}Btn`);
+        
+        if (!this.currentUser) return;
+        
+        // Show loading state
+        const originalText = button.textContent;
+        button.textContent = '⏳ Saving...';
+        button.disabled = true;
+        
+        try {
+          const response = await fetch(`/admin/users/${this.currentUser.id}`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ [field]: value })
+          });
+          
+          const data = await response.json();
+          
+          if (data.ok) {
+            // Success - disable input and reset button
+            input.disabled = true;
+            button.textContent = '✏️ Edit';
+            button.classList.remove('btn-primary');
+            button.classList.add('btn-outline');
+            button.disabled = false;
+            
+            // Remove visual feedback
+            input.style.borderColor = '';
+            input.style.boxShadow = '';
+            
+            // Show success notification
+            this.showNotification(`✅ ${field.charAt(0).toUpperCase() + field.slice(1)} updated successfully`, 'success');
+            
+            // Update the user data
+            this.currentUser[field] = value;
+            
+            console.log(`${field} updated successfully:`, value);
+          } else {
+            throw new Error(data.error || 'Failed to update field');
+          }
+        } catch (error) {
+          console.error(`Error updating ${field}:`, error);
+          this.showNotification(`❌ Failed to update ${field}: ${error.message}`, 'error');
+          
+          // Reset button state
+          button.textContent = originalText;
+          button.disabled = false;
+        }
+      }
+      
+      // Generate a new password
+      generatePassword() {
+        const password = this.generateSecurePassword();
+        const input = document.getElementById('modalNewPassword');
+        const generateBtn = document.getElementById('generatePasswordBtn');
+        const resetBtn = document.getElementById('resetPasswordBtn');
+        
+        input.value = password;
+        input.readOnly = false;
+        generateBtn.style.display = 'none';
+        resetBtn.style.display = 'inline-flex';
+        
+        // Copy to clipboard
+        input.select();
+        document.execCommand('copy');
+        this.showNotification('🔑 Password generated and copied to clipboard', 'success');
+      }
+      
+      // Generate secure password
+      generateSecurePassword() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+        let password = '';
+        
+        // Ensure at least one of each type
+        password += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(Math.random() * 26)]; // Uppercase
+        password += 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]; // Lowercase
+        password += '0123456789'[Math.floor(Math.random() * 10)]; // Number
+        password += '!@#$%^&*'[Math.floor(Math.random() * 8)]; // Special char
+        
+        // Fill the rest randomly
+        for (let i = 4; i < 12; i++) {
+          password += chars[Math.floor(Math.random() * chars.length)];
+        }
+        
+        // Shuffle the password
+        return password.split('').sort(() => Math.random() - 0.5).join('');
+      }
+      
+      // Reset user password
+      async resetPassword() {
+        if (!this.currentUser) return;
+        
+        const newPassword = document.getElementById('modalNewPassword').value;
+        if (!newPassword) {
+          this.showNotification('❌ Please generate a password first', 'error');
+          return;
+        }
+        
+        if (!confirm(`Are you sure you want to reset the password for ${this.currentUser.username}?`)) {
+          return;
+        }
+        
+        try {
+          const response = await fetch(`/admin/users/${this.currentUser.id}/reset-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ newPassword })
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            this.showNotification(`✅ Password reset successfully for ${this.currentUser.username}`, 'success');
+            
+            // Reset the form
+            const input = document.getElementById('modalNewPassword');
+            const generateBtn = document.getElementById('generatePasswordBtn');
+            const resetBtn = document.getElementById('resetPasswordBtn');
+            
+            input.value = '';
+            input.readOnly = true;
+            generateBtn.style.display = 'inline-flex';
+            resetBtn.style.display = 'none';
+          } else {
+            throw new Error(data.error || 'Failed to reset password');
+          }
+        } catch (error) {
+          console.error('Error resetting password:', error);
+          this.showNotification(`❌ Failed to reset password: ${error.message}`, 'error');
+        }
+      }
+      
+      // Delete user account with slide confirmation
+      async deleteUser() {
+        console.log('deleteUser called, currentUser:', this.currentUser);
+        if (!this.currentUser) {
+          console.log('No current user, returning');
+          return;
+        }
+        
+        // Show slide-to-delete confirmation
+        this.showSlideToDeleteConfirmation();
+      }
+      
+      // Show slide-to-delete confirmation notification
+      showSlideToDeleteConfirmation() {
+        const user = this.currentUser;
+        
+        // Create the slide confirmation notification
+        const notification = document.createElement('div');
+        notification.className = 'slide-delete-notification';
+        notification.innerHTML = `
+          <div class="slide-delete-content">
+            <div class="slide-delete-header">
+              <div class="slide-delete-icon">🗑️</div>
+              <div class="slide-delete-info">
+                <div class="slide-delete-title">Delete Account</div>
+                <div class="slide-delete-subtitle">${user.username} (${user.email})</div>
+              </div>
+              <button class="slide-delete-close" onclick="this.parentElement.parentElement.parentElement.remove()">×</button>
+            </div>
+            
+            <div class="slide-delete-warning">
+              <strong>⚠️ This will permanently delete:</strong>
+              <ul>
+                <li>User account and profile</li>
+                <li>All keywords and search settings</li>
+                <li>Telegram configurations</li>
+                <li>All logs and history</li>
+              </ul>
+            </div>
+            
+            <div class="slide-delete-container">
+              <div class="slide-delete-track">
+                <div class="slide-delete-thumb" id="slideThumb">
+                  <span class="slide-delete-text">Slide to Delete</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        // Add styles
+        notification.style.cssText = `
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          width: 400px;
+          max-width: calc(100vw - 40px);
+          background: white;
+          border: 2px solid #ef4444;
+          border-radius: 12px;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+          z-index: 10000;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          animation: slideInRight 0.3s ease-out;
+        `;
+        
+        // Add CSS for the slide mechanism
+        const style = document.createElement('style');
+        style.textContent = `
+          @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+          }
+          
+          .slide-delete-content {
+            padding: 20px;
+          }
+          
+          .slide-delete-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+          }
+          
+          .slide-delete-icon {
+            font-size: 24px;
+            margin-right: 12px;
+          }
+          
+          .slide-delete-info {
+            flex: 1;
+          }
+          
+          .slide-delete-title {
+            font-weight: 600;
+            color: #ef4444;
+            font-size: 16px;
+          }
+          
+          .slide-delete-subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-top: 2px;
+          }
+          
+          .slide-delete-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #999;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          
+          .slide-delete-close:hover {
+            color: #666;
+          }
+          
+          .slide-delete-warning {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #ef4444;
+          }
+          
+          .slide-delete-warning strong {
+            display: block;
+            margin-bottom: 8px;
+          }
+          
+          .slide-delete-warning ul {
+            margin: 8px 0 0 0;
+            padding-left: 20px;
+          }
+          
+          .slide-delete-warning li {
+            margin-bottom: 4px;
+          }
+          
+          .slide-delete-container {
+            position: relative;
+            margin-top: 20px;
+          }
+          
+          .slide-delete-track {
+            width: 100%;
+            height: 50px;
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+          }
+          
+          .slide-delete-thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+            cursor: grab;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+          }
+          
+          .slide-delete-thumb:active {
+            cursor: grabbing;
+          }
+          
+          .slide-delete-thumb.dragging {
+            transition: none;
+          }
+          
+          .slide-delete-text {
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.2;
+            white-space: nowrap;
+          }
+          
+          .slide-delete-track.completed {
+            background: #ef4444;
+            border-color: #dc2626;
+          }
+          
+          .slide-delete-track.completed .slide-delete-thumb {
+            transform: translateX(calc(100% - 50px));
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+          }
+        `;
+        
+        document.head.appendChild(style);
+        
+        // Add to page
+        document.body.appendChild(notification);
+        
+        // Set up slide functionality
+        this.setupSlideToDelete(notification, user);
+      }
+      
+      // Setup slide-to-delete functionality
+      setupSlideToDelete(notification, user) {
+        const track = notification.querySelector('.slide-delete-track');
+        const thumb = notification.querySelector('.slide-delete-thumb');
+        const text = notification.querySelector('.slide-delete-text');
+        
+        let isDragging = false;
+        let startX = 0;
+        let currentX = 0;
+        let thumbX = 0;
+        
+        const maxSlide = track.offsetWidth - thumb.offsetWidth - 4; // 4px for borders
+        
+        const updateThumb = (x) => {
+          const newX = Math.max(0, Math.min(x, maxSlide));
+          thumb.style.transform = `translateX(${newX}px)`;
+          
+          // Update text based on progress
+          const progress = newX / maxSlide;
+          if (progress > 0.8) {
+            text.textContent = 'Release to Delete';
+            track.classList.add('completed');
+          } else if (progress > 0.3) {
+            text.textContent = 'Keep Sliding...';
+          } else {
+            text.textContent = 'Slide to Delete';
+            track.classList.remove('completed');
+          }
+        };
+        
+        const handleStart = (e) => {
+          isDragging = true;
+          thumb.classList.add('dragging');
+          startX = e.type === 'mousedown' ? e.clientX : e.touches[0].clientX;
+          currentX = startX;
+          thumbX = 0;
+        };
+        
+        const handleMove = (e) => {
+          if (!isDragging) return;
+          
+          e.preventDefault();
+          currentX = e.type === 'mousemove' ? e.clientX : e.touches[0].clientX;
+          const deltaX = currentX - startX;
+          const newX = thumbX + deltaX;
+          
+          updateThumb(newX);
+        };
+        
+        const handleEnd = () => {
+          if (!isDragging) return;
+          
+          isDragging = false;
+          thumb.classList.remove('dragging');
+          
+          const progress = (thumbX + (currentX - startX)) / maxSlide;
+          
+          if (progress > 0.8) {
+            // Delete confirmed
+            this.executeUserDeletion(user);
+            notification.remove();
+          } else {
+            // Reset to start
+            updateThumb(0);
+            thumbX = 0;
+          }
+        };
+        
+        // Mouse events
+        track.addEventListener('mousedown', handleStart);
+        document.addEventListener('mousemove', handleMove);
+        document.addEventListener('mouseup', handleEnd);
+        
+        // Touch events
+        track.addEventListener('touchstart', handleStart, { passive: false });
+        document.addEventListener('touchmove', handleMove, { passive: false });
+        document.addEventListener('touchend', handleEnd);
+        
+        // Cleanup when notification is removed
+        const observer = new MutationObserver((mutations) => {
+          mutations.forEach((mutation) => {
+            if (mutation.type === 'childList') {
+              mutation.removedNodes.forEach((node) => {
+                if (node === notification) {
+                  document.removeEventListener('mousemove', handleMove);
+                  document.removeEventListener('mouseup', handleEnd);
+                  document.removeEventListener('touchmove', handleMove);
+                  document.removeEventListener('touchend', handleEnd);
+                  observer.disconnect();
+                }
+              });
+            }
+          });
+        });
+        
+        observer.observe(document.body, { childList: true });
+      }
+      
+      // Execute the actual user deletion
+      async executeUserDeletion(user) {
+        try {
+          this.showNotification('🔄 Deleting account...', 'info');
+          
+          console.log('Sending delete request for user:', user.id);
+          const response = await fetch(`/admin/users/${user.id}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+          });
+          
+          console.log('Delete response status:', response.status);
+          console.log('Delete response headers:', response.headers);
+          
+          const data = await response.json();
+          console.log('Delete response data:', data);
+          console.log('Delete response error:', data.error);
+          console.log('Delete response details:', data.details);
+          
+          if (data.success) {
+            this.showNotification(`✅ ${data.message}`, 'success');
+            
+            // Close modal and refresh user list
+            this.closeModal();
+            await this.refreshUserData();
+            this.filterUsers();
+          } else {
+            console.error('Delete failed with data:', data);
+            const errorMessage = data.details || data.error || 'Failed to delete account';
+            throw new Error(errorMessage);
+          }
+        } catch (error) {
+          console.error('Error deleting user:', error);
+          console.error('Error details:', {
+            message: error.message,
+            stack: error.stack,
+            user: user
+          });
+          this.showNotification(`❌ Failed to delete account: ${error.message}`, 'error');
+        }
+      }
+      
+      
+      // Show notification
+      showNotification(message, type = 'info') {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.textContent = message;
+        notification.style.cssText = `
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          background: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--primary)'};
+          color: white;
+          padding: 12px 20px;
+          border-radius: var(--radius);
+          box-shadow: var(--shadow-lg);
+          z-index: 10000;
+          max-width: 400px;
+          animation: slideIn 0.3s ease-out;
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Remove after 5 seconds
+        setTimeout(() => {
+          notification.style.animation = 'slideOut 0.3s ease-in';
+          setTimeout(() => {
+            if (notification.parentNode) {
+              notification.parentNode.removeChild(notification);
+            }
+          }, 300);
+        }, 5000);
+      }
+
+      // Sniper Monitor Methods
+      async loadSniperData() {
+        try {
+          const response = await fetch('/admin/sniper-status.json');
+          const data = await response.json();
+
+          if (!data.ok) {
+            throw new Error(data.error || 'Failed to load sniper data');
+          }
+
+          // Update stats
+          document.getElementById('activeSearches').textContent = data.stats.totalActiveSearches;
+          document.getElementById('totalRuns').textContent = data.stats.totalRuns.toLocaleString();
+          document.getElementById('totalAlerts').textContent = data.stats.totalAlerts.toLocaleString();
+          document.getElementById('runningCount').textContent = data.stats.runningCount;
+
+          // Update searches table
+          const searchesList = document.getElementById('sniperSearchesList');
+          const emptyState = document.getElementById('sniperEmptyState');
+          
+          if (data.activeSearches.length === 0) {
+            searchesList.innerHTML = '';
+            emptyState.style.display = 'block';
+          } else {
+            emptyState.style.display = 'none';
+            searchesList.innerHTML = data.activeSearches.map(search => `
+              <tr data-search-id="${search.id}">
+                <td>
+                  <div class="user-info">
+                    <div class="user-name">${search.username}</div>
+                    <div class="user-email">#${search.userId}</div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge badge-${search.userRole === 'admin' ? 'danger' : search.userRole === 'premium' ? 'warning' : 'secondary'}">
+                    ${search.userRole.toUpperCase()}
+                  </span>
+                </td>
+                <td>${search.keywordCount}</td>
+                <td><code class="cron-schedule">${search.cronSchedule}</code></td>
+                <td>${search.totalRuns.toLocaleString()}</td>
+                <td>${search.totalAlerts.toLocaleString()}</td>
+                <td>${search.lastRunAt ? new Date(search.lastRunAt).toLocaleString() : '—'}</td>
+                <td>
+                  <div class="actions">
+                    <button class="btn btn-danger btn-sm" onclick="adminDashboard.stopUserSearch(${search.userId}, '${search.username}')">
+                      ⛔ Stop
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `).join('');
+          }
+
+          // Update last updated time
+          document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+
+        } catch (error) {
+          console.error('Error loading sniper data:', error);
+          document.getElementById('sniperSearchesList').innerHTML = `
+            <tr><td colspan="8" class="text-center" style="color: var(--danger); padding: 2rem;">
+              Error loading sniper data: ${error.message}
+            </td></tr>
+          `;
+        }
+      }
+
+      async stopAllSearches() {
+        if (!confirm('Are you sure you want to stop ALL active sniper searches? This will affect all users.')) {
+          return;
+        }
+
+        const btn = document.getElementById('stopAllBtn');
+        btn.disabled = true;
+        btn.textContent = 'Stopping...';
+
+        try {
+          const response = await fetch('/admin/sniper/stop-all', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            }
+          });
+
+          const data = await response.json();
+
+          if (data.ok) {
+            this.showNotification('All sniper searches stopped successfully', 'success');
+            await this.loadSniperData();
+          } else {
+            this.showNotification('Error: ' + (data.error || 'Failed to stop searches'), 'error');
+          }
+        } catch (error) {
+          console.error('Error stopping searches:', error);
+          this.showNotification('Error stopping searches: ' + error.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🛑 Stop All Sniper Searches';
+        }
+      }
+
+      async stopUserSearch(userId, username) {
+        if (!confirm(`Are you sure you want to stop the sniper search for ${username}?`)) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/admin/sniper/stop-user/${userId}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            }
+          });
+
+          const data = await response.json();
+
+          if (data.ok) {
+            this.showNotification(`Sniper search stopped for ${username}`, 'success');
+            await this.loadSniperData();
+          } else {
+            this.showNotification('Error: ' + (data.error || 'Failed to stop search'), 'error');
+          }
+        } catch (error) {
+          console.error('Error stopping user search:', error);
+          this.showNotification('Error stopping search: ' + error.message, 'error');
+        }
+      }
+
+      refreshSniperData() {
+        this.loadSniperData();
+      }
+    }
+    
+    // User dropdown functionality
+    const avatar = document.getElementById("userAvatar");
+    const dropdown = document.getElementById("userDropdown");
+
+    if (avatar && dropdown) {
+      avatar.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle("show");
+      });
+      
+      document.addEventListener("click", (e) => {
+        if (!avatar.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.remove("show");
+        }
+      });
+    }
+    
+    // Mobile Misc Menu functionality
+    const miscMenuToggle = document.getElementById("miscMenuToggle");
+    const miscDropdown = document.getElementById("miscDropdown");
+
+    if (miscMenuToggle && miscDropdown) {
+      miscMenuToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        miscDropdown.classList.toggle("show");
+      });
+      
+      document.addEventListener("click", (e) => {
+        if (!miscMenuToggle.contains(e.target) && !miscDropdown.contains(e.target)) {
+          miscDropdown.classList.remove("show");
+        }
+      });
+    }
+    
+    // Initialize dashboard
+    const adminDashboard = new AdminDashboard();
+  </script>
+</body>
+</html>

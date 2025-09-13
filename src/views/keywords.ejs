@@ -1,0 +1,6313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>WATCHER — Keywords</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root { 
+      --bg:#0a0a0a; 
+      --surface:#111111; 
+      --surface-elevated:#1a1a1a;
+      --txt:#ffffff; 
+      --txt-secondary:#a0a0a0; 
+      --txt-muted:#666666; 
+      --border:#2a2a2a; 
+      --border-light:#333333;
+      --primary:#3b82f6; 
+      --primary-hover:#2563eb;
+      --secondary:#374151; 
+      --success:#10b981; 
+      --warning:#f59e0b; 
+      --danger:#ef4444; 
+      --danger-hover:#dc2626;
+      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius:8px;
+      --radius-lg:12px;
+    }
+    
+    /* Notification System */
+    .notification-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10000;
+      max-width: 400px;
+    }
+    
+    .notification {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform 0.3s ease-out;
+      border-left: 4px solid var(--primary);
+    }
+    
+    .notification.show {
+      transform: translateX(0);
+    }
+    
+    .notification.success {
+      border-left-color: var(--success);
+    }
+    
+    .notification.error {
+      border-left-color: var(--danger);
+    }
+    
+    .notification.warning {
+      border-left-color: var(--warning);
+    }
+    
+    .notification-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    
+    .notification-title {
+      font-weight: 600;
+      color: var(--txt);
+      margin: 0;
+    }
+    
+    .notification-close {
+      background: none;
+      border: none;
+      color: var(--txt-secondary);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 0;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background-color 0.2s;
+    }
+    
+    .notification-close:hover {
+      background: var(--border);
+      color: var(--txt);
+    }
+    
+    .notification-message {
+      color: var(--txt-secondary);
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    
+    /* Notification animations */
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideOutRight {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+      background:var(--bg); 
+      color:var(--txt); 
+      margin:0; 
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px;
+    }
+    
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .logo-container {
+      margin-bottom: 8px;
+    }
+    
+    .logo {
+      height: 32px;
+      width: auto;
+      filter: brightness(0) invert(1); /* Make logo white */
+    }
+    
+    .header-info h1 {
+      margin: 0 0 4px 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .header-info .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    /* User Profile Section */
+    .user-profile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      min-width: 280px;
+    }
+    
+    .user-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    .user-avatar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+    
+    .user-info h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .user-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      min-width: 240px;
+      z-index: 1000;
+      margin-top: 8px;
+    }
+    
+    .user-dropdown.show {
+      display: block;
+    }
+    
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .user-name {
+      font-weight: 600;
+      color: var(--txt);
+      margin-bottom: 4px;
+    }
+    
+    .user-email {
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-menu {
+      padding: 8px 0;
+    }
+    
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--txt);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    
+    .dropdown-item:hover {
+      background: var(--surface);
+    }
+    
+    .dropdown-item.admin {
+      color: var(--warning);
+    }
+    
+    .dropdown-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+    
+    .dropdown-item.logout {
+      color: var(--danger);
+    }
+    
+    /* Role Badge */
+    .role-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .role-badge.admin {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    .role-badge.premium {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .role-badge.standard {
+      background: rgba(156, 163, 175, 0.1);
+      color: var(--txt-secondary);
+      border: 1px solid rgba(156, 163, 175, 0.2);
+    }
+    
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .toolbar-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .toolbar-label {
+      font-size: 14px;
+      color: var(--txt-secondary);
+      font-weight: 500;
+    }
+    
+    .toolbar-select {
+      padding: 10px 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    .toolbar-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .range-slider {
+      width: 120px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+    }
+    
+    .range-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      border: none;
+    }
+    
+    .range-label {
+      font-size: 12px;
+      color: var(--txt-secondary);
+      min-width: 30px;
+    }
+    
+    .schedule-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .schedule-text {
+      font-size: 14px;
+      color: var(--txt);
+      font-weight: 500;
+      background: var(--surface-elevated);
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    
+    .schedule-status {
+      font-size: 12px;
+      color: var(--success);
+      animation: pulse 2s infinite;
+    }
+    
+    .schedule-status.inactive {
+      color: var(--txt-muted);
+      animation: none;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    
+    .btn-primary.modified {
+      background: var(--warning);
+      color: white;
+    }
+    
+    .btn-primary.modified:hover {
+      background: #d97706;
+    }
+    
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+    
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: #059669;
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-outline:hover {
+      background: var(--surface-elevated);
+    }
+    
+
+    
+    
+    
+    /* Watch Status Banner */
+    .watch-banner {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      display: none;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .watch-banner.show {
+      display: block;
+      animation: slideDown 0.3s ease-out;
+    }
+    
+    .watch-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--success), var(--warning));
+      background-size: 200% 100%;
+      animation: shimmer 2s ease-in-out infinite;
+    }
+    
+    .watch-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    
+    .watch-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .watch-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .watch-icon.running {
+      background: var(--success);
+    }
+    
+    .watch-icon.waiting {
+      background: var(--warning);
+    }
+    
+    .watch-icon.error {
+      background: var(--danger);
+    }
+    
+    .watch-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    
+    .status-item {
+      background: var(--surface);
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      color: var(--txt-secondary);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .status-item.running {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+    
+    .status-item.waiting {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border-color: rgba(245, 158, 11, 0.2);
+    }
+    
+    .status-item.error {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+    
+    .status-item.success {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.2);
+    }
+    
+    /* Animations */
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+    
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .spinner {
+      width: 12px;
+      height: 12px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+
+    
+    /* Inline Terminal */
+    .inline-terminal {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 500px;
+      max-height: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    .inline-terminal.show {
+      display: flex;
+      animation: slideInUp 0.3s ease-out;
+    }
+    
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .terminal-header {
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    
+    .terminal-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--txt);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .terminal-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    .terminal-minimize {
+      background: none;
+      border: none;
+      color: var(--txt-secondary);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    
+    .terminal-minimize:hover {
+      background: var(--surface);
+      color: var(--txt);
+    }
+    
+    .terminal-close {
+      background: none;
+      border: none;
+      color: var(--txt-secondary);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    
+    .terminal-close:hover {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .terminal-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    
+    .terminal-stats {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: var(--surface-elevated);
+    }
+    
+    .terminal-stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--txt-secondary);
+    }
+    
+    .terminal-stat-value {
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .terminal-progress {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    
+    .terminal-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    
+    .terminal-log {
+      flex: 1;
+      padding: 12px 16px;
+      font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--txt-secondary);
+      background: var(--bg);
+      overflow-y: auto;
+      white-space: pre-wrap;
+      max-height: 200px;
+    }
+    
+    .terminal-log .keyword {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    
+    .terminal-log .match {
+      color: var(--success);
+    }
+    
+    .terminal-log .alert {
+      color: var(--warning);
+    }
+    
+    .terminal-log .error {
+      color: var(--danger);
+    }
+    
+    .terminal-actions {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    
+    .terminal-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .terminal-btn-stop {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .terminal-btn-stop:hover {
+      background: var(--danger-hover);
+    }
+    
+    .terminal-btn-return {
+      background: var(--surface-elevated);
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+    
+    .terminal-btn-return:hover {
+      background: var(--surface);
+    }
+    
+    /* Sniper Mode Specific Styles */
+    .terminal-sniper-mode .terminal-progress-bar {
+      background: linear-gradient(90deg, var(--warning), var(--success));
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .terminal-sniper-mode .terminal-title {
+      color: var(--warning);
+    }
+    
+    .terminal-sniper-mode .terminal-log .sniper-active {
+      color: var(--success);
+      font-weight: 600;
+    }
+    
+    .terminal-sniper-mode .terminal-log .sniper-scan {
+      color: var(--primary);
+    }
+    
+    .terminal-sniper-mode .terminal-log .sniper-alert {
+      color: var(--warning);
+      font-weight: 600;
+    }
+    
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(100%);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    /* Main Content */
+    .main-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    
+    .content-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .content-title {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .content-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    /* Add Keyword Form */
+    .add-form {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .form-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .form-input {
+      flex: 1;
+      padding: 12px 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .input-wrapper {
+      position: relative;
+      flex: 1;
+    }
+    
+    
+    /* Table */
+    .table-container {
+      overflow-x: auto;
+    }
+    
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .table th {
+      background: var(--surface-elevated);
+      padding: 16px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--txt-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .table td {
+      padding: 16px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+    
+    .table tbody tr:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* Checkbox */
+    .checkbox {
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--surface-elevated);
+      cursor: pointer;
+      position: relative;
+    }
+    
+    .checkbox:checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    /* Keyword Info */
+    .keyword-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    
+    .keyword-term {
+      font-weight: 600;
+      color: var(--txt);
+      font-size: 14px;
+    }
+    
+    .keyword-id {
+      font-size: 11px;
+      color: var(--txt-muted);
+    }
+    
+    /* Form Controls */
+    .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .form-control.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+    
+    .form-control.error:focus {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+    
+    .form-control.small {
+      width: 100px;
+    }
+    
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--txt-secondary);
+    }
+    
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    
+    .empty-state h3 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      color: var(--txt);
+    }
+    
+    .empty-state p {
+      margin: 0;
+      font-size: 14px;
+    }
+    
+    /* Help Section */
+    .help-section {
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-elevated);
+    }
+    
+    .help-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 0;
+      background: none;
+      border: none;
+      color: var(--txt);
+      font-size: 16px;
+      font-weight: 600;
+      width: 100%;
+    }
+    
+    .help-content {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    
+    .help-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    
+    .help-card h4 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: var(--txt);
+    }
+    
+    .help-card p {
+      margin: 0 0 12px 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+      line-height: 1.5;
+    }
+    
+    .help-card ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 13px;
+      color: var(--txt-secondary);
+      line-height: 1.5;
+    }
+    
+    /* Scanning Modes Explanation Styles */
+    .scanning-explanation {
+      margin: 24px 0;
+      animation: fadeIn 0.3s ease-out;
+    }
+    
+    .explanation-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    
+    .explanation-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      background: linear-gradient(135deg, var(--primary) 0%, #4f46e5 100%);
+      color: white;
+      cursor: pointer;
+      user-select: none;
+    }
+    
+    .explanation-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .explanation-toggle {
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .explanation-toggle:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .toggle-icon {
+      transition: transform 0.3s ease;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    
+    .explanation-toggle.collapsed .toggle-icon {
+      transform: rotate(-90deg);
+    }
+    
+    .explanation-content {
+      padding: 32px 24px;
+      background: var(--surface-elevated);
+      transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+      overflow: hidden;
+    }
+    
+    .explanation-content.collapsed {
+      max-height: 0 !important;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    
+    .explanation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .explanation-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    
+    .explanation-section.full-width {
+      grid-column: 1 / -1;
+    }
+    
+    .explanation-section h4 {
+      margin: 0 0 12px 0;
+      color: var(--txt);
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .explanation-section p {
+      margin: 0 0 16px 0;
+      color: var(--txt-secondary);
+      line-height: 1.6;
+    }
+    
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      background: var(--surface-elevated);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    
+    .feature-icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .behavior-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    
+    .timeline-marker {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    
+    .first-run .timeline-marker {
+      background: var(--warning);
+      color: white;
+    }
+    
+    .subsequent-run .timeline-marker {
+      background: var(--success);
+      color: white;
+    }
+    
+    .timeline-content {
+      flex: 1;
+      padding-top: 6px;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    
+    .stat-item {
+      text-align: center;
+      padding: 16px;
+      background: var(--surface-elevated);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: var(--txt-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .behavior-examples {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    
+    .example-card {
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    
+    .example-card.success {
+      border-color: var(--success);
+    }
+    
+    .example-card.info {
+      border-color: var(--primary);
+    }
+    
+    .example-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    
+    .example-card.success .example-header {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+    
+    .example-card.info .example-header {
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--primary);
+    }
+    
+    .example-content {
+      padding: 16px;
+      background: var(--surface);
+    }
+    
+    .example-content p {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .example-content p:last-child {
+      margin-bottom: 0;
+    }
+    
+    .explanation-footer {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .tip-box {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(79, 70, 229, 0.1) 100%);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    
+    .tip-icon {
+      font-size: 20px;
+      margin-top: 2px;
+    }
+    
+    .tip-box strong {
+      color: var(--primary);
+    }
+    
+    /* Mode Tabs */
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0;
+    }
+    
+    .mode-tab {
+      background: none;
+      border: none;
+      padding: 12px 20px;
+      color: var(--txt-secondary);
+      cursor: pointer;
+      border-radius: var(--radius) var(--radius) 0 0;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    
+    .mode-tab:hover {
+      background: var(--surface);
+      color: var(--txt);
+    }
+    
+    .mode-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+    }
+    
+    /* Mode Explanations */
+    .mode-explanation {
+      animation: fadeIn 0.3s ease-out;
+    }
+    
+    .mode-header {
+      margin-bottom: 24px;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-elevated) 100%);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    
+    .mode-header h4 {
+      margin: 0 0 8px 0;
+      color: var(--txt);
+      font-size: 20px;
+    }
+    
+    .mode-description {
+      margin: 0;
+      color: var(--txt-secondary);
+      font-size: 16px;
+    }
+    
+    .explanation-section h5 {
+      margin: 0 0 12px 0;
+      color: var(--txt);
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    /* Config Options */
+    .config-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .config-item {
+      padding: 12px;
+      background: var(--surface-elevated);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    
+    .config-item strong {
+      color: var(--primary);
+    }
+    
+    /* Comparison Table */
+    .comparison-section {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .comparison-section h4 {
+      margin: 0 0 20px 0;
+      color: var(--txt);
+      text-align: center;
+      font-size: 18px;
+    }
+    
+    .comparison-table {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    
+    .comparison-header {
+      display: contents;
+    }
+    
+    .comparison-header .comparison-cell {
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+      padding: 16px 12px;
+      text-align: center;
+    }
+    
+    .comparison-row {
+      display: contents;
+    }
+    
+    .comparison-cell {
+      background: var(--surface);
+      padding: 14px 12px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    
+    .comparison-row:nth-child(even) .comparison-cell {
+      background: var(--surface-elevated);
+    }
+    
+    .comparison-cell:first-child {
+      font-weight: 600;
+      color: var(--txt);
+      background: var(--surface-elevated) !important;
+    }
+    
+    /* Code styling in examples */
+    .example-content code {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 12px;
+      color: var(--txt);
+      display: inline-block;
+      margin: 2px 0;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .user-profile {
+        flex-direction: column;
+        text-align: center;
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      /* Fix user dropdown positioning on mobile */
+      .user-dropdown {
+        right: auto;
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-width: auto;
+      }
+      
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      
+      .toolbar-section {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      
+      .form-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      
+      .form-row input,
+      .form-row select {
+        font-size: 16px; /* Prevent zoom on iOS */
+        padding: 14px 16px;
+        min-height: 48px;
+      }
+      
+      /* Make keyword input wider on mobile */
+      #keywordInput {
+        width: 100%;
+        max-width: none;
+        margin-bottom: 8px;
+      }
+      
+      .keyword-input-wrapper {
+        width: 100%;
+      }
+      
+      .add-form {
+        padding: 24px 20px; /* More padding on mobile */
+      }
+      
+      .btn {
+        padding: 12px 16px;
+        font-size: 14px;
+        min-height: 48px;
+        width: 100%; /* Make button full width on mobile */
+      }
+      
+      .help-content {
+        grid-template-columns: 1fr;
+      }
+      
+      /* Table mobile optimization */
+      .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius);
+      }
+      
+      .table {
+        min-width: 700px;
+        font-size: 12px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 10px 8px;
+        white-space: nowrap;
+      }
+      
+      .table th:first-child,
+      .table td:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--surface-elevated);
+        z-index: 5;
+      }
+      
+      .actions {
+        flex-direction: column;
+        gap: 4px;
+        min-width: 100px;
+      }
+      
+      .btn-sm {
+        width: 100%;
+        justify-content: center;
+        padding: 8px 12px;
+        font-size: 12px;
+        min-height: 40px;
+      }
+      
+      .suggestion-tags {
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      
+      .suggestion-tag {
+        font-size: 12px;
+        padding: 6px 10px;
+        min-height: 36px;
+      }
+      
+      .keyword-term-editing {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .keyword-term-actions {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      
+      /* Watch banner mobile */
+      .watch-banner {
+        padding: 16px;
+      }
+      
+      .watch-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      
+      .watch-status {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      /* Modal mobile optimization */
+      .modal-content {
+        width: 95%;
+        max-height: 90vh;
+        margin: 20px;
+      }
+      
+      .modal-header,
+      .modal-body {
+        padding: 16px;
+      }
+      
+      .modal-footer {
+        padding: 16px;
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .modal-footer .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 12px;
+      }
+      
+      .header {
+        padding: 16px 0;
+        margin-bottom: 16px;
+      }
+      
+      .header h1 {
+        font-size: 20px;
+      }
+      
+      .user-profile {
+        padding: 16px;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+      
+      .user-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+      }
+      
+      .toolbar {
+        padding: 16px;
+      }
+      
+      .toolbar-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 14px 16px;
+        font-size: 16px;
+        min-height: 48px;
+      }
+      
+      .table {
+        min-width: 600px;
+        font-size: 11px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 8px 6px;
+      }
+      
+      .btn-sm {
+        padding: 6px 10px;
+        font-size: 11px;
+        min-height: 36px;
+      }
+      
+      .suggestion-tag {
+        font-size: 11px;
+        padding: 4px 8px;
+        min-height: 32px;
+      }
+      
+      .modal-content {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        margin: 0;
+        border-radius: 0;
+      }
+    }
+    
+
+    
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.2s ease-out;
+    }
+    
+    .modal-content {
+      background: var(--bg-primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow: hidden;
+      animation: slideInUp 0.3s ease-out;
+    }
+    
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--txt-secondary);
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+    }
+    
+    .modal-close:hover {
+      background: var(--bg-secondary);
+      color: var(--txt-primary);
+    }
+    
+    .modal-body {
+      padding: 24px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .modal-body p {
+      margin: 0 0 16px 0;
+      color: var(--txt-secondary);
+    }
+    
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .keyword-selection-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .keyword-selection-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: all 0.2s ease;
+    }
+    
+    .keyword-selection-item:hover {
+      border-color: var(--primary);
+      background: var(--bg-secondary);
+    }
+    
+    .keyword-checkbox {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      cursor: pointer;
+      margin: 0;
+    }
+    
+    .keyword-checkbox input[type="checkbox"] {
+      display: none;
+    }
+    
+    .checkmark {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      position: relative;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.2s ease;
+    }
+    
+    .keyword-checkbox input[type="checkbox"]:checked + .checkmark {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    
+    .keyword-checkbox input[type="checkbox"]:checked + .checkmark::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    .keyword-info {
+      flex: 1;
+    }
+    
+    .keyword-term {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    
+    .keyword-conditions {
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .no-keywords-message {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    
+    .no-keywords-message p {
+      margin-bottom: 16px;
+      color: var(--txt-secondary);
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--txt-secondary);
+    }
+    
+    .error-message {
+      text-align: center;
+      padding: 20px;
+      color: var(--error);
+      background: var(--error-bg);
+      border-radius: var(--radius);
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideInUp {
+      from { 
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to { 
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Copyright Footer */
+    .copyright-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      margin-top: 24px;
+      text-align: center;
+    }
+    
+    .copyright-footer p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+      font-weight: 500;
+    }
+    
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    
+    
+    /* Inline Editing */
+    .keyword-term-editable {
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius);
+      transition: all 0.2s;
+    }
+    
+    .keyword-term-editable:hover {
+      background: var(--surface-elevated);
+    }
+    
+    /* Sniper Status Styles */
+    .keyword-row.sniper-active {
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 4px solid var(--primary);
+    }
+    
+    .keyword-row.sniper-active .keyword-term {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    
+    .sniper-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+    
+    .sniper-runtime-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-left: 4px;
+    }
+    
+    .runtime-text {
+      font-size: 11px;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+    
+    .hits-text {
+      font-size: 11px;
+      color: var(--success);
+      font-weight: 600;
+    }
+    
+    .sniper-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    
+    .sniper-stop-action {
+      background: var(--warning) !important;
+      color: #000 !important;
+      border: 1px solid var(--warning) !important;
+      font-weight: 600;
+      animation: pulse-warning 2s infinite;
+    }
+    
+    .sniper-stop-action:hover {
+      background: #d97706 !important;
+      color: #000 !important;
+      transform: translateY(-1px);
+    }
+    
+    @keyframes pulse-warning {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+      }
+      50% {
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+      }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+    
+    .keyword-term-editing {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .keyword-term-input {
+      flex: 1;
+      padding: 4px 8px;
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--txt);
+      font-size: 14px;
+    }
+    
+    .keyword-term-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+    
+    .keyword-term-actions {
+      display: flex;
+      gap: 4px;
+    }
+    
+    .keyword-term-btn {
+      padding: 4px 8px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .keyword-term-save {
+      background: var(--success);
+      color: white;
+    }
+    
+    .keyword-term-save:hover {
+      background: var(--primary);
+    }
+    
+    .keyword-term-cancel {
+      background: var(--secondary);
+      color: white;
+    }
+    
+    .keyword-term-cancel:hover {
+      background: var(--danger);
+    }
+    
+    /* Back Navigation */
+    .back-navigation {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+    
+    .btn-thin {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-width: 1px;
+    }
+    
+    /* Category suggestions styles */
+    .keyword-input-wrapper {
+      position: relative;
+    }
+    
+    .category-suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    
+    .category-suggestions-header {
+      padding: 8px 12px;
+      background: var(--bg-dark);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    
+    .category-suggestions-list {
+      padding: 4px 0;
+    }
+    
+    .category-suggestion-item {
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 14px;
+    }
+    
+    .category-suggestion-item:hover {
+      background: var(--bg-hover);
+    }
+    
+    .category-suggestion-item:last-child {
+      border-bottom: none;
+    }
+    
+    .category-suggestion-name {
+      font-weight: 500;
+      color: var(--text);
+      display: block;
+    }
+    
+    .category-suggestion-level {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      opacity: 0.8;
+    }
+    
+    .category-selection {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--surface-elevated);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    
+    .category-selection label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--text);
+    }
+    
+    /* Category display under keywords */
+    .keyword-category {
+      font-size: 11px;
+      color: var(--primary);
+      opacity: 0.9;
+      margin-top: 3px;
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.2;
+      display: block;
+      background: rgba(59, 130, 246, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border-left: 2px solid var(--primary);
+      max-width: fit-content;
+    }
+    
+    .keyword-category::before {
+      content: "📂 ";
+      margin-right: 2px;
+    }
+    
+    /* Advanced Search Modal */
+    .advanced-search-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+    
+    .advanced-search-content {
+      background: var(--surface-elevated);
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+    
+    .advanced-search-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .advanced-search-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    
+    .advanced-search-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 4px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    
+    .advanced-search-close:hover {
+      background: var(--bg-hover);
+      color: var(--text);
+    }
+    
+    .search-detail-item {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--bg-light);
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+    }
+    
+    .search-detail-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .search-detail-value {
+      font-size: 14px;
+      color: var(--text);
+      font-weight: 500;
+    }
+    
+    .search-detail-value.empty {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+    
+    .search-detail-value.highlight {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    
+    .category-edit-container {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .category-edit-select {
+      flex: 1;
+      min-width: 200px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    
+    .category-edit-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+    
+    .category-save-btn {
+      white-space: nowrap;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    
+    /* Upgrade Prompt */
+    .upgrade-prompt {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-top: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .upgrade-content {
+      padding: 24px;
+      text-align: center;
+    }
+    
+    .upgrade-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+    
+    .upgrade-content h3 {
+      margin: 0 0 12px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .upgrade-content p {
+      margin: 0 0 20px 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+      line-height: 1.5;
+    }
+    
+    .upgrade-features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    
+    .upgrade-feature {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .feature-icon {
+      font-size: 16px;
+    }
+    
+    .upgrade-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    
+    /* Modal Styles */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+    
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 500px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      transform: translateY(0);
+      animation: modalSlideIn 0.3s ease-out;
+    }
+    
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--txt-secondary);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+    }
+    
+    .modal-close:hover {
+      background: var(--surface-elevated);
+      color: var(--txt);
+    }
+    
+    .modal-body {
+      padding: 20px;
+    }
+    
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: var(--txt);
+    }
+    
+    
+    
+    .form-group .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-elevated);
+      color: var(--txt);
+      font-size: 14px;
+    }
+    
+    .form-group .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    }
+    
+    /* Filter indicator styles */
+    .filter-indicator {
+      margin-left: 6px;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    
+    .btn-primary .filter-indicator {
+      color: white;
+    }
+    
+    .btn-outline .filter-indicator {
+      color: var(--primary);
+    }
+    
+    /* Premium feature styles */
+    .premium-feature {
+      position: relative;
+      opacity: 0.8;
+    }
+    
+    .premium-feature:hover {
+      opacity: 1;
+    }
+    
+    .premium-badge {
+      margin-left: 6px;
+      font-size: 12px;
+      color: #fbbf24;
+    }
+    
+    .premium-upgrade {
+      max-width: 600px;
+    }
+    
+    .premium-feature-highlight {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .premium-feature-highlight h4 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+    }
+    
+    .premium-feature-highlight p {
+      margin: 0;
+      opacity: 0.9;
+    }
+    
+    .premium-benefits {
+      margin-bottom: 20px;
+    }
+    
+    .premium-benefits h4 {
+      margin: 0 0 12px 0;
+      color: var(--txt);
+    }
+    
+    .premium-benefits ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .premium-benefits li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--txt-secondary);
+    }
+    
+    .premium-benefits li:last-child {
+      border-bottom: none;
+    }
+    
+    .upgrade-cta {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .upgrade-cta p {
+      margin: 0 0 16px 0;
+      color: var(--txt-secondary);
+    }
+    
+    /* Help Section - Redesigned to match premium modal style */
+    .help-section {
+      margin-top: 32px;
+    }
+    
+    .help-toggle {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--txt);
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    
+    .help-toggle:hover {
+      background: var(--surface);
+      border-color: var(--border-light);
+    }
+    
+    .help-toggle-icon {
+      margin-right: 12px;
+      font-size: 18px;
+    }
+    
+    /* Modes Demo Section */
+    .modes-demo-section {
+      margin-top: 32px;
+      background: var(--surface-elevated);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+
+    .demo-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 20px 24px;
+      background: none;
+      border: none;
+      color: var(--txt);
+      font-size: 18px;
+      font-weight: 600;
+      width: 100%;
+      text-align: left;
+      border-radius: var(--radius-lg);
+      transition: background-color 0.2s ease;
+    }
+
+    .demo-toggle:hover {
+      background: var(--surface);
+    }
+
+    .demo-toggle-icon {
+      margin-right: 12px;
+      font-size: 20px;
+    }
+
+    #demoToggleIcon {
+      font-size: 14px;
+      transition: transform 0.2s ease;
+    }
+
+    .demo-toggle[aria-expanded="false"] #demoToggleIcon {
+      transform: rotate(-90deg);
+    }
+
+    .demo-content {
+      padding: 0 24px 24px 24px;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .demo-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .demo-header h3 {
+      margin: 0 0 8px 0;
+      color: var(--txt);
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .demo-header p {
+      margin: 0;
+      color: var(--txt-secondary);
+      font-size: 14px;
+    }
+
+    .modes-comparison {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .mode-demo {
+      position: relative;
+    }
+
+    .demo-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      text-align: center;
+      transition: all 0.3s ease;
+      height: 100%;
+    }
+
+    .demo-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .demo-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .demo-card h4 {
+      margin: 0 0 4px 0;
+      color: var(--txt);
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .demo-subtitle {
+      margin: 0 0 24px 0;
+      color: var(--txt-secondary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .demo-visual {
+      margin-bottom: 24px;
+      padding: 20px;
+      background: var(--surface-elevated);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .timeline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .time-marker {
+      font-size: 12px;
+      color: var(--txt-secondary);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .time-line {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      margin: 0 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .search-window {
+      height: 100%;
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .recent-window {
+      width: 100%;
+      background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+      animation: recentScan 3s ease-in-out infinite;
+    }
+
+    .sniper-window {
+      width: 20%;
+      background: linear-gradient(90deg, #4834d4, #686de0);
+      margin-left: auto;
+      animation: sniperScan 2s ease-in-out infinite;
+    }
+
+    @keyframes recentScan {
+      0%, 100% { opacity: 0.6; transform: scaleX(0.8); }
+      50% { opacity: 1; transform: scaleX(1); }
+    }
+
+    @keyframes sniperScan {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    .demo-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--txt-secondary);
+      font-weight: 500;
+    }
+
+    .action-icon {
+      font-size: 16px;
+    }
+
+    .demo-features {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--txt-secondary);
+      text-align: left;
+    }
+
+    .check {
+      color: var(--success);
+      font-weight: 600;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .demo-tip {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-lg);
+      margin-top: 24px;
+    }
+
+    .demo-tip .tip-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .tip-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--txt-secondary);
+    }
+
+    .tip-text strong {
+      color: var(--txt);
+    }
+    
+    .mode-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .mode-card.recent-mode::before {
+      background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .mode-card.sniper-mode::before {
+      background: linear-gradient(90deg, #fa709a 0%, #fee140 100%);
+    }
+    
+    .mode-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    .mode-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .mode-icon {
+      font-size: 32px;
+      margin-right: 16px;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-elevated);
+      border-radius: 12px;
+    }
+    
+    .mode-title h4 {
+      margin: 0 0 4px 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .mode-subtitle {
+      font-size: 14px;
+      color: var(--txt-secondary);
+      font-weight: 500;
+    }
+    
+    .mode-description {
+      margin-bottom: 20px;
+    }
+    
+    .mode-description p {
+      margin: 0;
+      color: var(--txt-secondary);
+      line-height: 1.6;
+    }
+    
+    .mode-features {
+      margin-bottom: 16px;
+    }
+    
+    .mode-feature {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+      color: var(--txt-secondary);
+      font-size: 14px;
+    }
+    
+    .mode-feature:last-child {
+      margin-bottom: 0;
+    }
+    
+    .mode-feature .feature-icon {
+      margin-right: 10px;
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+    
+    .mode-use-case {
+      padding: 12px 16px;
+      background: var(--surface-elevated);
+      border-radius: var(--radius);
+      border-left: 4px solid var(--primary);
+      font-size: 14px;
+      color: var(--txt);
+    }
+    
+    .mode-use-case strong {
+      color: var(--primary);
+    }
+    
+    @media (max-width: 768px) {
+      .upgrade-features {
+        grid-template-columns: 1fr;
+      }
+      
+      .upgrade-actions {
+        flex-direction: column;
+      }
+      
+      .back-navigation {
+        padding: 8px 0;
+      }
+      
+      .btn-thin {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      /* Mobile responsive for mode cards */
+      .help-content {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      /* Mobile responsive for modes demo */
+      .modes-demo-section {
+        padding: 20px;
+        margin-top: 24px;
+      }
+
+      .modes-comparison {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .demo-card {
+        padding: 20px;
+      }
+
+      .demo-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+      }
+
+      .demo-visual {
+        padding: 16px;
+        margin-bottom: 20px;
+      }
+
+      .demo-tip {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+        padding: 16px;
+      }
+
+      .tip-text {
+        text-align: center;
+      }
+      
+      .mode-card {
+        padding: 20px;
+      }
+      
+      .mode-header {
+        flex-direction: column;
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      
+      .mode-icon {
+        margin-right: 0;
+        margin-bottom: 12px;
+      }
+      
+      .mode-title h4 {
+        font-size: 16px;
+      }
+      
+      .mode-subtitle {
+        font-size: 13px;
+      }
+    }
+    
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 600px;
+      width: 100%;
+      max-height: 80vh;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--txt-secondary);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      transition: all 0.2s;
+    }
+    
+    .modal-close:hover {
+      background: var(--surface-elevated);
+      color: var(--txt);
+    }
+    
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      max-height: 60vh;
+    }
+    
+    .modal-description {
+      margin: 0 0 20px 0;
+      color: var(--txt-secondary);
+      font-size: 14px;
+    }
+    
+    .keyword-selection-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .keyword-selection-item {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: all 0.2s;
+    }
+    
+    .keyword-selection-item:hover {
+      border-color: var(--primary);
+    }
+    
+    .keyword-checkbox {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      width: 100%;
+    }
+    
+    .keyword-checkbox input[type="checkbox"] {
+      margin: 0;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+    
+    .keyword-info {
+      flex: 1;
+    }
+    
+    .keyword-term {
+      font-weight: 500;
+      color: var(--txt);
+      margin-bottom: 4px;
+      display: block;
+    }
+    
+    /* Mobile category styling */
+    @media (max-width: 768px) {
+      .keyword-category {
+        font-size: 10px;
+        padding: 1px 4px;
+        margin-top: 2px;
+      }
+      
+      /* Hide category suggestions completely on mobile */
+      .category-suggestions {
+        display: none !important;
+      }
+      
+      .category-suggestions-backdrop {
+        display: none !important;
+      }
+      
+    }
+    
+    .keyword-conditions {
+      font-size: 12px;
+      color: var(--txt-secondary);
+    }
+    
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-elevated);
+    }
+    
+    .no-keywords-message {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--txt-secondary);
+    }
+    
+    .no-keywords-message p {
+      margin: 0 0 20px 0;
+    }
+    
+    .error-message {
+      text-align: center;
+      padding: 20px;
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.1);
+      border-radius: var(--radius);
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--txt-secondary);
+    }
+    
+    /* Sniper Wizard Styles */
+    .sniper-wizard-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      backdrop-filter: blur(4px);
+    }
+    
+    .sniper-wizard-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 700px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    
+    .wizard-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--txt-secondary);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 8px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s;
+      z-index: 10;
+    }
+    
+    .wizard-close:hover {
+      background: var(--surface-elevated);
+      color: var(--txt);
+    }
+    
+    .wizard-step {
+      padding: 32px;
+    }
+    
+    .wizard-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    
+    .wizard-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+    
+    .wizard-header h2 {
+      margin: 0 0 8px 0;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .wizard-subtitle {
+      margin: 0;
+      color: var(--txt-secondary);
+      font-size: 16px;
+    }
+    
+    .wizard-content {
+      margin-bottom: 32px;
+    }
+    
+    .wizard-info-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    
+    .info-icon {
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+    
+    .wizard-info-card h3 {
+      margin: 0 0 16px 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .info-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    
+    .info-list li {
+      padding: 8px 0;
+      color: var(--txt-secondary);
+      position: relative;
+      padding-left: 24px;
+    }
+    
+    .info-list li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--success);
+      font-weight: bold;
+    }
+    
+    .wizard-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    
+    .btn-icon {
+      margin-left: 8px;
+    }
+    
+    /* Keyword Selection Styles */
+    .keyword-selection-container {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    
+    .selection-controls {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+    }
+    
+    .select-all-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    
+    .select-all-label {
+      font-weight: 500;
+      color: var(--txt);
+    }
+    
+    .selection-count {
+      color: var(--txt-secondary);
+      font-size: 14px;
+    }
+    
+    .keyword-grid {
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    
+    .keyword-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+    
+    .keyword-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.1);
+    }
+    
+    .keyword-card:last-child {
+      margin-bottom: 0;
+    }
+    
+    .keyword-content {
+      flex: 1;
+    }
+    
+    .keyword-filters {
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    /* Loading and Error States */
+    .loading-spinner {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .empty-state, .error-state {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    
+    .empty-icon, .error-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+    
+    .empty-state h3, .error-state h3 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .empty-state p, .error-state p {
+      margin: 0 0 20px 0;
+      color: var(--txt-secondary);
+    }
+    
+    /* Confirmation Step */
+    .confirmation-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    
+    .confirmation-section {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .confirmation-section:last-child {
+      border-bottom: none;
+    }
+    
+    .confirmation-section h3 {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .confirmation-keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .confirmation-keyword {
+      background: var(--primary);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    
+    .confirmation-settings {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+    }
+    
+    .setting-label {
+      color: var(--txt-secondary);
+      font-weight: 500;
+    }
+    
+    .setting-value {
+      color: var(--txt);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <!-- Notification Container -->
+  <div id="notificationContainer" class="notification-container"></div>
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="header-info">
+            <div class="logo-container">
+              <img src="/logo.svg" alt="WATCHER" class="logo" />
+            </div>
+            <p class="subtitle">Monitor eBay listings with real-time alerts</p>
+          </div>
+        </div>
+        
+        <!-- User Profile Section -->
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+          </div>
+          
+          <div class="user-info">
+            <h3 class="user-name"><%= (user && user.username) || 'User' %></h3>
+            <p class="user-role">
+              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+              </span>
+            </p>
+          </div>
+          
+          <!-- User Dropdown -->
+          <div class="user-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+              <div class="user-name"><%= (user && user.username) || 'User' %></div>
+              <div class="user-email"><%= (user && user.email) || '—' %></div>
+            </div>
+            
+                    <div class="dropdown-menu">
+              <a href="/keywords" class="dropdown-item">
+                <span>🏠</span>
+                Home
+              </a>
+              
+              <a href="/user-profile" class="dropdown-item">
+                <span>👤</span>
+                Profile Settings
+              </a>
+              
+              <% if (user && user.role === 'admin') { %>
+            <a href="/admin" class="dropdown-item admin">
+              <span>⚙️</span>
+              Admin Panel
+            </a>
+            <div class="dropdown-separator"></div>
+          <% } %>
+          
+          <a href="/cron-editor" class="dropdown-item">
+            <span>🎯</span>
+            Sniper Configuration
+          </a>
+          
+          <a href="/telegram-config" class="dropdown-item">
+            <span>📱</span>
+            Telegram Setup
+          </a>
+          
+          <a href="/logs" class="dropdown-item">
+            <span>📜</span>
+            View Logs
+          </a>
+          
+          <div class="dropdown-separator"></div>
+          
+          <form method="post" action="/logout" style="margin: 0;">
+            <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+              <span>🚪</span>
+              Logout
+            </button>
+          </form>
+        </div>
+          </div>
+        </div>
+      </div>
+      
+
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-section">
+        <label class="toolbar-label">Mode:</label>
+        <select id="scanMode" class="toolbar-select">
+          <option value="new">Sniper</option>
+          <option value="recent" selected>Recent (last Xh)</option>
+        </select>
+      </div>
+      
+      <div class="toolbar-section" id="recentWrap">
+        <label class="toolbar-label">Window:</label>
+        <div class="toolbar-range">
+          <input id="recentHours" type="range" min="1" max="24" value="24" step="1" class="range-slider">
+          <span id="recentHoursLabel" class="range-label">24h</span>
+        </div>
+      </div>
+      
+      <div class="toolbar-section" id="sniperScheduleInfo" style="display: none;">
+        <label class="toolbar-label">Sniper Schedule:</label>
+        <div class="schedule-info">
+          <span id="scheduleDescription" class="schedule-text">-</span>
+          <span id="scheduleStatus" class="schedule-status">●</span>
+        </div>
+      </div>
+      
+      <div class="toolbar-section">
+        <button class="btn btn-primary" id="scanAll" type="button">
+          🔎 Run (All)
+        </button>
+        <button class="btn btn-secondary" id="scanSelectedBtn" type="button">
+          ✨ Run (Selected)
+        </button>
+      </div>
+      
+      <div class="toolbar-section">
+        <a class="btn btn-outline" href="/logs">📜 View Logs</a>
+      </div>
+    </div>
+
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="content-header">
+        <h2 class="content-title">Keywords</h2>
+        <p class="content-subtitle">Add keywords to watch (title-only match). Set price range & listing type per keyword.</p>
+      </div>
+
+      <!-- Add Keyword Form -->
+      <div class="add-form">
+        <form action="/keywords" method="post" autocomplete="off" id="addKeywordForm">
+          <div class="form-row">
+            <div class="input-wrapper keyword-input-wrapper">
+              <input type="text" name="term" placeholder="Add a keyword…" required class="form-input" id="keywordInput" />
+              <div id="categorySuggestions" class="category-suggestions" style="display: none;">
+                <div class="category-suggestions-header">
+                  <span>💡 Suggested categories:</span>
+                </div>
+                <div class="category-suggestions-list"></div>
+              </div>
+              <!-- Mobile backdrop for category suggestions -->
+              <div id="categorySuggestionsBackdrop" class="category-suggestions-backdrop"></div>
+            </div>
+            <button type="submit" class="btn btn-success">Add Keyword</button>
+          </div>
+          
+          <!-- Optional category selection (hidden by default, shown when suggestions appear) -->
+          <div class="category-selection" id="categorySelection" style="display: none;">
+            <label for="selectedCategory">📂 Select a category (optional):</label>
+            <select name="category_id" id="selectedCategory" class="form-input">
+              <option value="">All categories</option>
+            </select>
+            <input type="hidden" name="category_name" id="selectedCategoryName" />
+          </div>
+        </form>
+      </div>
+
+      <!-- Keywords Table -->
+      <div class="table-container">
+        <table class="table" id="kwTable">
+          <thead>
+            <tr>
+              <th style="width: 40px;">
+                <input id="checkAll" type="checkbox" class="checkbox" />
+              </th>
+              <th style="width: 30%;">Keyword</th>
+              <th style="width: 12%;">Min £</th>
+              <th style="width: 12%;">Max £</th>
+              <th style="width: 18%;">Type</th>
+              <th style="width: 28%;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="keywordsTableBody">
+            <!-- Keywords will be populated by JavaScript -->
+          </tbody>
+        </table>
+        
+        <div id="emptyState" class="empty-state" style="display: none;">
+          <div class="empty-state-icon">🔍</div>
+          <h3>No keywords yet</h3>
+          <p>Add your first keyword above to start monitoring eBay listings</p>
+        </div>
+      </div>
+
+      
+
+    </div>
+  </div>
+
+  <!-- Scanning Modes Demo Section -->
+  <div class="container">
+    <div class="modes-demo-section">
+      <button class="demo-toggle" id="demoToggle" aria-expanded="true">
+        <span class="demo-toggle-icon">📊</span>
+        How Scanning Modes Work
+        <span id="demoToggleIcon">▼</span>
+      </button>
+      
+      <div id="demoContent" class="demo-content" style="display: block;">
+        <div class="demo-header">
+          <p>Choose the right approach for your monitoring needs</p>
+        </div>
+      
+      <div class="modes-comparison">
+        <div class="mode-demo recent-demo">
+          <div class="demo-card">
+            <div class="demo-icon">⏰</div>
+            <h4>Recent Mode</h4>
+            <p class="demo-subtitle">Catch-up Search</p>
+            
+            <div class="demo-visual">
+              <div class="timeline">
+                <div class="time-marker">24h ago</div>
+                <div class="time-line">
+                  <div class="search-window recent-window"></div>
+                </div>
+                <div class="time-marker">Now</div>
+              </div>
+              <div class="demo-action">
+                <span class="action-icon">👆</span>
+                <span>You click "Run"</span>
+              </div>
+            </div>
+            
+            <div class="demo-features">
+              <div class="feature">
+                <span class="check">✓</span>
+                <span>Search 1-24 hours of history</span>
+              </div>
+              <div class="feature">
+                <span class="check">✓</span>
+                <span>See all matching results</span>
+              </div>
+              <div class="feature">
+                <span class="check">✓</span>
+                <span>Perfect for research</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mode-demo sniper-demo">
+          <div class="demo-card">
+            <div class="demo-icon">🎯</div>
+            <h4>Sniper Mode</h4>
+            <p class="demo-subtitle">Real-time Monitor</p>
+            
+            <div class="demo-visual">
+              <div class="timeline">
+                <div class="time-marker">5min ago</div>
+                <div class="time-line">
+                  <div class="search-window sniper-window"></div>
+                </div>
+                <div class="time-marker">Now</div>
+              </div>
+              <div class="demo-action">
+                <span class="action-icon">🔄</span>
+                <span>Runs every 2 minutes</span>
+              </div>
+            </div>
+            
+            <div class="demo-features">
+              <div class="feature">
+                <span class="check">✓</span>
+                <span>Automatic monitoring</span>
+              </div>
+              <div class="feature">
+                <span class="check">✓</span>
+                <span>Instant Telegram alerts</span>
+              </div>
+              <div class="feature">
+                <span class="check">✓</span>
+                <span>Perfect for hot deals</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="demo-tip">
+        <div class="tip-icon">💡</div>
+        <div class="tip-text">
+          <strong>Pro Tip:</strong> Use Recent Mode to research what's available, then switch to Sniper Mode to monitor for new deals in real-time.
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copyright Footer -->
+  <div class="copyright-footer">
+    <p>&copy; WATCHER Copyright 2025 v1.0</p>
+  </div>
+
+
+
+  <!-- Inline Terminal -->
+  <div id="inlineTerminal" class="inline-terminal">
+    <div class="terminal-header">
+      <div class="terminal-title">
+        <span>🖥️</span>
+        <span id="terminalTitle">Scan Progress</span>
+      </div>
+      <div class="terminal-controls">
+        <button class="terminal-minimize" id="terminalMinimize" title="Minimize">−</button>
+        <button class="terminal-close" id="terminalClose" title="Close">×</button>
+      </div>
+    </div>
+    
+    <div class="terminal-body">
+      <div class="terminal-stats">
+        <div class="terminal-stat">
+          <span>📊</span>
+          <span>Progress: <span class="terminal-stat-value" id="terminalProgress">0/0</span></span>
+        </div>
+        <div class="terminal-stat">
+          <span>🔔</span>
+          <span>Alerts: <span class="terminal-stat-value" id="terminalAlerts">0</span></span>
+        </div>
+        <div class="terminal-stat">
+          <span>⏱️</span>
+          <span>Status: <span class="terminal-stat-value" id="terminalStatus">Ready</span></span>
+        </div>
+      </div>
+      
+      <div class="terminal-progress">
+        <div class="terminal-progress-bar" id="terminalProgressBar"></div>
+      </div>
+      
+      <div class="terminal-log" id="terminalLog">
+        Ready to scan...
+      </div>
+      
+      <div class="terminal-actions">
+        <button class="terminal-btn terminal-btn-return" id="terminalReturn" style="display: none;">Return to Keywords</button>
+        <button class="terminal-btn terminal-btn-stop" id="terminalStop">⛔ Stop Scan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    console.log('Keywords page JavaScript starting...');
+    
+    class KeywordsManager {
+      constructor() {
+        this.keywords = <%- JSON.stringify(keywords || []) %>;
+        this.filterOptionsLoaded = false;
+        this.init();
+      }
+      
+      init() {
+        this.bindEvents();
+        this.renderKeywords();
+        this.setupUserDropdown();
+        this.setupToolbar();
+
+        this.setupInlineEditing();
+        this.setupTerminalControls();
+        this.setupFormValidation();
+        
+        // Load sniper status for keywords
+        this.loadSniperStatus();
+        
+        // Start periodic updates for runtime info and sniper status
+        this.startRuntimeUpdates();
+        this.startSniperStatusUpdates();
+      }
+      
+      startRuntimeUpdates() {
+        // Update runtime info every 10 seconds for more responsive updates
+        setInterval(() => {
+          this.updateAllRuntimeInfo();
+        }, 10000);
+        
+        // Also update every second for real-time clock updates
+        setInterval(() => {
+          this.updateRealTimeRuntime();
+        }, 1000);
+      }
+      
+      startSniperStatusUpdates() {
+        // Update sniper status every 15 seconds to keep UI in sync
+        setInterval(() => {
+          this.loadSniperStatus();
+        }, 15000);
+      }
+      
+      async updateAllRuntimeInfo() {
+        try {
+          const response = await fetch('/user/active-searches.json');
+          if (!response.ok) return;
+          
+          const data = await response.json();
+          const activeSearches = data.searches || [];
+          
+          if (activeSearches.length > 0) {
+            activeSearches.forEach(search => {
+              if (search.keywords && search.keywords.length > 0) {
+                search.keywords.forEach(keyword => {
+                  this.updateRuntimeInfo(keyword.id, search);
+                });
+              }
+            });
+          }
+        } catch (error) {
+          console.error('Error updating runtime info:', error);
+        }
+      }
+      
+      updateRealTimeRuntime() {
+        // Update runtime display for all visible sniper statuses
+        this.keywords.forEach(keyword => {
+          const runtimeElement = document.getElementById(`runtime-${keyword.id}`);
+          if (runtimeElement && runtimeElement.textContent.includes('Running:')) {
+            // Extract current runtime and increment by 1 second
+            const currentText = runtimeElement.textContent;
+            const match = currentText.match(/Running: (\d+)h (\d+)m (\d+)s/);
+            
+            if (match) {
+              let hours = parseInt(match[1]);
+              let minutes = parseInt(match[2]);
+              let seconds = parseInt(match[3]) + 1;
+              
+              // Handle time overflow
+              if (seconds >= 60) {
+                seconds = 0;
+                minutes++;
+                if (minutes >= 60) {
+                  minutes = 0;
+                  hours++;
+                }
+              }
+              
+              let runtimeText = '';
+              if (hours > 0) {
+                runtimeText = `${hours}h ${minutes}m`;
+              } else if (minutes > 0) {
+                runtimeText = `${minutes}m ${seconds}s`;
+              } else {
+                runtimeText = `${seconds}s`;
+              }
+              
+              runtimeElement.textContent = `Running: ${runtimeText}`;
+            }
+          }
+        });
+      }
+      
+      async loadSniperStatus() {
+        try {
+          console.log('Loading sniper status...');
+          const response = await fetch('/user/sniper-status.json');
+          console.log('Response status:', response.status);
+          
+          if (!response.ok) {
+            console.error('Failed to load active searches:', response.status);
+            // Ensure UI is cleared when request fails
+            this.keywords.forEach(keyword => {
+              this.hideSniperStatus(keyword.id);
+            });
+            this.hideScheduleInfo();
+            return;
+          }
+          
+          const data = await response.json();
+          console.log('Sniper status data:', data);
+          
+          if (data.success && data.isActive) {
+            console.log('Active sniper searches found');
+            
+            // Store active searches for stop functionality
+            this.activeSearches = data.searches || [];
+            
+            // Get all active keyword IDs across all searches
+            const allActiveKeywords = new Set();
+            if (data.searches && data.searches.length > 0) {
+              data.searches.forEach(search => {
+                if (search.keywordIds && Array.isArray(search.keywordIds)) {
+                  search.keywordIds.forEach(keywordId => {
+                    allActiveKeywords.add(keywordId);
+                  });
+                }
+              });
+            } else if (data.keywordIds && Array.isArray(data.keywordIds)) {
+              // Fallback to legacy format
+              data.keywordIds.forEach(keywordId => {
+                allActiveKeywords.add(keywordId);
+              });
+            }
+            
+            console.log('All active keyword IDs:', Array.from(allActiveKeywords));
+            
+            // Update UI for active keywords
+            this.keywords.forEach(keyword => {
+              if (allActiveKeywords.has(keyword.id)) {
+                console.log('Showing sniper status for keyword:', keyword.id);
+                this.showSniperStatus(keyword.id);
+                
+                // Find the search that contains this keyword for runtime info
+                const containingSearch = this.activeSearches.find(search => 
+                  search.keywordIds && search.keywordIds.includes(keyword.id)
+                ) || data; // Fallback to legacy data
+                
+                // Update runtime info with the search data
+                this.updateRuntimeInfo(keyword.id, {
+                  totalRuns: containingSearch.totalRuns || 0,
+                  totalAlerts: containingSearch.totalAlerts || 0,
+                  lastRunAt: containingSearch.lastRunAt,
+                  cronSchedule: containingSearch.cronSchedule,
+                  searchId: containingSearch.searchId
+                });
+              } else {
+                this.hideSniperStatus(keyword.id);
+              }
+            });
+            
+            // Update schedule info in toolbar
+            this.updateScheduleInfo({
+              cronSchedule: data.cronSchedule,
+              totalRuns: data.totalRuns,
+              totalAlerts: data.totalAlerts
+            });
+          } else {
+            console.log('No active sniper search found');
+            // Hide sniper status for all keywords
+            this.keywords.forEach(keyword => {
+              this.hideSniperStatus(keyword.id);
+            });
+            // Hide schedule info when no active searches
+            this.hideScheduleInfo();
+          }
+        } catch (error) {
+          console.error('Error loading sniper status:', error);
+          // Ensure UI is cleared when error occurs
+          this.keywords.forEach(keyword => {
+            this.hideSniperStatus(keyword.id);
+          });
+          this.hideScheduleInfo();
+        }
+      }
+      
+      updateScheduleInfo(searchData) {
+        const scheduleInfo = document.getElementById('sniperScheduleInfo');
+        const scheduleDescription = document.getElementById('scheduleDescription');
+        const scheduleStatus = document.getElementById('scheduleStatus');
+        const modeSelect = document.getElementById('scanMode');
+        
+        if (scheduleInfo && scheduleDescription && scheduleStatus) {
+          // Only show schedule info if we're in sniper mode
+          const isSniperMode = modeSelect && modeSelect.value === 'new';
+          
+          if (isSniperMode) {
+            // Show the schedule info section
+            scheduleInfo.style.display = 'flex';
+            
+            // Update schedule description
+            if (searchData && searchData.cronSchedule) {
+              // Get human-readable description
+              let description = searchData.cronSchedule;
+              if (searchData.cronSchedule.startsWith('CUSTOM:')) {
+                const interval = parseInt(searchData.cronSchedule.split(':')[1]);
+                if (interval < 1000) {
+                  description = `Every ${interval}ms`;
+                } else if (interval < 60000) {
+                  description = `Every ${interval / 1000} seconds`;
+                } else {
+                  description = `Every ${interval / 60000} minutes`;
+                }
+              } else {
+                // Standard cron expressions
+                const cronMap = {
+                  '* * * * *': 'Every minute',
+                  '*/2 * * * *': 'Every 2 minutes',
+                  '*/5 * * * *': 'Every 5 minutes',
+                  '*/10 * * * *': 'Every 10 minutes',
+                  '*/15 * * * *': 'Every 15 minutes',
+                  '*/30 * * * *': 'Every 30 minutes',
+                  '0 * * * *': 'Every hour'
+                };
+                description = cronMap[searchData.cronSchedule] || searchData.cronSchedule;
+              }
+              
+              scheduleDescription.textContent = description;
+              scheduleStatus.classList.remove('inactive');
+              scheduleStatus.textContent = '●';
+            }
+          } else {
+            // Hide schedule info if not in sniper mode
+            scheduleInfo.style.display = 'none';
+          }
+        }
+      }
+      
+      hideScheduleInfo() {
+        const scheduleInfo = document.getElementById('sniperScheduleInfo');
+        if (scheduleInfo) {
+          scheduleInfo.style.display = 'none';
+        }
+      }
+      
+      showSniperStatus(keywordId) {
+        console.log('showSniperStatus called for keyword:', keywordId);
+        const row = document.getElementById(`keyword-row-${keywordId}`);
+        const status = document.getElementById(`sniper-status-${keywordId}`);
+        const stopButton = document.getElementById(`sniper-stop-${keywordId}`);
+        
+        console.log('Row element:', row);
+        console.log('Status element:', status);
+        console.log('Stop button element:', stopButton);
+        
+        if (row && status) {
+          row.classList.add('sniper-active');
+          status.style.display = 'flex';
+          console.log('Sniper status shown for keyword:', keywordId);
+        } else {
+          console.error('Could not find row or status element for keyword:', keywordId);
+        }
+        
+        if (stopButton) {
+          stopButton.style.display = 'inline-block';
+          console.log('Stop button shown for keyword:', keywordId);
+        } else {
+          console.error('Could not find stop button element for keyword:', keywordId);
+        }
+      }
+      
+      hideSniperStatus(keywordId) {
+        const row = document.getElementById(`keyword-row-${keywordId}`);
+        const status = document.getElementById(`sniper-status-${keywordId}`);
+        const stopButton = document.getElementById(`sniper-stop-${keywordId}`);
+        
+        if (row && status) {
+          row.classList.remove('sniper-active');
+          status.style.display = 'none';
+        }
+        
+        if (stopButton) {
+          stopButton.style.display = 'none';
+        }
+      }
+      
+      async stopSniperForKeyword(keywordId) {
+        const keyword = this.keywords.find(k => k.id === keywordId);
+        const keywordName = keyword ? keyword.term : `ID ${keywordId}`;
+        
+        // Remove the "stopping" info notification - users will see success notification when complete
+        
+        try {
+          const response = await fetch(`/user/stop-sniper-keyword/${keywordId}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+          
+          if (!response.ok) {
+            throw new Error('Failed to stop sniper search');
+          }
+          
+          const result = await response.json();
+          if (result.success) {
+            console.log(`✅ Sniper search stopped for keyword ${keywordId}`);
+            
+            // Hide sniper status only for this specific keyword
+            this.hideSniperStatus(keywordId);
+            
+            // Refresh status to ensure UI is up to date
+            console.log(`🔄 Refreshing sniper status in 1.5 seconds...`);
+            setTimeout(() => {
+              console.log(`🔄 Loading sniper status after stop...`);
+              this.loadSniperStatus();
+            }, 1500);
+            
+            this.showSuccessMessage(`Sniper search for "${keywordName}" stopped successfully!`);
+          } else {
+            this.showErrorMessage(result.error || 'Failed to stop sniper search');
+          }
+        } catch (error) {
+          console.error('Error stopping sniper search:', error);
+          this.showErrorMessage('Failed to stop sniper search. Please try again.');
+        }
+      }
+      
+      findSearchByKeyword(keywordId) {
+        if (!this.activeSearches || this.activeSearches.length === 0) {
+          return null;
+        }
+        
+        return this.activeSearches.find(search => 
+          search.keywordIds && search.keywordIds.includes(keywordId)
+        );
+      }
+      
+      updateRuntimeInfo(keywordId, searchData) {
+        const runtimeElement = document.getElementById(`runtime-${keywordId}`);
+        const hitsElement = document.getElementById(`hits-${keywordId}`);
+        
+        if (runtimeElement && hitsElement) {
+          // Update runtime with more detailed information
+          if (searchData.uptime) {
+            const uptimeMs = searchData.uptime;
+            const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
+            const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((uptimeMs % (1000 * 60)) / 1000);
+            
+            let runtimeText = '';
+            if (hours > 0) {
+              runtimeText = `${hours}h ${minutes}m`;
+            } else if (minutes > 0) {
+              runtimeText = `${minutes}m ${seconds}s`;
+            } else {
+              runtimeText = `${seconds}s`;
+            }
+            
+            runtimeElement.textContent = `Running: ${runtimeText}`;
+            runtimeElement.title = `Started: ${new Date(Date.now() - uptimeMs).toLocaleString()}`;
+          } else if (searchData.started_at) {
+            // If we have a start time, calculate uptime
+            const startTime = new Date(searchData.started_at).getTime();
+            const uptimeMs = Date.now() - startTime;
+            const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
+            const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((uptimeMs % (1000 * 60)) / 1000);
+            
+            let runtimeText = '';
+            if (hours > 0) {
+              runtimeText = `${hours}h ${minutes}m`;
+            } else if (minutes > 0) {
+              runtimeText = `${minutes}m ${seconds}s`;
+            } else {
+              runtimeText = `${seconds}s`;
+            }
+            
+            runtimeElement.textContent = `Running: ${runtimeText}`;
+            runtimeElement.title = `Started: ${new Date(searchData.started_at).toLocaleString()}`;
+          } else if (searchData.totalRuns !== undefined) {
+            // For sniper data, show run count and status
+            const totalRuns = searchData.totalRuns || 0;
+            if (totalRuns > 0) {
+              runtimeElement.textContent = `Running: ${totalRuns} runs`;
+              if (searchData.lastRunAt) {
+                const lastRun = new Date(searchData.lastRunAt);
+                runtimeElement.title = `Last run: ${lastRun.toLocaleString()}`;
+              }
+            } else {
+              runtimeElement.textContent = 'Active: Ready to run';
+              runtimeElement.title = 'Sniper search is active and waiting for next scheduled run';
+            }
+          } else {
+            runtimeElement.textContent = 'Starting...';
+            runtimeElement.title = 'Sniper is initializing...';
+          }
+          
+          // Update hits with more context
+          const totalHits = searchData.totalAlerts || 0;
+          const lastRun = (searchData.lastRunAt || searchData.last_run_at) ? 
+            new Date(searchData.lastRunAt || searchData.last_run_at).toLocaleString() : 'Never';
+          
+          if (totalHits > 0) {
+            hitsElement.textContent = `${totalHits} hit${totalHits === 1 ? '' : 's'}`;
+            hitsElement.style.color = 'var(--success)';
+            hitsElement.title = `Total alerts found. Last scan: ${lastRun}`;
+          } else {
+            hitsElement.textContent = '0 hits';
+            hitsElement.style.color = 'var(--secondary)';
+            hitsElement.title = `No alerts yet. Last scan: ${lastRun}`;
+          }
+        }
+      }
+      
+      bindEvents() {
+        // Checkbox events
+        document.getElementById('checkAll')?.addEventListener('change', (e) => {
+          const checkboxes = document.querySelectorAll('.keyword-checkbox');
+          checkboxes.forEach(cb => cb.checked = e.target.checked);
+        });
+        
+        // Scan buttons
+        document.getElementById('scanAll')?.addEventListener('click', () => {
+          this.runScan(this.getScanMode(), null);
+        });
+        
+        document.getElementById('scanSelectedBtn')?.addEventListener('click', () => {
+          const selectedIds = this.getSelectedIds();
+          if (!selectedIds.length) {
+            this.showWarningMessage('Select at least one keyword (or use "Run (All)").');
+            return;
+          }
+          this.runScan(this.getScanMode(), selectedIds);
+        });
+        
+        // Help toggle
+        document.getElementById('toggleHelp')?.addEventListener('click', () => {
+          const content = document.getElementById('helpContent');
+          const icon = document.getElementById('helpToggleIcon');
+          const isVisible = content.style.display !== 'none';
+          
+          content.style.display = isVisible ? 'none' : 'block';
+          icon.textContent = isVisible ? '▶' : '▼';
+        });
+        
+
+        
+
+        
+
+          
+      }
+      
+      setupUserDropdown() {
+        const avatar = document.getElementById('userAvatar');
+        const dropdown = document.getElementById('userDropdown');
+        
+        avatar?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dropdown.classList.toggle('show');
+        });
+        
+        document.addEventListener('click', () => {
+          dropdown.classList.remove('show');
+        });
+      }
+      
+      setupToolbar() {
+        const modeSelect = document.getElementById('scanMode');
+        const recentWrap = document.getElementById('recentWrap');
+        const recentHours = document.getElementById('recentHours');
+        const recentHoursLabel = document.getElementById('recentHoursLabel');
+        const sniperScheduleInfo = document.getElementById('sniperScheduleInfo');
+        
+        const showHideRecent = () => {
+          recentWrap.style.display = modeSelect.value === 'recent' ? 'flex' : 'none';
+        };
+        
+        const showHideScheduleInfo = () => {
+          // Only show schedule info when in sniper mode AND there are active searches
+          const isSniperMode = modeSelect.value === 'new';
+          const hasActiveSearches = sniperScheduleInfo && sniperScheduleInfo.style.display !== 'none';
+          
+          if (!isSniperMode) {
+            // Hide schedule info when not in sniper mode
+            if (sniperScheduleInfo) {
+              sniperScheduleInfo.style.display = 'none';
+            }
+          } else if (hasActiveSearches) {
+            // Show schedule info when in sniper mode and there are active searches
+            if (sniperScheduleInfo) {
+              sniperScheduleInfo.style.display = 'flex';
+            }
+          }
+        };
+        
+        const updateHoursLabel = () => {
+          recentHoursLabel.textContent = (parseInt(recentHours.value) || 24) + 'h';
+        };
+        
+        showHideRecent();
+        showHideScheduleInfo();
+        updateHoursLabel();
+        
+        modeSelect?.addEventListener('change', () => {
+          showHideRecent();
+          showHideScheduleInfo();
+        });
+        recentHours?.addEventListener('input', updateHoursLabel);
+      }
+      
+
+      
+      renderKeywords() {
+        const tbody = document.getElementById('keywordsTableBody');
+        const emptyState = document.getElementById('emptyState');
+        
+        if (!this.keywords.length) {
+          tbody.innerHTML = '';
+          emptyState.style.display = 'block';
+          return;
+        }
+        
+        emptyState.style.display = 'none';
+        
+        tbody.innerHTML = this.keywords.map(keyword => `
+          <tr data-keyword-id="${keyword.id}" class="fade-in keyword-row" id="keyword-row-${keyword.id}">
+            <td>
+              <input type="checkbox" class="checkbox keyword-checkbox" value="${keyword.id}" />
+            </td>
+            <td>
+              <div class="keyword-info">
+                <div class="keyword-term keyword-term-editable" data-keyword-id="${keyword.id}" data-original-term="${this.escapeHtml(keyword.term)}">
+                  ${this.escapeHtml(keyword.term)}
+                </div>
+                ${keyword.category_name ? `<div class="keyword-category">${this.escapeHtml(keyword.category_name)}</div>` : ''}
+                <div class="keyword-id">#${keyword.id}</div>
+                <div class="sniper-status" id="sniper-status-${keyword.id}" style="display: none;">
+                  <div class="sniper-indicator"></div>
+                  <span>Sniper Active</span>
+                  <div class="sniper-runtime-info">
+                    <span class="runtime-text" id="runtime-${keyword.id}">Starting...</span>
+                    <span class="hits-text" id="hits-${keyword.id}">0 hits</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <input type="number" name="min_price" step="0.01" placeholder="Any" 
+                     value="${keyword.min_price || ''}" class="form-control small" 
+                     form="keyword-form-${keyword.id}" />
+            </td>
+            <td>
+              <input type="number" name="max_price" step="0.01" placeholder="Any" 
+                     value="${keyword.max_price || ''}" class="form-control small" 
+                     form="keyword-form-${keyword.id}" />
+            </td>
+            <td>
+              <select name="listing_format" class="form-control small" form="keyword-form-${keyword.id}">
+                <option value="" ${!keyword.listing_format ? 'selected' : ''}>Any</option>
+                <option value="FIXED_PRICE" ${keyword.listing_format === 'FIXED_PRICE' ? 'selected' : ''}>Buy It Now</option>
+                <option value="AUCTION" ${keyword.listing_format === 'AUCTION' ? 'selected' : ''}>Auction</option>
+              </select>
+            </td>
+            <td>
+              <div class="actions">
+                <button type="button" class="btn btn-primary btn-sm" onclick="keywordsManager.saveKeyword(${keyword.id})">Save</button>
+                <form id="keyword-form-${keyword.id}" class="keyword-form" data-keyword-id="${keyword.id}" style="display: none;"></form>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="keywordsManager.showAdvancedSearch(${keyword.id})" title="View search details">🔍 Advanced</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="keywordsManager.deleteKeyword(${keyword.id}, '${this.escapeHtml(keyword.term)}')">Delete</button>
+                <button type="button" class="btn btn-warning btn-sm sniper-stop-action" id="sniper-stop-${keyword.id}" onclick="keywordsManager.stopSniperForKeyword(${keyword.id})" style="display: none;">⛔ Stop</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+      
+      getScanMode() {
+        return document.getElementById('scanMode').value;
+      }
+      
+      getSelectedIds() {
+        const checkboxes = document.querySelectorAll('.keyword-checkbox:checked');
+        return Array.from(checkboxes).map(cb => parseInt(cb.value, 10));
+      }
+      
+      runScan(mode, ids) {
+        if (mode === 'new') {
+          // Use the new sniper system
+          // If ids is null, it means "all keywords"
+          // If ids is an array, use those specific keywords
+          const keywordIds = ids === null ? this.keywords.map(k => k.id) : (ids && ids.length ? ids : []);
+          
+          // Remove the "starting" info notification - users will see success notification when complete
+          
+          const requestBody = {
+            keywordIds: keywordIds
+          };
+          
+          fetch('/user/start-sniper', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody)
+          }).then(response => response.json()).then((data) => {
+            if (data.success) {
+              // Terminal popup disabled for sniper searches
+              // this.showSniperTerminal(); // Show sniper terminal after starting
+              // Refresh sniper status after starting new search
+              setTimeout(() => this.loadSniperStatus(), 1000);
+              this.showSuccessMessage('🚀 Sniper search started successfully! Monitoring for new listings...');
+            } else {
+              // Handle specific error types with custom modals
+              if (data.error && data.error.includes('configure Telegram alerts')) {
+                this.showTelegramSetupModal();
+              } else {
+                this.showErrorMessage(data.error || 'Unknown error');
+              }
+            }
+          }).catch(error => {
+            console.error('Error starting sniper search:', error);
+            this.showErrorMessage('Failed to start sniper search. Please try again.');
+          });
+        } else {
+          const hours = Math.max(1, Math.min(24, parseInt(document.getElementById('recentHours').value || '24', 10) || 24));
+          this.startInlineScan(ids && ids.length ? ids.join(',') : '', 'recent', hours);
+        }
+      }
+      
+      startInlineScan(ids, mode, hrs) {
+        const terminal = document.getElementById('inlineTerminal');
+        const log = document.getElementById('terminalLog');
+        const progress = document.getElementById('terminalProgress');
+        const alerts = document.getElementById('terminalAlerts');
+        const status = document.getElementById('terminalStatus');
+        const progressBar = document.getElementById('terminalProgressBar');
+        const stopBtn = document.getElementById('terminalStop');
+        const returnBtn = document.getElementById('terminalReturn');
+        
+        // Reset terminal
+        log.textContent = 'Starting scan...\n';
+        progress.textContent = '0/0';
+        alerts.textContent = '0';
+        status.textContent = 'Starting...';
+        progressBar.style.width = '0%';
+        stopBtn.style.display = 'inline-block';
+        returnBtn.style.display = 'none';
+        
+        // Show terminal
+        terminal.classList.add('show');
+        
+        // Generate scan ID
+        const scanId = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+        
+        // Start EventSource
+        const es = new EventSource(`/scan-now/stream?ts=${Date.now()}&ids=${encodeURIComponent(ids)}&mode=${encodeURIComponent(mode)}&hrs=${encodeURIComponent(hrs)}&scanId=${encodeURIComponent(scanId)}`);
+        
+        let total = 0, done = 0, alertCount = 0;
+        
+        const append = (line) => {
+          log.textContent += line + '\n';
+          log.scrollTop = log.scrollHeight;
+        };
+        
+        const setProgress = (done, total) => {
+          progress.textContent = `${done}/${total}`;
+          const percent = total > 0 ? (done / total) * 100 : 0;
+          progressBar.style.width = `${percent}%`;
+        };
+        
+        const setStatus = (txt, isOk = true) => {
+          status.textContent = txt;
+          status.style.color = isOk ? 'var(--success)' : 'var(--danger)';
+        };
+        
+        const setAlerts = (count) => {
+          alerts.textContent = count;
+        };
+        
+        // Event listeners
+        es.addEventListener('start', (ev) => {
+          const data = JSON.parse(ev.data);
+          total = data.totalKeywords || 0;
+          setProgress(0, total);
+          setStatus('Scanning...');
+          const h = Math.round((data.windowSeconds || 0) / 3600);
+          const modeTxt = data.mode === 'recent' ? (`Recent (last ${h}h)`) : 'Sniper';
+          append(`Started scan: ${total} keyword(s). Mode: ${modeTxt}`);
+        });
+        
+        es.addEventListener('keyword', (ev) => {
+          const data = JSON.parse(ev.data);
+          append(`— Keyword ${data.index + 1}/${total}: "${data.term}"${data.filters ? ` [filters: ${data.filters}]` : ''}`);
+        });
+        
+        es.addEventListener('match', (ev) => {
+          const data = JSON.parse(ev.data);
+          append(`   ✓ Match: ${data.title}`);
+        });
+        
+        es.addEventListener('alert', (ev) => {
+          const data = JSON.parse(ev.data);
+          alertCount++;
+          setAlerts(alertCount);
+          append(`   🔔 Alert sent: ${data.title}`);
+        });
+        
+        es.addEventListener('progress', (ev) => {
+          const data = JSON.parse(ev.data);
+          done = data.done;
+          setProgress(done, total);
+        });
+        
+        es.addEventListener('done', (ev) => {
+          const data = JSON.parse(ev.data);
+          setStatus('Completed', true);
+          append(`\nScan completed! ${data.alerts} alerts sent.`);
+          stopBtn.style.display = 'none';
+          returnBtn.style.display = 'inline-block';
+          es.close();
+        });
+        
+        es.addEventListener('error', (ev) => {
+          const data = JSON.parse(ev.data);
+          setStatus('Error', false);
+          append(`\nError: ${data.message}`);
+          stopBtn.style.display = 'none';
+          returnBtn.style.display = 'inline-block';
+          es.close();
+        });
+        
+        // Stop button
+        stopBtn.addEventListener('click', async () => {
+          stopBtn.disabled = true;
+          stopBtn.textContent = 'Stopping...';
+          try {
+            await fetch(`/scan-now/stop/${encodeURIComponent(scanId)}`, { method: 'POST' });
+          } catch {}
+          try {
+            es.close();
+          } catch {}
+          setStatus('Cancelled', false);
+          append('\nScan cancelled by user.');
+          stopBtn.style.display = 'none';
+          returnBtn.style.display = 'inline-block';
+        });
+        
+        // Return button
+        returnBtn.addEventListener('click', () => {
+          terminal.classList.remove('show', 'terminal-sniper-mode');
+          // Clean up sniper update interval if running
+          if (this.sniperUpdateInterval) {
+            clearInterval(this.sniperUpdateInterval);
+            this.sniperUpdateInterval = null;
+          }
+        });
+      }
+      
+      setupTerminalControls() {
+        const terminal = document.getElementById('inlineTerminal');
+        const minimizeBtn = document.getElementById('terminalMinimize');
+        const closeBtn = document.getElementById('terminalClose');
+        
+        // Minimize button
+        minimizeBtn?.addEventListener('click', () => {
+          terminal.classList.remove('show', 'terminal-sniper-mode');
+          // Clean up sniper update interval if running
+          if (this.sniperUpdateInterval) {
+            clearInterval(this.sniperUpdateInterval);
+            this.sniperUpdateInterval = null;
+          }
+        });
+        
+        // Close button
+        closeBtn?.addEventListener('click', () => {
+          terminal.classList.remove('show', 'terminal-sniper-mode');
+          // Clean up sniper update interval if running
+          if (this.sniperUpdateInterval) {
+            clearInterval(this.sniperUpdateInterval);
+            this.sniperUpdateInterval = null;
+          }
+        });
+      }
+      
+      showSniperTerminal() {
+        const terminal = document.getElementById('inlineTerminal');
+        const title = document.getElementById('terminalTitle');
+        const log = document.getElementById('terminalLog');
+        const progress = document.getElementById('terminalProgress');
+        const alerts = document.getElementById('terminalAlerts');
+        const status = document.getElementById('terminalStatus');
+        const progressBar = document.getElementById('terminalProgressBar');
+        const stopBtn = document.getElementById('terminalStop');
+        const returnBtn = document.getElementById('terminalReturn');
+        
+        // Update terminal for sniper mode
+        title.textContent = 'Sniper Watch';
+        log.textContent = 'Starting sniper watch...\n';
+        progress.textContent = 'Active';
+        alerts.textContent = '0';
+        status.textContent = 'Starting...';
+        progressBar.style.width = '100%';
+        progressBar.style.background = 'linear-gradient(90deg, var(--warning), var(--success))';
+        stopBtn.textContent = '⛔ Stop Sniper';
+        stopBtn.style.display = 'inline-block';
+        returnBtn.style.display = 'none';
+        
+        // Show terminal with sniper mode styling
+        terminal.classList.add('show', 'terminal-sniper-mode');
+        
+        // Start monitoring sniper status
+        this.monitorSniperStatus();
+      }
+      
+      monitorSniperStatus() {
+        const log = document.getElementById('terminalLog');
+        const status = document.getElementById('terminalStatus');
+        const alerts = document.getElementById('terminalAlerts');
+        const stopBtn = document.getElementById('terminalStop');
+        
+        let alertCount = 0;
+        let lastCheck = Date.now();
+        
+        const append = (line) => {
+          const timestamp = new Date().toLocaleTimeString();
+          log.textContent += `[${timestamp}] ${line}\n`;
+          log.scrollTop = log.scrollHeight;
+        };
+        
+        const setStatus = (txt, isOk = true) => {
+          status.textContent = txt;
+          status.style.color = isOk ? 'var(--success)' : 'var(--danger)';
+        };
+        
+        const setAlerts = (count) => {
+          alerts.textContent = count;
+        };
+        
+        // Initial status check
+        this.checkSniperStatus().then((data) => {
+          if (data.active) {
+            setStatus('Active', true);
+            append('Sniper watch is now active and monitoring for new listings...');
+            append(`Schedule: ${data.cronDescription}`);
+            append(`Keywords: ${data.selectedIds ? data.selectedIds.length : 'All'}`);
+            
+            // Start periodic status updates
+            this.startSniperUpdates(append, setStatus, setAlerts);
+          } else {
+            setStatus('Inactive', false);
+            append('Sniper watch failed to start');
+          }
+        });
+        
+        // Stop button for sniper
+        stopBtn.addEventListener('click', async () => {
+          stopBtn.disabled = true;
+          stopBtn.textContent = 'Stopping...';
+          try {
+            await fetch('/new-watch/stop', { method: 'POST' });
+            setStatus('Stopped', false);
+            append('Sniper watch stopped by user');
+            stopBtn.style.display = 'none';
+            document.getElementById('terminalReturn').style.display = 'inline-block';
+          } catch (error) {
+            append(`Error stopping sniper: ${error.message}`);
+            stopBtn.disabled = false;
+            stopBtn.textContent = '⛔ Stop Sniper';
+          }
+        });
+      }
+      
+      async checkSniperStatus() {
+        try {
+          const response = await fetch('/user/sniper-status.json');
+          const data = await response.json();
+          
+          if (data.success) {
+            return {
+              active: data.isActive,
+              cronDescription: data.cronSchedule,
+              selectedIds: data.keywordIds,
+              totalRuns: data.totalRuns,
+              totalAlerts: data.totalAlerts,
+              lastRunAt: data.lastRunAt
+            };
+          } else {
+            return { active: false };
+          }
+        } catch (error) {
+          console.error('Error checking sniper status:', error);
+          return { active: false };
+        }
+      }
+      
+      startSniperUpdates(append, setStatus, setAlerts) {
+        let alertCount = 0;
+        let lastRunAt = null;
+        
+        // Check status every 10 seconds
+        const statusInterval = setInterval(async () => {
+          try {
+            const data = await this.checkSniperStatus();
+            
+            if (!data.active) {
+              clearInterval(statusInterval);
+              setStatus('Stopped', false);
+              append('Sniper watch has been stopped');
+              return;
+            }
+            
+            // Check for new alerts
+            if (data.lastAlerts > alertCount) {
+              const newAlerts = data.lastAlerts - alertCount;
+              alertCount = data.lastAlerts;
+              setAlerts(alertCount);
+              
+              for (let i = 0; i < newAlerts; i++) {
+                append('🔔 New alert sent!');
+              }
+            }
+            
+            // Check for new runs
+            if (data.lastRunAt && data.lastRunAt !== lastRunAt) {
+              lastRunAt = data.lastRunAt;
+              const timeAgo = this.timeAgo(data.lastRunAt);
+              append(`🔄 Scan completed ${timeAgo}`);
+              
+              if (data.lastAlerts > 0) {
+                append(`   Found ${data.lastAlerts} new matches`);
+              } else {
+                append('   No new matches found');
+              }
+            }
+            
+            setStatus('Active', true);
+            
+          } catch (error) {
+            console.error('Error updating sniper status:', error);
+          }
+        }, 10000);
+        
+        // Store interval for cleanup
+        this.sniperUpdateInterval = statusInterval;
+      }
+      
+      timeAgo(timestamp) {
+        const now = Date.now();
+        const diff = now - timestamp;
+        const minutes = Math.floor(diff / 60000);
+        const seconds = Math.floor((diff % 60000) / 1000);
+        
+        if (minutes > 0) {
+          return `${minutes}m ${seconds}s ago`;
+        } else {
+          return `${seconds}s ago`;
+        }
+      }
+      
+      escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+      
+      
+      
+      
+      setupInlineEditing() {
+        document.addEventListener('click', (e) => {
+          if (e.target.classList.contains('keyword-term-editable')) {
+            this.startEditing(e.target);
+          }
+        });
+      }
+      
+      startEditing(element) {
+        const keywordId = element.dataset.keywordId;
+        const originalTerm = element.dataset.originalTerm;
+        const currentTerm = element.textContent.trim();
+        
+        element.innerHTML = `
+          <div class="keyword-term-editing">
+            <input type="text" class="keyword-term-input" value="${this.escapeHtml(currentTerm)}" />
+            <div class="keyword-term-actions">
+              <button type="button" class="keyword-term-btn keyword-term-save" onclick="keywordsManager.saveEdit(${keywordId}, this)">✓</button>
+            </div>
+          </div>
+        `;
+        
+        const input = element.querySelector('.keyword-term-input');
+        input.focus();
+        input.select();
+      }
+      
+      async saveEdit(keywordId, button) {
+        const element = button.closest('.keyword-term-editable');
+        const input = element.querySelector('.keyword-term-input');
+        const newTerm = input.value.trim();
+        
+        if (!newTerm) {
+          this.showErrorMessage('Keyword cannot be empty');
+          return;
+        }
+        
+        try {
+          const response = await fetch(`/keywords/${keywordId}/edit`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `term=${encodeURIComponent(newTerm)}`
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            element.innerHTML = this.escapeHtml(newTerm);
+            element.dataset.originalTerm = newTerm;
+            
+            // Update the keyword in the local array
+            const keyword = this.keywords.find(k => k.id == keywordId);
+            if (keyword) {
+              keyword.term = newTerm;
+            }
+          } else {
+            this.showErrorMessage('Failed to update keyword: ' + (data.error || 'Unknown error'));
+            this.cancelEdit(keywordId, element.dataset.originalTerm);
+          }
+        } catch (error) {
+          console.error('Failed to save keyword:', error);
+          this.showErrorMessage('Failed to save keyword');
+          this.cancelEdit(keywordId, element.dataset.originalTerm);
+        }
+      }
+      
+      cancelEdit(keywordId, originalTerm) {
+        const element = document.querySelector(`[data-keyword-id="${keywordId}"]`);
+        element.innerHTML = this.escapeHtml(originalTerm);
+      }
+      
+      showUpgradeInfo() {
+        // You can customize this to show upgrade information or redirect to upgrade page
+        this.showInfoMessage('Contact your administrator to upgrade to Premium for AI keyword suggestions and faster sniper frequencies!');
+      }
+      
+      hideUpgradePrompt() {
+        const upgradePrompt = document.getElementById('upgradePrompt');
+        upgradePrompt.style.display = 'none';
+      }
+      
+      showAdvancedFilters(keywordId) {
+        console.log('Showing advanced filters for keyword:', keywordId);
+        
+        // Load filter options and show modal
+        this.loadFilterOptions().then(() => {
+          const modal = document.getElementById('advancedFiltersModal');
+          console.log('Modal element:', modal);
+          
+          if (modal) {
+            modal.style.display = 'flex';
+            modal.dataset.keywordId = keywordId;
+            
+            // Load current filter values for this keyword
+            const keyword = this.keywords.find(k => k.id == keywordId);
+            if (keyword) {
+              this.populateFilterForm(keyword);
+            }
+            
+          } else {
+            console.error('Modal element not found!');
+          }
+        }).catch(error => {
+          console.error('Error showing advanced filters:', error);
+        });
+      }
+      
+      async loadFilterOptions() {
+        if (this.filterOptionsLoaded) return Promise.resolve();
+        
+        try {
+          console.log('Loading filter options...');
+          const response = await fetch('/api/filter-options');
+          
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          
+          const data = await response.json();
+          console.log('Filter options loaded:', data);
+          
+          this.populateFilterDropdowns(data);
+          this.filterOptionsLoaded = true;
+        } catch (error) {
+          console.error('Failed to load filter options:', error);
+          // Show a fallback modal with basic options
+          this.showFallbackModal();
+        }
+      }
+      
+      showFallbackModal() {
+        const modal = document.getElementById('advancedFiltersModal');
+        if (modal) {
+          modal.style.display = 'flex';
+          
+          // Load full category list from server for better mobile experience
+          const categorySelect = document.getElementById('categoryFilter');
+          if (categorySelect) {
+            categorySelect.innerHTML = '<option value="">Loading categories...</option>';
+            this.loadFilterOptions();
+          }
+          
+          const conditionSelect = document.getElementById('conditionFilter');
+          if (conditionSelect) {
+            conditionSelect.innerHTML = `
+              <option value="">Any Condition</option>
+              <option value="NEW">New</option>
+              <option value="USED_EXCELLENT">Used - Excellent</option>
+              <option value="USED_GOOD">Used - Good</option>
+              <option value="FOR_PARTS_OR_NOT_WORKING">For Parts or Not Working</option>
+            `;
+          }
+          
+          const locationSelect = document.getElementById('locationFilter');
+          if (locationSelect) {
+            locationSelect.innerHTML = `
+              <option value="">Any Location</option>
+              <option value="GB">United Kingdom</option>
+              <option value="US">United States</option>
+              <option value="CA">Canada</option>
+            `;
+          }
+          
+          const shippingSelect = document.getElementById('shippingFilter');
+          if (shippingSelect) {
+            shippingSelect.innerHTML = `
+              <option value="">Any Shipping</option>
+              <option value="FREE_SHIPPING">Free Shipping</option>
+              <option value="EXPEDITED_SHIPPING">Expedited Shipping</option>
+            `;
+          }
+        }
+      }
+      
+      populateFilterDropdowns(data) {
+        // Populate category dropdown
+        const categorySelect = document.getElementById('categoryFilter');
+        categorySelect.innerHTML = '<option value="">Any Category</option>';
+        data.categories.forEach(cat => {
+          categorySelect.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+        });
+        
+        // Populate condition dropdown
+        const conditionSelect = document.getElementById('conditionFilter');
+        conditionSelect.innerHTML = '<option value="">Any Condition</option>';
+        data.conditions.forEach(cond => {
+          conditionSelect.innerHTML += `<option value="${cond.value}">${cond.label}</option>`;
+        });
+        
+        // Populate location dropdown
+        const locationSelect = document.getElementById('locationFilter');
+        locationSelect.innerHTML = '<option value="">Any Location</option>';
+        data.locations.forEach(loc => {
+          locationSelect.innerHTML += `<option value="${loc.value}">${loc.label}</option>`;
+        });
+        
+        // Populate shipping dropdown
+        const shippingSelect = document.getElementById('shippingFilter');
+        shippingSelect.innerHTML = '<option value="">Any Shipping</option>';
+        data.shippingOptions.forEach(ship => {
+          shippingSelect.innerHTML += `<option value="${ship.value}">${ship.label}</option>`;
+        });
+      }
+      
+      populateFilterForm(keyword) {
+        // Set current values
+        document.getElementById('categoryFilter').value = keyword.category_id || '';
+        document.getElementById('categoryName').value = keyword.category_name || '';
+        document.getElementById('sellerUsername').value = keyword.seller_username || '';
+        document.getElementById('sellerInclude').value = keyword.seller_include ? '1' : '0';
+        document.getElementById('conditionFilter').value = keyword.condition_filter || '';
+        document.getElementById('locationFilter').value = keyword.location_filter || '';
+        document.getElementById('shippingFilter').value = keyword.shipping_filter || '';
+        
+      }
+      
+      
+      
+      
+      
+      saveAdvancedFilters() {
+        const keywordId = document.getElementById('advancedFiltersModal').dataset.keywordId;
+        const form = document.getElementById('advancedFiltersForm');
+        
+        // Get form values
+        const categoryId = document.getElementById('categoryFilter').value;
+        const categoryName = document.getElementById('categoryFilter').options[document.getElementById('categoryFilter').selectedIndex]?.text || '';
+        const sellerUsername = document.getElementById('sellerUsername').value;
+        const sellerInclude = document.getElementById('sellerInclude').value;
+        const conditionFilter = document.getElementById('conditionFilter').value;
+        const locationFilter = document.getElementById('locationFilter').value;
+        const shippingFilter = document.getElementById('shippingFilter').value;
+        
+        
+        // Create URLSearchParams for form data
+        const formData = new URLSearchParams();
+        formData.append('category_id', categoryId);
+        formData.append('category_name', categoryName);
+        formData.append('seller_username', sellerUsername);
+        formData.append('seller_include', sellerInclude);
+        formData.append('condition_filter', conditionFilter);
+        formData.append('location_filter', locationFilter);
+        formData.append('shipping_filter', shippingFilter);
+        
+        console.log('Saving advanced filters for keyword:', keywordId, formData.toString());
+        
+        fetch(`/keywords/${keywordId}/update`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: formData
+        }).then(response => {
+          if (response.ok) {
+            console.log('Advanced filters saved successfully');
+            this.hideAdvancedFilters();
+            // Show success message
+            this.showSuccessMessage('Advanced filters saved successfully!');
+            // Reload page after a short delay
+            setTimeout(() => {
+              this.refreshKeywords();
+            }, 1000);
+          } else {
+            console.error('Failed to save filters, status:', response.status);
+            this.showErrorMessage('Failed to save advanced filters');
+          }
+        }).catch(error => {
+          console.error('Failed to save filters:', error);
+          this.showErrorMessage('Failed to save advanced filters');
+        });
+      }
+      
+      hideAdvancedFilters() {
+        const modal = document.getElementById('advancedFiltersModal');
+        if (modal) {
+          modal.style.display = 'none';
+        }
+      }
+      
+      refreshKeywords() {
+        // Simple page reload to refresh keywords
+        window.location.reload();
+      }
+      
+      hasActiveFilters(keyword) {
+        return !!(keyword.category_id || 
+                 keyword.seller_username || 
+                 keyword.condition_filter || 
+                 keyword.location_filter ||
+                 keyword.shipping_filter);
+      }
+      
+      getFilterTooltip(keyword) {
+        if (!this.hasActiveFilters(keyword)) {
+          return 'Click to configure advanced filters';
+        }
+        
+        const filters = [];
+        if (keyword.category_name) filters.push(`Category: ${keyword.category_name}`);
+        if (keyword.seller_username) {
+          const action = keyword.seller_include ? 'Include' : 'Exclude';
+          filters.push(`${action} seller: ${keyword.seller_username}`);
+        }
+        if (keyword.condition_filter) filters.push(`Condition: ${keyword.condition_filter}`);
+        if (keyword.location_filter) filters.push(`Location: ${keyword.location_filter}`);
+        if (keyword.shipping_filter) filters.push(`Shipping: ${keyword.shipping_filter}`);
+        
+        
+        return filters.length > 0 ? `Active filters:\n${filters.join('\n')}` : 'Click to configure advanced filters';
+      }
+      
+      isPremiumUser() {
+        const userRole = '<%= (user && user.role) || "standard" %>';
+        return userRole === 'premium' || userRole === 'admin';
+      }
+      
+      showPremiumUpgrade(feature) {
+        const featureNames = {
+          'advanced-filters': 'Advanced Filters',
+          'ai-suggestions': 'AI Keyword Suggestions',
+          'faster-scanning': 'Faster Scanning'
+        };
+        
+        const featureName = featureNames[feature] || 'Premium Feature';
+        
+        const upgradeModal = `
+          <div id="premiumUpgradeModal" class="modal" style="display: flex;">
+            <div class="modal-content premium-upgrade">
+              <div class="modal-header">
+                <h3>🚀 Upgrade to Premium</h3>
+                <button type="button" class="modal-close" onclick="keywordsManager.hidePremiumUpgrade()">×</button>
+              </div>
+              <div class="modal-body">
+                <div class="premium-feature-highlight">
+                  <h4>${featureName}</h4>
+                  <p>This feature is only available for Premium users.</p>
+                </div>
+                
+                <div class="premium-benefits">
+                  <h4>Premium Benefits:</h4>
+                  <ul>
+                    <li>🎯 <strong>Advanced Filters</strong> - Category, seller, condition, location filters</li>
+                    <li>🤖 <strong>AI Keyword Suggestions</strong> - Smart keyword recommendations</li>
+                    <li>⚡ <strong>Faster Scanning</strong> - Every 2 minutes instead of 5</li>
+                    <li>📊 <strong>Advanced Analytics</strong> - Detailed performance insights</li>
+                    <li>🔔 <strong>Priority Support</strong> - Faster response times</li>
+                  </ul>
+                </div>
+                
+                <div class="upgrade-cta">
+                  <p><strong>Contact your administrator to upgrade your account.</strong></p>
+                  <button type="button" class="btn btn-primary" onclick="keywordsManager.contactAdmin()">
+                    Contact Admin
+                  </button>
+                  <button type="button" class="btn btn-outline" onclick="keywordsManager.hidePremiumUpgrade()">
+                    Maybe Later
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        // Remove existing modal if present
+        const existingModal = document.getElementById('premiumUpgradeModal');
+        if (existingModal) {
+          existingModal.remove();
+        }
+        
+        // Add new modal
+        document.body.insertAdjacentHTML('beforeend', upgradeModal);
+      }
+      
+      hidePremiumUpgrade() {
+        const modal = document.getElementById('premiumUpgradeModal');
+        if (modal) {
+          modal.remove();
+        }
+      }
+      
+      contactAdmin() {
+        // You can customize this to show admin contact info or redirect
+        this.showInfoMessage('Please contact your administrator to upgrade your account to Premium.\n\nEmail: admin@yourcompany.com\nOr ask your system administrator.');
+        this.hidePremiumUpgrade();
+      }
+      
+      // Old showSuccessMessage method removed - now using the new notification system
+      
+
+      
+      // Old showErrorMessage method removed - now using the new notification system
+      
+      showAddKeywordForm() {
+        // Focus on the keyword input field
+        const keywordInput = document.getElementById('keywordInput');
+        if (keywordInput) {
+          keywordInput.focus();
+          keywordInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+      
+      // Category suggestion functionality
+      initializeCategorySuggestions() {
+        const keywordInput = document.getElementById('keywordInput');
+        const suggestionsContainer = document.getElementById('categorySuggestions');
+        const suggestionsList = suggestionsContainer?.querySelector('.category-suggestions-list');
+        const categorySelection = document.getElementById('categorySelection');
+        const categorySelect = document.getElementById('selectedCategory');
+        const categoryNameInput = document.getElementById('selectedCategoryName');
+        
+        if (!keywordInput || !suggestionsContainer || !suggestionsList) return;
+        
+        let suggestionTimeout;
+        const isMobile = () => window.innerWidth <= 768;
+        
+        keywordInput.addEventListener('input', (e) => {
+          const keyword = e.target.value.trim();
+          
+          // Clear previous timeout
+          if (suggestionTimeout) {
+            clearTimeout(suggestionTimeout);
+          }
+          
+          // Skip category suggestions on mobile devices
+          if (isMobile()) {
+            this.hideCategorySuggestions();
+            return;
+          }
+          
+          if (keyword.length < 2) {
+            this.hideCategorySuggestions();
+            return;
+          }
+          
+          // Debounce API calls (desktop only)
+          suggestionTimeout = setTimeout(() => {
+            this.fetchCategorySuggestions(keyword);
+          }, 300);
+        });
+        
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', (e) => {
+          if (!keywordInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+            this.hideCategorySuggestions();
+          }
+        });
+        
+        // Handle escape key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            this.hideCategorySuggestions();
+          }
+        });
+        
+        // Handle category selection change
+        if (categorySelect && categoryNameInput) {
+          categorySelect.addEventListener('change', (e) => {
+            const selectedOption = e.target.options[e.target.selectedIndex];
+            const categoryName = selectedOption.text === 'All categories' ? '' : selectedOption.text;
+            categoryNameInput.value = categoryName;
+            
+            // Update submit button based on category selection
+            const submitBtn = document.querySelector('#addKeywordForm button[type="submit"]');
+            if (submitBtn) {
+              if (categoryName) {
+                submitBtn.textContent = `Add Keyword with Category`;
+                submitBtn.classList.add('btn-success');
+                submitBtn.classList.remove('btn-primary');
+              } else {
+                submitBtn.textContent = `Add Keyword`;
+                submitBtn.classList.add('btn-primary');
+                submitBtn.classList.remove('btn-success');
+              }
+            }
+          });
+        }
+      }
+      
+      async fetchCategorySuggestions(keyword) {
+        try {
+          const response = await fetch(`/api/categories/suggest?keyword=${encodeURIComponent(keyword)}`);
+          const data = await response.json();
+          
+          if (data.success && data.suggestions.length > 0) {
+            this.showCategorySuggestions(data.suggestions);
+          } else {
+            this.hideCategorySuggestions();
+          }
+        } catch (error) {
+          console.error('Error fetching category suggestions:', error);
+          this.hideCategorySuggestions();
+        }
+      }
+      
+      showCategorySuggestions(suggestions) {
+        const suggestionsContainer = document.getElementById('categorySuggestions');
+        const suggestionsList = suggestionsContainer?.querySelector('.category-suggestions-list');
+        const categorySelection = document.getElementById('categorySelection');
+        const categorySelect = document.getElementById('selectedCategory');
+        
+        if (!suggestionsList || !categorySelect) return;
+        
+        // Clear previous suggestions
+        suggestionsList.innerHTML = '';
+        
+        // Add new suggestions
+        suggestions.forEach(category => {
+          const item = document.createElement('div');
+          item.className = 'category-suggestion-item';
+          item.innerHTML = `
+            <div class="category-suggestion-name">${this.escapeHtml(category.name)}</div>
+            <div class="category-suggestion-level">${category.level === 1 ? 'Main Category' : 'Subcategory'}</div>
+          `;
+          
+          item.addEventListener('click', () => {
+            this.selectCategory(category);
+          });
+          
+          suggestionsList.appendChild(item);
+        });
+        
+        // Populate category dropdown
+        categorySelect.innerHTML = '<option value="">All categories</option>';
+        suggestions.forEach(category => {
+          const option = document.createElement('option');
+          option.value = category.id;
+          option.textContent = category.name;
+          categorySelect.appendChild(option);
+        });
+        
+        // Show suggestions (desktop only due to mobile check in input handler)
+        suggestionsContainer.style.display = 'block';
+        
+        if (categorySelection) {
+          categorySelection.style.display = 'block';
+        }
+      }
+      
+      hideCategorySuggestions() {
+        const suggestionsContainer = document.getElementById('categorySuggestions');
+        const categorySelection = document.getElementById('categorySelection');
+        
+        if (suggestionsContainer) {
+          suggestionsContainer.style.display = 'none';
+        }
+        
+        // Keep category selection visible if a category is selected
+        const categorySelect = document.getElementById('selectedCategory');
+        if (categorySelection && categorySelect && !categorySelect.value) {
+          categorySelection.style.display = 'none';
+        }
+      }
+      
+      selectCategory(category) {
+        const categorySelect = document.getElementById('selectedCategory');
+        const categoryNameInput = document.getElementById('selectedCategoryName');
+        
+        if (categorySelect && categoryNameInput) {
+          // Set the selected category
+          categorySelect.value = category.id;
+          categoryNameInput.value = category.name;
+          
+          // Hide suggestions but keep selection visible
+          const suggestionsContainer = document.getElementById('categorySuggestions');
+          if (suggestionsContainer) {
+            suggestionsContainer.style.display = 'none';
+          }
+          
+          // Show a brief confirmation
+          this.showNotification(`📂 Category selected: ${category.name}`, 'info');
+          
+          // Update the form submit button text to indicate category is selected
+          const submitBtn = document.querySelector('#addKeywordForm button[type="submit"]');
+          if (submitBtn) {
+            submitBtn.textContent = `Add Keyword with Category`;
+            submitBtn.classList.add('btn-success');
+            submitBtn.classList.remove('btn-primary');
+          }
+        }
+      }
+      
+      // Advanced search modal functionality
+      showAdvancedSearch(keywordId) {
+        const keyword = this.keywords.find(k => k.id === keywordId);
+        if (!keyword) return;
+        
+        // Create modal HTML
+        const modalHtml = `
+          <div class="advanced-search-modal" id="advancedSearchModal">
+            <div class="advanced-search-content">
+              <div class="advanced-search-header">
+                <h3 class="advanced-search-title">🔍 Advanced Search Details</h3>
+                <button class="advanced-search-close" onclick="keywordsManager.closeAdvancedSearch()">×</button>
+              </div>
+              
+              <div class="search-detail-item">
+                <div class="search-detail-label">Keyword</div>
+                <div class="search-detail-value highlight">${this.escapeHtml(keyword.term)}</div>
+              </div>
+              
+              <div class="search-detail-item">
+                <div class="search-detail-label">Category Filter</div>
+                <div class="search-detail-value">
+                  <div class="category-edit-container">
+                    <select class="category-edit-select" id="modalCategorySelect-${keyword.id}" data-keyword-id="${keyword.id}">
+                      <option value="">All categories (no filter)</option>
+                    </select>
+                    <button type="button" class="btn btn-primary btn-sm category-save-btn" onclick="keywordsManager.saveCategoryFromModal(${keyword.id})">
+                      💾 Save
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="search-detail-item">
+                <div class="search-detail-label">Price Range</div>
+                <div class="search-detail-value ${keyword.min_price || keyword.max_price ? '' : 'empty'}">
+                  ${this.formatPriceRange(keyword.min_price, keyword.max_price)}
+                </div>
+              </div>
+              
+              <div class="search-detail-item">
+                <div class="search-detail-label">Listing Type</div>
+                <div class="search-detail-value ${keyword.listing_format ? '' : 'empty'}">
+                  ${keyword.listing_format === 'FIXED_PRICE' ? '🛒 Buy It Now only' : 
+                    keyword.listing_format === 'AUCTION' ? '⏰ Auction only' : 
+                    'Any listing type'}
+                </div>
+              </div>
+              
+              ${keyword.seller_username ? `
+              <div class="search-detail-item">
+                <div class="search-detail-label">Seller Filter</div>
+                <div class="search-detail-value">
+                  ${keyword.seller_include ? '✅ Include' : '❌ Exclude'} seller: ${this.escapeHtml(keyword.seller_username)}
+                </div>
+              </div>
+              ` : ''}
+              
+              ${keyword.condition_filter ? `
+              <div class="search-detail-item">
+                <div class="search-detail-label">Condition Filter</div>
+                <div class="search-detail-value">
+                  ${this.escapeHtml(keyword.condition_filter)}
+                </div>
+              </div>
+              ` : ''}
+              
+              <div class="search-detail-item">
+                <div class="search-detail-label">eBay Search URL</div>
+                <div class="search-detail-value">
+                  <a href="${this.generateEbaySearchUrl(keyword)}" target="_blank" style="color: var(--primary); text-decoration: none;">
+                    🔗 Open in eBay
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        // Add modal to page
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        
+        // Populate category dropdown
+        this.populateModalCategorySelect(keyword);
+        
+        // Add click outside to close
+        const modal = document.getElementById('advancedSearchModal');
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            this.closeAdvancedSearch();
+          }
+        });
+      }
+      
+      closeAdvancedSearch() {
+        const modal = document.getElementById('advancedSearchModal');
+        if (modal) {
+          modal.remove();
+        }
+      }
+      
+      formatPriceRange(min, max) {
+        if (!min && !max) return 'No price filter';
+        if (min && max) return `£${min} - £${max}`;
+        if (min) return `£${min}+`;
+        if (max) return `Up to £${max}`;
+        return 'No price filter';
+      }
+      
+      generateEbaySearchUrl(keyword) {
+        let url = `https://www.ebay.co.uk/sch/i.html?_nkw=${encodeURIComponent(keyword.term)}`;
+        
+        // Add category filter
+        if (keyword.category_id) {
+          url += `&_sacat=${keyword.category_id}`;
+        }
+        
+        // Add price range
+        if (keyword.min_price) {
+          url += `&_udlo=${keyword.min_price}`;
+        }
+        if (keyword.max_price) {
+          url += `&_udhi=${keyword.max_price}`;
+        }
+        
+        // Add listing type
+        if (keyword.listing_format === 'FIXED_PRICE') {
+          url += '&LH_BIN=1';
+        } else if (keyword.listing_format === 'AUCTION') {
+          url += '&LH_Auction=1';
+        }
+        
+        // Sort by newest
+        url += '&_sop=10';
+        
+        return url;
+      }
+      
+      async populateModalCategorySelect(keyword) {
+        const categorySelect = document.getElementById(`modalCategorySelect-${keyword.id}`);
+        if (!categorySelect) return;
+        
+        try {
+          // Fetch all categories
+          const response = await fetch('/api/categories');
+          const data = await response.json();
+          
+          if (data.success) {
+            // Clear existing options except the first one
+            categorySelect.innerHTML = '<option value="">All categories (no filter)</option>';
+            
+            // Group categories by level
+            const topLevel = data.categories.filter(cat => cat.level === 1);
+            const subLevel = data.categories.filter(cat => cat.level === 2);
+            
+            // Add top-level categories
+            topLevel.forEach(category => {
+              const option = document.createElement('option');
+              option.value = category.id;
+              option.textContent = `📁 ${category.name}`;
+              if (keyword.category_id === category.id) {
+                option.selected = true;
+              }
+              categorySelect.appendChild(option);
+            });
+            
+            // Add subcategories grouped under their parents
+            topLevel.forEach(parentCat => {
+              const children = subLevel.filter(cat => cat.parentId === parentCat.id);
+              if (children.length > 0) {
+                children.forEach(childCat => {
+                  const option = document.createElement('option');
+                  option.value = childCat.id;
+                  option.textContent = `  📂 ${childCat.name}`;
+                  if (keyword.category_id === childCat.id) {
+                    option.selected = true;
+                  }
+                  categorySelect.appendChild(option);
+                });
+              }
+            });
+          }
+        } catch (error) {
+          console.error('Error loading categories for modal:', error);
+        }
+      }
+      
+      async saveCategoryFromModal(keywordId) {
+        const categorySelect = document.getElementById(`modalCategorySelect-${keywordId}`);
+        const saveBtn = categorySelect?.parentElement.querySelector('.category-save-btn');
+        
+        if (!categorySelect || !saveBtn) return;
+        
+        const categoryId = categorySelect.value;
+        const categoryName = categorySelect.options[categorySelect.selectedIndex].text.replace(/^[\s📁📂]*/, '');
+        
+        // Show loading state
+        const originalText = saveBtn.textContent;
+        saveBtn.textContent = '💾 Saving...';
+        saveBtn.disabled = true;
+        
+        try {
+          // Update the keyword
+          const response = await fetch(`/keywords/${keywordId}/update`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+              category_id: categoryId,
+              category_name: categoryId ? categoryName : ''
+            })
+          });
+          
+          if (response.ok) {
+            // Update local keyword data
+            const keyword = this.keywords.find(k => k.id === keywordId);
+            if (keyword) {
+              keyword.category_id = categoryId;
+              keyword.category_name = categoryId ? categoryName : null;
+            }
+            
+            // Refresh the table to show updated category
+            this.renderKeywords();
+            
+            // Show success message
+            this.showNotification(`📂 Category updated successfully!`, 'success');
+            
+            // Close modal after a brief delay
+            setTimeout(() => {
+              this.closeAdvancedSearch();
+            }, 1000);
+            
+          } else {
+            // Try to get error details from response
+            let errorMessage = 'Failed to update category';
+            try {
+              const errorData = await response.text();
+              console.error('Server response:', response.status, errorData);
+              
+              // Try to parse JSON error response
+              let parsedError = null;
+              try {
+                parsedError = JSON.parse(errorData);
+              } catch (e) {
+                // Not JSON, use text response
+              }
+              
+              if (response.status === 403) {
+                if (parsedError && parsedError.upgradeRequired) {
+                  errorMessage = '🔒 Category filters require Premium access. Please upgrade your account to use this feature.';
+                } else {
+                  errorMessage = 'Permission denied. You may not have access to edit this keyword.';
+                }
+              } else if (response.status === 404) {
+                errorMessage = 'Keyword not found.';
+              } else if (response.status >= 500) {
+                errorMessage = 'Server error. Please try again later.';
+              } else if (parsedError && parsedError.error) {
+                errorMessage = parsedError.error;
+              }
+            } catch (e) {
+              console.error('Error parsing response:', e);
+            }
+            throw new Error(errorMessage);
+          }
+        } catch (error) {
+          console.error('Error updating category:', error);
+          this.showNotification(error.message || 'Failed to update category. Please try again.', 'error');
+        } finally {
+          // Restore button state
+          saveBtn.textContent = originalText;
+          saveBtn.disabled = false;
+        }
+      }
+      
+      // Add form validation helper
+      validatePriceInput(input) {
+        const value = input.value.trim();
+        if (value === '') return true; // Empty is valid (no filter)
+        
+        const num = parseFloat(value);
+        if (isNaN(num) || num < 0) {
+          input.classList.add('error');
+          return false;
+        }
+        
+        input.classList.remove('error');
+        return true;
+      }
+      
+      // Add real-time validation
+      setupFormValidation() {
+        // Add input event listeners for real-time validation
+        document.addEventListener('input', (e) => {
+          if (e.target.matches('input[type="number"]')) {
+            this.validatePriceInput(e.target);
+          }
+        });
+        
+        // Add blur event listeners for validation on focus out
+        document.addEventListener('blur', (e) => {
+          if (e.target.matches('input[type="number"]')) {
+            this.validatePriceInput(e.target);
+          }
+        }, true);
+        
+        // Track changes to show unsaved changes indicator
+        document.addEventListener('input', (e) => {
+          if (e.target.matches('input[name="min_price"], input[name="max_price"], select[name="listing_format"]')) {
+            const keywordId = e.target.getAttribute('form').replace('keyword-form-', '');
+            this.markKeywordAsModified(keywordId);
+          }
+        });
+      }
+      
+      markKeywordAsModified(keywordId) {
+        const saveButton = document.querySelector(`button[onclick="keywordsManager.saveKeyword(${keywordId})"]`);
+        if (saveButton) {
+          saveButton.classList.add('modified');
+          saveButton.textContent = 'Save*';
+        }
+      }
+      
+      markKeywordAsSaved(keywordId) {
+        const saveButton = document.querySelector(`button[onclick="keywordsManager.saveKeyword(${keywordId})"]`);
+        if (saveButton) {
+          saveButton.classList.remove('modified');
+          saveButton.textContent = 'Save';
+        }
+      }
+      
+      async saveKeyword(keywordId) {
+        try {
+          // Get form elements directly by their form attribute
+          const minPriceInput = document.querySelector(`input[name="min_price"][form="keyword-form-${keywordId}"]`);
+          const maxPriceInput = document.querySelector(`input[name="max_price"][form="keyword-form-${keywordId}"]`);
+          const listingFormatSelect = document.querySelector(`select[name="listing_format"][form="keyword-form-${keywordId}"]`);
+          
+          if (!minPriceInput || !maxPriceInput || !listingFormatSelect) {
+            console.error('Form elements not found for keyword:', keywordId);
+            this.showErrorMessage('Form elements not found. Please refresh the page and try again.');
+            return;
+          }
+          
+          // Collect form data
+          const data = {
+            min_price: minPriceInput.value.trim() || null,
+            max_price: maxPriceInput.value.trim() || null,
+            listing_format: listingFormatSelect.value || null
+          };
+          
+          // Validate price inputs
+          if (data.min_price !== null) {
+            const minPrice = parseFloat(data.min_price);
+            if (isNaN(minPrice) || minPrice < 0) {
+              this.showErrorMessage('Minimum price must be a valid positive number.');
+              return;
+            }
+            data.min_price = minPrice;
+          }
+          
+          if (data.max_price !== null) {
+            const maxPrice = parseFloat(data.max_price);
+            if (isNaN(maxPrice) || maxPrice < 0) {
+              this.showErrorMessage('Maximum price must be a valid positive number.');
+              return;
+            }
+            data.max_price = maxPrice;
+          }
+          
+          // Validate price range
+          if (data.min_price !== null && data.max_price !== null && data.min_price > data.max_price) {
+            this.showErrorMessage('Minimum price cannot be greater than maximum price.');
+            return;
+          }
+          
+          // Convert empty strings to null
+          if (data.listing_format === '') {
+            data.listing_format = null;
+          }
+          
+          console.log('Saving keyword data:', data);
+          
+          // Show loading state
+          const saveButton = document.querySelector(`button[onclick="keywordsManager.saveKeyword(${keywordId})"]`);
+          const originalText = saveButton.textContent;
+          saveButton.textContent = 'Saving...';
+          saveButton.disabled = true;
+          
+          const response = await fetch(`/keywords/${keywordId}/update`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          });
+          
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errorText}`);
+          }
+          
+          const result = await response.json();
+          if (result.success) {
+            this.showSuccessMessage('Keyword settings saved successfully!');
+            
+            // Update the keyword in the local array
+            const keywordIndex = this.keywords.findIndex(k => k.id === keywordId);
+            if (keywordIndex !== -1) {
+              this.keywords[keywordIndex] = { 
+                ...this.keywords[keywordIndex], 
+                min_price: data.min_price,
+                max_price: data.max_price,
+                listing_format: data.listing_format
+              };
+            }
+            
+            // Update the form values to reflect the saved state
+            minPriceInput.value = data.min_price || '';
+            maxPriceInput.value = data.max_price || '';
+            listingFormatSelect.value = data.listing_format || '';
+            
+            // Mark as saved
+            this.markKeywordAsSaved(keywordId);
+            
+          } else {
+            this.showErrorMessage(result.error || 'Failed to save keyword');
+          }
+        } catch (error) {
+          console.error('Error saving keyword:', error);
+          this.showErrorMessage(`Failed to save keyword: ${error.message}`);
+        } finally {
+          // Restore button state
+          const saveButton = document.querySelector(`button[onclick="keywordsManager.saveKeyword(${keywordId})"]`);
+          if (saveButton) {
+            saveButton.textContent = 'Save';
+            saveButton.disabled = false;
+          }
+        }
+      }
+      
+      renderKeywordConditions(keyword) {
+        const conditions = [];
+        
+        // Price range
+        if (keyword.minPrice || keyword.maxPrice) {
+          const priceRange = [];
+          if (keyword.minPrice) priceRange.push(`£${keyword.minPrice}+`);
+          if (keyword.maxPrice) priceRange.push(`£${keyword.maxPrice}-`);
+          conditions.push(`💰 ${priceRange.join(' to ')}`);
+        }
+        
+        // Listing format
+        if (keyword.listingFormat) {
+          conditions.push(`📋 ${keyword.listingFormat}`);
+        }
+        
+        // Category
+        if (keyword.categoryName) {
+          conditions.push(`📂 ${keyword.categoryName}`);
+        }
+        
+        // Seller
+        if (keyword.sellerUsername) {
+          const sellerText = keyword.sellerInclude ? `Include: ${keyword.sellerUsername}` : `Exclude: ${keyword.sellerUsername}`;
+          conditions.push(`👤 ${sellerText}`);
+        }
+        
+        // Condition
+        if (keyword.condition) {
+          conditions.push(`🏷️ ${keyword.condition}`);
+        }
+        
+        // Location
+        if (keyword.location) {
+          conditions.push(`📍 ${keyword.location}`);
+        }
+        
+        // Shipping
+        if (keyword.shipping) {
+          conditions.push(`🚚 ${keyword.shipping}`);
+        }
+        
+        if (conditions.length === 0) {
+          return '<div class="keyword-conditions">No specific conditions</div>';
+        }
+        
+        return `<div class="keyword-conditions">${conditions.join(' • ')}</div>`;
+      }
+      
+      // Notification System Methods
+      showNotification(title, message, type = 'info', duration = 5000) {
+        const container = document.getElementById('notificationContainer');
+        if (!container) return;
+        
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+          <div class="notification-header">
+            <h4 class="notification-title">${title}</h4>
+            <button class="notification-close" onclick="this.parentElement.parentElement.remove()">×</button>
+          </div>
+          <p class="notification-message">${message}</p>
+        `;
+        
+        container.appendChild(notification);
+        
+        // Trigger animation
+        setTimeout(() => notification.classList.add('show'), 100);
+        
+        // Auto-remove after duration
+        if (duration > 0) {
+          setTimeout(() => {
+            if (notification.parentElement) {
+              notification.classList.remove('show');
+              setTimeout(() => notification.remove(), 300);
+            }
+          }, duration);
+        }
+      }
+      
+      showSuccessMessage(message) {
+        this.showNotification('Success!', message, 'success');
+      }
+      
+      showErrorMessage(message) {
+        this.showNotification('Error!', message, 'error');
+      }
+      
+      showWarningMessage(message) {
+        this.showNotification('Warning!', message, 'warning');
+      }
+      
+      showInfoMessage(message) {
+        this.showNotification('Info', message, 'info');
+      }
+      
+      showTelegramSetupModal() {
+        customModal.alert(
+          `
+          <div style="text-align: center; padding: 16px 0;">
+            <div style="font-size: 64px; margin-bottom: 20px; opacity: 0.8;">📱</div>
+            <h3 style="margin: 0 0 16px 0; color: var(--txt); font-size: 20px;">
+              Telegram Setup Required
+            </h3>
+            <p style="margin: 0 0 20px 0; color: var(--txt-secondary); line-height: 1.5;">
+              You need to configure Telegram alerts before starting a sniper search. 
+              This allows you to receive instant notifications when new listings are found.
+            </p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 24px;">
+              <button onclick="customModal.close(true); window.location.href='/telegram-config';" 
+                      style="background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                📱 Setup Telegram
+              </button>
+              <button onclick="customModal.close(false)" 
+                      style="background: var(--surface); color: var(--txt); border: 1px solid var(--border); padding: 12px 24px; border-radius: 8px; font-weight: 500; cursor: pointer;">
+                Cancel
+              </button>
+            </div>
+          </div>
+          `,
+          'Setup Required',
+          'warning'
+        );
+      }
+      
+      async deleteKeyword(keywordId, keywordTerm) {
+        try {
+          // Confirm deletion with enhanced modal
+          const confirmed = await customModal.confirmDelete(
+            keywordTerm,
+            'keyword',
+            { 
+              confirmText: 'Delete Keyword',
+              cancelText: 'Cancel',
+              warningMessage: 'This will permanently remove the keyword and stop any active sniper searches for it.'
+            }
+          );
+          if (!confirmed) {
+            return;
+          }
+          
+          // Show loading state
+          const deleteButton = document.querySelector(`button[onclick="keywordsManager.deleteKeyword(${keywordId}, '${keywordTerm}')"]`);
+          const originalText = deleteButton.textContent;
+          deleteButton.textContent = 'Deleting...';
+          deleteButton.disabled = true;
+          
+          const response = await fetch(`/keywords/${keywordId}/delete`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+          
+          if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errorText}`);
+          }
+          
+          const result = await response.json();
+          if (result.success) {
+            this.showSuccessMessage(`Keyword "${keywordTerm}" deleted successfully!`);
+            
+            // Remove the keyword from the local array
+            const keywordIndex = this.keywords.findIndex(k => k.id === keywordId);
+            if (keywordIndex !== -1) {
+              this.keywords.splice(keywordIndex, 1);
+            }
+            
+            // Re-render the keywords table
+            this.renderKeywords();
+            
+          } else {
+            this.showErrorMessage(result.error || 'Failed to delete keyword');
+          }
+        } catch (error) {
+          console.error('Error deleting keyword:', error);
+          this.showErrorMessage(`Failed to delete keyword: ${error.message}`);
+        } finally {
+          // Restore button state
+          const deleteButton = document.querySelector(`button[onclick="keywordsManager.deleteKeyword(${keywordId}, '${keywordTerm}')"]`);
+          if (deleteButton) {
+            deleteButton.textContent = 'Delete';
+            deleteButton.disabled = false;
+          }
+        }
+      }
+    }
+    
+    // Advanced Filters Modal - Initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('DOM loaded, adding advanced filters modal...');
+      
+      const advancedFiltersModal = `
+      <div id="advancedFiltersModal" class="modal" style="display: none;">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>Advanced Filters</h3>
+            <button type="button" class="modal-close" onclick="keywordsManager.hideAdvancedFilters()">×</button>
+          </div>
+          <div class="modal-body">
+            <form id="advancedFiltersForm">
+              <div class="form-group">
+                <label for="categoryFilter">Category</label>
+                <select id="categoryFilter" name="category_id" class="form-control">
+                  <option value="">Loading...</option>
+                </select>
+                <input type="hidden" id="categoryName" name="category_name" />
+              </div>
+              
+              <div class="form-group">
+                <label for="sellerUsername">Seller Username</label>
+                <input type="text" id="sellerUsername" name="seller_username" class="form-control" placeholder="e.g., top_seller123" />
+                <select id="sellerInclude" name="seller_include" class="form-control">
+                  <option value="1">Include this seller</option>
+                  <option value="0">Exclude this seller</option>
+                </select>
+              </div>
+              
+              
+              <div class="form-group">
+                <label for="conditionFilter">Condition</label>
+                <select id="conditionFilter" name="condition_filter" class="form-control">
+                  <option value="">Loading...</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="locationFilter">Location</label>
+                <select id="locationFilter" name="location_filter" class="form-control">
+                  <option value="">Loading...</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="shippingFilter">Shipping</label>
+                <select id="shippingFilter" name="shipping_filter" class="form-control">
+                  <option value="">Loading...</option>
+                </select>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="keywordsManager.hideAdvancedFilters()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="keywordsManager.saveAdvancedFilters()">Save Filters</button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    // Add modal to page
+    console.log('Adding advanced filters modal to page...');
+    document.body.insertAdjacentHTML('beforeend', advancedFiltersModal);
+    console.log('Advanced filters modal added successfully');
+    
+      // Add click outside to close functionality
+      document.addEventListener('click', (e) => {
+        const modal = document.getElementById('advancedFiltersModal');
+        if (modal && e.target === modal) {
+          keywordsManager.hideAdvancedFilters();
+        }
+      });
+    });
+    
+    
+    // Demo Section Toggle
+    function setupDemoToggle() {
+      const demoToggle = document.getElementById('demoToggle');
+      const demoContent = document.getElementById('demoContent');
+      const demoToggleIcon = document.getElementById('demoToggleIcon');
+      
+      if (demoToggle && demoContent) {
+        demoToggle.addEventListener('click', function() {
+          const isExpanded = demoToggle.getAttribute('aria-expanded') === 'true';
+          
+          if (isExpanded) {
+            // Collapse
+            demoContent.style.display = 'none';
+            demoToggle.setAttribute('aria-expanded', 'false');
+            demoToggleIcon.textContent = '▶';
+          } else {
+            // Expand
+            demoContent.style.display = 'block';
+            demoToggle.setAttribute('aria-expanded', 'true');
+            demoToggleIcon.textContent = '▼';
+          }
+        });
+      }
+    }
+    
+    // Initialize keywords manager
+    const keywordsManager = new KeywordsManager();
+    
+    // Initialize category suggestions
+    keywordsManager.initializeCategorySuggestions();
+    
+    // Add form submission debugging
+    const addKeywordForm = document.getElementById('addKeywordForm');
+    if (addKeywordForm) {
+      addKeywordForm.addEventListener('submit', function(e) {
+        const formData = new FormData(this);
+        console.log('Form submission data:');
+        for (let [key, value] of formData.entries()) {
+          console.log(`  ${key}: "${value}"`);
+        }
+        
+        // Check specific fields
+        const categoryId = document.getElementById('selectedCategory')?.value;
+        const categoryName = document.getElementById('selectedCategoryName')?.value;
+        console.log('Category field values:');
+        console.log(`  selectedCategory.value: "${categoryId}"`);
+        console.log(`  selectedCategoryName.value: "${categoryName}"`);
+      });
+    }
+    
+    // Initialize demo toggle
+    setupDemoToggle();
+  </script>
+
+  <!-- Include Custom Modal System -->
+  <%- include('partials/_modal_system') %>
+</body>
+</html>

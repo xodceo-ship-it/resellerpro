@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Admin — <%= target.username %> — Keywords</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root { --bg:#111; --txt:#eee; --muted:#9aa4b2; --line:#333; --btn:#2a6bf3; --btn-alt:#3a3f4b; --hdr:#161616; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; padding:16px; background:var(--bg); color:var(--txt); margin:0; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0 12px; }
+  h2 { margin: 0; font-size: 22px; }
+  a.btn { border:0; padding:10px 14px; border-radius:10px; font-weight:600; cursor:pointer; text-decoration:none; color:#fff; display:inline-flex; align-items:center; gap:8px; }
+  .btn-back  { background:var(--btn-alt); }
+  table { width:100%; border-collapse: collapse; }
+  th, td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; }
+  thead th { position: sticky; top: 0; background: var(--hdr); z-index: 1; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .pill { background:#273042; padding:4px 10px; border-radius:999px; font-size:12px; display:inline-block; }
+</style>
+
+<div class="wrap">
+  <div class="topbar">
+    <h2>Admin — <%= target.username %> — Keywords</h2>
+    <a class="btn btn-back" href="/admin">← Back to users</a>
+  </div>
+
+  <% if (!keywords || !keywords.length) { %>
+    <div class="muted" style="padding:12px 0;">No keywords for this user.</div>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:90px;">ID</th>
+          <th>Keyword</th>
+          <th style="width:120px;">Min £</th>
+          <th style="width:120px;">Max £</th>
+          <th style="width:150px;">Type</th>
+          <th style="width:180px;">Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% keywords.forEach(k => { %>
+          <tr>
+            <td><%= k.id %></td>
+            <td><%= k.term %></td>
+            <td><%= (k.min_price ?? '') %></td>
+            <td><%= (k.max_price ?? '') %></td>
+            <td><span class="pill"><%= k.listing_format || 'Any' %></span></td>
+            <td><span class="muted"><%= k.created_at || '—' %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

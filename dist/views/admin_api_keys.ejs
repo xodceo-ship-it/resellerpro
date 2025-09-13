@@ -1,0 +1,1600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>API Keys Management — WATCHER</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { 
+      --bg:#0a0a0a; 
+      --surface:#111111; 
+      --surface-elevated:#1a1a1a;
+      --txt:#ffffff; 
+      --txt-secondary:#a0a0a0; 
+      --txt-muted:#666666; 
+      --border:#2a2a2a; 
+      --border-light:#333333;
+      --primary:#3b82f6; 
+      --primary-hover:#2563eb;
+      --secondary:#374151; 
+      --success:#10b981; 
+      --warning:#f59e0b; 
+      --danger:#ef4444; 
+      --danger-hover:#dc2626;
+      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius:8px;
+      --radius-lg:12px;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+      background:var(--bg); 
+      color:var(--txt); 
+      margin:0; 
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px;
+    }
+    
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .logo-container {
+      margin-bottom: 8px;
+    }
+    
+    .logo {
+      height: 32px;
+      width: auto;
+      filter: brightness(0) invert(1);
+    }
+    
+    .header-info h1 {
+      margin: 0 0 4px 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .header-info .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    /* User Profile Section */
+    .user-profile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      min-width: 280px;
+    }
+    
+    .user-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    .user-avatar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+    
+    .user-info h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .user-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .role-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .role-badge.admin {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    /* User Dropdown */
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      min-width: 240px;
+      z-index: 1000;
+      margin-top: 8px;
+    }
+    
+    .user-dropdown.show {
+      display: block;
+    }
+    
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .user-name {
+      font-weight: 600;
+      color: var(--txt);
+      margin-bottom: 4px;
+    }
+    
+    .user-email {
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-menu {
+      padding: 8px 0;
+    }
+    
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--txt);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    
+    .dropdown-item:hover {
+      background: var(--surface);
+    }
+    
+    .dropdown-item.admin {
+      color: var(--danger);
+    }
+    
+    .dropdown-item.logout {
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+    
+    /* Back Navigation */
+    .back-navigation {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+    
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+    }
+    
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-outline:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .btn-thin {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-width: 1px;
+    }
+    
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    
+    /* Table */
+    .table-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .table th {
+      background: var(--surface-elevated);
+      padding: 16px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--txt-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .table td {
+      padding: 16px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+    
+    .table tbody tr:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* Badges */
+    .badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .badge-success {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .badge-danger {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    .badge-info {
+      background: rgba(59, 130, 246, 0.1);
+      color: var(--primary);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+    
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+    
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .modal-header {
+      padding: 24px 24px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    
+    .modal-title {
+      margin: 0 0 8px 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .modal-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    .modal-body {
+      padding: 0 24px 24px;
+      overflow-y: auto;
+    }
+    
+    .modal-footer {
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-elevated);
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    
+    /* Form */
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--txt);
+      font-size: 14px;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .form-input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: var(--bg);
+    }
+    
+    .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      min-height: 80px;
+      resize: vertical;
+      font-family: inherit;
+    }
+    
+    /* Toggle Switch */
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 24px;
+    }
+    
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--border);
+      transition: 0.3s;
+      border-radius: 24px;
+    }
+    
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+    
+    .toggle input:checked + .toggle-slider {
+      background-color: var(--success);
+    }
+    
+    .toggle input:checked + .toggle-slider:before {
+      transform: translateX(24px);
+    }
+    
+    /* Grid Layout */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    /* Usage indicators */
+    .usage-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    
+    .usage-fill {
+      height: 100%;
+      background: var(--success);
+      transition: width 0.3s ease;
+    }
+    
+    .usage-fill.warning {
+      background: var(--warning);
+    }
+    
+    .usage-fill.danger {
+      background: var(--danger);
+    }
+    
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--txt-secondary);
+    }
+    
+    .empty-state h3 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      color: var(--txt);
+    }
+    
+    .empty-state p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* Status indicators for insights */
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .status-valid {
+      background: rgba(52, 168, 83, 0.2);
+      color: var(--success);
+      border: 1px solid rgba(52, 168, 83, 0.3);
+    }
+    
+    .status-error {
+      background: rgba(234, 67, 53, 0.2);
+      color: var(--danger);
+      border: 1px solid rgba(234, 67, 53, 0.3);
+    }
+    
+    .status-warning {
+      background: rgba(251, 188, 4, 0.2);
+      color: var(--warning);
+      border: 1px solid rgba(251, 188, 4, 0.3);
+    }
+    
+    /* Grid layout for insights */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    
+    .card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    
+    .card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--txt);
+    }
+    
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    
+    .stat-item {
+      text-align: center;
+      padding: 16px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    
+    .stat-number {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: var(--txt-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .timestamp {
+      font-size: 12px;
+      color: var(--txt-secondary);
+    }
+    
+    /* Copyright Footer */
+    .copyright-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      margin-top: 24px;
+      text-align: center;
+    }
+    
+    .copyright-footer p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+      font-weight: 500;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-input,
+      .form-select {
+        font-size: 16px; /* Prevent zoom on iOS */
+        padding: 14px 16px;
+        min-height: 48px;
+      }
+      
+      .btn {
+        padding: 12px 16px;
+        font-size: 14px;
+        min-height: 48px;
+      }
+      
+      /* Table mobile optimization */
+      .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius);
+      }
+      
+      .table {
+        min-width: 800px;
+        font-size: 12px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 10px 8px;
+        white-space: nowrap;
+      }
+      
+      .table th:first-child,
+      .table td:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--surface-elevated);
+        z-index: 5;
+      }
+      
+      .actions {
+        flex-direction: column;
+        gap: 4px;
+        min-width: 120px;
+      }
+      
+      .btn-sm {
+        width: 100%;
+        justify-content: center;
+        padding: 8px 12px;
+        font-size: 12px;
+        min-height: 40px;
+      }
+      
+      /* Modal mobile optimization */
+      .modal {
+        width: 95%;
+        max-height: 95vh;
+        margin: 20px;
+      }
+      
+      .modal-header,
+      .modal-body,
+      .modal-footer {
+        padding: 16px;
+      }
+      
+      .modal-footer {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .modal-footer .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      /* Fix user dropdown positioning on mobile */
+      .user-dropdown {
+        right: auto;
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-width: auto;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 12px;
+      }
+      
+      .header {
+        padding: 16px 0;
+        margin-bottom: 16px;
+      }
+      
+      .header h1 {
+        font-size: 20px;
+      }
+      
+      .toolbar {
+        padding: 12px;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 14px 16px;
+        font-size: 16px;
+        min-height: 48px;
+      }
+      
+      .table {
+        min-width: 700px;
+        font-size: 11px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 8px 6px;
+      }
+      
+      .btn-sm {
+        padding: 6px 10px;
+        font-size: 11px;
+        min-height: 36px;
+      }
+      
+      .modal {
+        width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        margin: 0;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="header-info">
+            <div class="logo-container">
+              <img src="/logo.svg" alt="WATCHER" class="logo" />
+            </div>
+            <h1>API Keys Management</h1>
+            <p class="subtitle">Manage eBay API keys for rate limit rotation</p>
+          </div>
+        </div>
+        
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+          </div>
+          
+          <div class="user-info">
+            <h3><%= (user && user.username) || 'User' %></h3>
+            <p class="user-role">
+              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+              </span>
+            </p>
+          </div>
+          
+          <!-- User Dropdown -->
+          <div class="user-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+              <div class="user-name"><%= (user && user.username) || 'User' %></div>
+              <div class="user-email"><%= (user && user.email) || '—' %></div>
+            </div>
+            
+            <div class="dropdown-menu">
+              <a href="/keywords" class="dropdown-item">
+                <span>🏠</span>
+                Home
+              </a>
+              
+              <% if (user && user.role === 'admin') { %>
+                <a href="/admin" class="dropdown-item admin">
+                  <span>⚙️</span>
+                  Admin Panel
+                </a>
+                <div class="dropdown-separator"></div>
+              <% } %>
+              
+              <a href="/cron-editor" class="dropdown-item">
+                <span>🎯</span>
+                Sniper Configuration
+              </a>
+              
+              <a href="/telegram-config" class="dropdown-item">
+                <span>📱</span>
+                Telegram Setup
+              </a>
+              
+              <a href="/logs" class="dropdown-item">
+                <span>📜</span>
+                View Logs
+              </a>
+              
+              <div class="dropdown-separator"></div>
+              
+              <form method="post" action="/logout" style="margin: 0;">
+                <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+                  <span>🚪</span>
+                  Logout
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Back Navigation -->
+    <div class="back-navigation">
+      <a href="/admin" class="btn btn-outline btn-thin">← Back to Admin Dashboard</a>
+    </div>
+
+    <!-- API Insights Section -->
+    <div class="grid" style="margin-bottom: 32px;">
+      <div class="card">
+        <h3>🔑 eBay API Status</h3>
+        <div style="margin-bottom: 16px;">
+          <span class="status-indicator <%= (typeof tokenStatus !== 'undefined' && tokenStatus === 'Valid') ? 'status-valid' : 'status-error' %>">
+            <%= (typeof tokenStatus !== 'undefined' && tokenStatus === 'Valid') ? '✅' : '❌' %> <%= typeof tokenStatus !== 'undefined' ? tokenStatus : 'Unknown' %>
+          </span>
+        </div>
+        <% if (typeof tokenExpiry !== 'undefined' && tokenExpiry) { %>
+          <div style="margin-bottom: 8px;">
+            <strong>Token Expiry:</strong> <%= new Date(tokenExpiry).toLocaleString() %>
+          </div>
+        <% } %>
+        <div style="margin-bottom: 16px;">
+          <button class="btn btn-outline" onclick="location.reload()">🔄 Refresh</button>
+          <button class="btn btn-warning" onclick="checkRateLimits()" style="margin-left: 8px;">📊 Check Rate Limits</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📊 System Stats</h3>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-number"><%= (typeof systemStats !== 'undefined' && systemStats.totalUsers) ? systemStats.totalUsers : 0 %></div>
+            <div class="stat-label">Users</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number"><%= (typeof systemStats !== 'undefined' && systemStats.totalKeywords) ? systemStats.totalKeywords : 0 %></div>
+            <div class="stat-label">Keywords</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number"><%= (typeof systemStats !== 'undefined' && systemStats.totalLogs) ? systemStats.totalLogs : 0 %></div>
+            <div class="stat-label">Logs</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number"><%= (typeof systemStats !== 'undefined' && systemStats.activeSearches) ? systemStats.activeSearches : 0 %></div>
+            <div class="stat-label">Active Searches</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⚠️ Rate Limit Status</h3>
+        <% if (typeof rateLimitInfo !== 'undefined' && rateLimitInfo.last429Error) { %>
+          <div style="margin-bottom: 8px;">
+            <strong>Last 429 Error:</strong> 
+            <span class="timestamp"><%= new Date(rateLimitInfo.last429Error).toLocaleString() %></span>
+          </div>
+          <div style="margin-bottom: 8px;">
+            <strong>Total 429 Errors:</strong> <%= rateLimitInfo.total429Errors %>
+          </div>
+        <% } else { %>
+          <div style="color: var(--success); margin-bottom: 8px;">
+            ✅ No recent rate limit errors
+          </div>
+        <% } %>
+        <% if (typeof rateLimitInfo !== 'undefined' && rateLimitInfo.lastSuccessfulRequest) { %>
+          <div>
+            <strong>Last Success:</strong> 
+            <span class="timestamp"><%= new Date(rateLimitInfo.lastSuccessfulRequest).toLocaleString() %></span>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card">
+        <h3>📊 API Call Statistics (Last 24h)</h3>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-number"><%= (typeof apiCallStats !== 'undefined' && apiCallStats.total_calls) ? apiCallStats.total_calls : 0 %></div>
+            <div class="stat-label">Total Calls</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number"><%= (typeof apiCallStats !== 'undefined' && apiCallStats.successful_calls) ? apiCallStats.successful_calls : 0 %></div>
+            <div class="stat-label">Successful</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number"><%= (typeof apiCallStats !== 'undefined' && apiCallStats.error_calls) ? apiCallStats.error_calls : 0 %></div>
+            <div class="stat-label">Errors</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number"><%= (typeof apiCallStats !== 'undefined' && apiCallStats.rate_limit_calls) ? apiCallStats.rate_limit_calls : 0 %></div>
+            <div class="stat-label">Rate Limited</div>
+          </div>
+        </div>
+        <% if (typeof apiCallStats !== 'undefined' && apiCallStats.avg_response_time) { %>
+          <div style="margin-top: 12px; padding: 8px; background: var(--surface); border-radius: var(--radius);">
+            <strong>Avg Response Time:</strong> <%= Math.round(apiCallStats.avg_response_time) %>ms
+          </div>
+        <% } %>
+        <% if (typeof apiCallStats !== 'undefined' && apiCallStats.last_call) { %>
+          <div style="margin-top: 8px; font-size: 12px; color: var(--txt-secondary);">
+            <strong>Last Call:</strong> <%= new Date(apiCallStats.last_call).toLocaleString() %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="card">
+        <h3>⏱️ eBay API Rate Limits</h3>
+        <div id="rateLimitInfo">
+          <div style="text-align: center; padding: 20px; color: var(--txt-secondary);">
+            Click "Check Rate Limits" to see current API usage
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div style="flex: 1;">
+        <h2 style="margin: 0; font-size: 18px; color: var(--txt);">API Keys</h2>
+        <p style="margin: 4px 0 0 0; font-size: 14px; color: var(--txt-secondary);">
+          Manage eBay API keys to avoid rate limits through rotation
+        </p>
+      </div>
+      
+      <button class="btn btn-primary" onclick="apiKeysManager.openAddModal()">
+        ➕ Add API Key
+      </button>
+      
+      <button class="btn btn-outline" onclick="apiKeysManager.refreshData()">
+        🔄 Refresh
+      </button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+      <table class="table" id="apiKeysTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Environment</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Usage</th>
+            <th>Last Used</th>
+            <th>Total Calls</th>
+            <th style="width: 200px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="apiKeysTableBody">
+          <!-- API Keys will be populated here -->
+        </tbody>
+      </table>
+      
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <h3>No API keys found</h3>
+        <p>Add your first API key to start managing rate limits</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit API Key Modal -->
+  <div id="apiKeyModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Add API Key</h2>
+        <p class="modal-subtitle" id="modalSubtitle">Configure a new eBay API key for rotation</p>
+      </div>
+      
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Name *</label>
+            <input type="text" id="modalName" class="form-input" placeholder="e.g., Primary Key, Backup Key">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Environment *</label>
+            <select id="modalEnvironment" class="form-select">
+              <option value="PROD">Production</option>
+              <option value="SANDBOX">Sandbox</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Client ID *</label>
+            <input type="text" id="modalClientId" class="form-input" placeholder="Your eBay Client ID">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Client Secret *</label>
+            <input type="password" id="modalClientSecret" class="form-input" placeholder="Your eBay Client Secret">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <input type="number" id="modalPriority" class="form-input" value="0" min="0" max="100">
+            <div style="font-size: 12px; color: var(--txt-muted); margin-top: 4px;">
+              Higher numbers = higher priority (used first)
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Daily Call Limit</label>
+            <input type="number" id="modalDailyLimit" class="form-input" value="5000" min="1">
+          </div>
+          
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label class="form-label">Notes</label>
+            <textarea id="modalNotes" class="form-textarea" placeholder="Optional notes about this API key..."></textarea>
+          </div>
+          
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label class="form-label">Status</label>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <label class="toggle">
+                <input type="checkbox" id="modalActive" checked>
+                <span class="toggle-slider"></span>
+              </label>
+              <span id="statusText">Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="modalCancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modalSave">Save API Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    class ApiKeysManager {
+      constructor() {
+        this.apiKeys = [];
+        this.currentKey = null;
+        this.isEditMode = false;
+        
+        this.init();
+      }
+      
+      init() {
+        this.loadApiKeys();
+        this.bindEvents();
+      }
+      
+      async loadApiKeys() {
+        try {
+          const response = await fetch('/admin/api-keys.json');
+          const data = await response.json();
+          
+          if (data.ok) {
+            this.apiKeys = data.apiKeys;
+            this.renderApiKeys();
+          }
+        } catch (error) {
+          console.error('Failed to load API keys:', error);
+        }
+      }
+      
+      bindEvents() {
+        // Modal events
+        document.getElementById('modalCancel').addEventListener('click', () => {
+          this.closeModal();
+        });
+        
+        document.getElementById('modalSave').addEventListener('click', () => {
+          this.saveApiKey();
+        });
+        
+        // Close modal on overlay click
+        document.getElementById('apiKeyModal').addEventListener('click', (e) => {
+          if (e.target.id === 'apiKeyModal') {
+            this.closeModal();
+          }
+        });
+        
+        // Toggle status text
+        document.getElementById('modalActive').addEventListener('change', (e) => {
+          document.getElementById('statusText').textContent = e.target.checked ? 'Active' : 'Inactive';
+        });
+      }
+      
+      renderApiKeys() {
+        const tbody = document.getElementById('apiKeysTableBody');
+        const emptyState = document.getElementById('emptyState');
+        
+        if (this.apiKeys.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.style.display = 'block';
+          return;
+        }
+        
+        emptyState.style.display = 'none';
+        
+        tbody.innerHTML = this.apiKeys.map(key => {
+          const usagePercentage = key.daily_calls_limit > 0 ? 
+            Math.round((key.daily_calls_used / key.daily_calls_limit) * 100) : 0;
+          
+          const usageClass = usagePercentage > 80 ? 'danger' : usagePercentage > 60 ? 'warning' : '';
+          
+          return `
+            <tr data-key-id="${key.id}">
+              <td>
+                <div style="font-weight: 600; color: var(--txt);">${this.escapeHtml(key.name)}</div>
+                <div style="font-size: 12px; color: var(--txt-secondary);">ID: ${key.client_id.substring(0, 8)}...</div>
+              </td>
+              <td>
+                <span class="badge badge-${key.environment === 'PROD' ? 'danger' : 'info'}">
+                  ${key.environment}
+                </span>
+              </td>
+              <td>
+                <span class="badge ${key.is_active ? 'badge-success' : 'badge-danger'}">
+                  ${key.is_active ? 'Active' : 'Inactive'}
+                </span>
+              </td>
+              <td>
+                <span style="font-weight: 600; color: var(--primary);">${key.priority}</span>
+              </td>
+              <td>
+                <div style="min-width: 120px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+                    <span>${key.daily_calls_used.toLocaleString()}</span>
+                    <span>${key.daily_calls_limit.toLocaleString()}</span>
+                  </div>
+                  <div class="usage-bar">
+                    <div class="usage-fill ${usageClass}" style="width: ${Math.min(usagePercentage, 100)}%"></div>
+                  </div>
+                  <div style="font-size: 11px; color: var(--txt-secondary); text-align: center; margin-top: 2px;">
+                    ${usagePercentage}%
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div style="font-size: 12px; color: var(--txt-secondary);">
+                  ${key.last_used_at ? this.formatDate(key.last_used_at) : 'Never'}
+                </div>
+              </td>
+              <td>
+                <div style="font-weight: 600; color: var(--txt);">
+                  ${key.total_calls.toLocaleString()}
+                </div>
+                <div style="font-size: 11px; color: var(--txt-secondary);">
+                  ${key.total_errors} errors
+                </div>
+              </td>
+              <td>
+                <div class="actions">
+                  <button class="btn btn-primary btn-sm" onclick="apiKeysManager.openEditModal(${key.id})">
+                    Edit
+                  </button>
+                  <button class="btn btn-outline btn-sm" onclick="apiKeysManager.testApiKey(${key.id})">
+                    Test
+                  </button>
+                  <button class="btn btn-danger btn-sm" onclick="apiKeysManager.deleteApiKey(${key.id})">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      
+      openAddModal() {
+        this.isEditMode = false;
+        this.currentKey = null;
+        
+        document.getElementById('modalTitle').textContent = 'Add API Key';
+        document.getElementById('modalSubtitle').textContent = 'Configure a new eBay API key for rotation';
+        
+        // Clear form
+        document.getElementById('modalName').value = '';
+        document.getElementById('modalEnvironment').value = 'PROD';
+        document.getElementById('modalClientId').value = '';
+        document.getElementById('modalClientSecret').value = '';
+        document.getElementById('modalPriority').value = '0';
+        document.getElementById('modalDailyLimit').value = '5000';
+        document.getElementById('modalNotes').value = '';
+        document.getElementById('modalActive').checked = true;
+        document.getElementById('statusText').textContent = 'Active';
+        
+        this.showModal();
+      }
+      
+      openEditModal(keyId) {
+        const key = this.apiKeys.find(k => k.id === keyId);
+        if (!key) return;
+        
+        this.isEditMode = true;
+        this.currentKey = key;
+        
+        document.getElementById('modalTitle').textContent = 'Edit API Key';
+        document.getElementById('modalSubtitle').textContent = `Edit ${key.name}`;
+        
+        // Populate form
+        document.getElementById('modalName').value = key.name;
+        document.getElementById('modalEnvironment').value = key.environment;
+        document.getElementById('modalClientId').value = key.client_id;
+        document.getElementById('modalClientSecret').value = '••••••••'; // Don't show real secret
+        document.getElementById('modalPriority').value = key.priority;
+        document.getElementById('modalDailyLimit').value = key.daily_calls_limit;
+        document.getElementById('modalNotes').value = key.notes || '';
+        document.getElementById('modalActive').checked = !!key.is_active;
+        document.getElementById('statusText').textContent = key.is_active ? 'Active' : 'Inactive';
+        
+        this.showModal();
+      }
+      
+      showModal() {
+        document.getElementById('apiKeyModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+      }
+      
+      closeModal() {
+        document.getElementById('apiKeyModal').style.display = 'none';
+        document.body.style.overflow = '';
+        this.currentKey = null;
+      }
+      
+      async saveApiKey() {
+        const name = document.getElementById('modalName').value.trim();
+        const environment = document.getElementById('modalEnvironment').value;
+        const clientId = document.getElementById('modalClientId').value.trim();
+        const clientSecret = document.getElementById('modalClientSecret').value.trim();
+        const priority = parseInt(document.getElementById('modalPriority').value);
+        const dailyLimit = parseInt(document.getElementById('modalDailyLimit').value);
+        const notes = document.getElementById('modalNotes').value.trim();
+        const isActive = document.getElementById('modalActive').checked;
+        
+        if (!name || !clientId || !clientSecret) {
+          alert('Please fill in all required fields');
+          return;
+        }
+        
+        const saveBtn = document.getElementById('modalSave');
+        const originalText = saveBtn.textContent;
+        
+        try {
+          saveBtn.textContent = 'Saving...';
+          saveBtn.disabled = true;
+          
+          const url = this.isEditMode ? 
+            `/admin/api-keys/${this.currentKey.id}` : 
+            '/admin/api-keys';
+          
+          const method = this.isEditMode ? 'PUT' : 'POST';
+          
+          const response = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name,
+              environment,
+              client_id: clientId,
+              client_secret: clientSecret,
+              priority,
+              daily_calls_limit: dailyLimit,
+              notes,
+              is_active: isActive
+            })
+          });
+          
+          const data = await response.json();
+          
+          if (data.ok) {
+            this.closeModal();
+            await this.loadApiKeys();
+          } else {
+            throw new Error(data.error || 'Failed to save API key');
+          }
+        } catch (error) {
+          console.error('Save failed:', error);
+          alert('Failed to save API key: ' + error.message);
+        } finally {
+          saveBtn.textContent = originalText;
+          saveBtn.disabled = false;
+        }
+      }
+      
+      async testApiKey(keyId) {
+        const key = this.apiKeys.find(k => k.id === keyId);
+        if (!key) return;
+        
+        try {
+          const response = await fetch(`/admin/api-keys/${keyId}/test`, {
+            method: 'POST'
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            alert('✅ API key test successful!');
+            await this.loadApiKeys(); // Refresh to show updated usage
+          } else {
+            alert(`❌ API key test failed: ${data.error}`);
+          }
+        } catch (error) {
+          console.error('Test failed:', error);
+          alert('❌ Test failed - check console for details');
+        }
+      }
+      
+      async deleteApiKey(keyId) {
+        const key = this.apiKeys.find(k => k.id === keyId);
+        if (!key) return;
+        
+        if (!confirm(`Are you sure you want to delete "${key.name}"? This action cannot be undone.`)) {
+          return;
+        }
+        
+        try {
+          const response = await fetch(`/admin/api-keys/${keyId}`, {
+            method: 'DELETE'
+          });
+          
+          const data = await response.json();
+          
+          if (data.ok) {
+            await this.loadApiKeys();
+          } else {
+            throw new Error(data.error || 'Failed to delete API key');
+          }
+        } catch (error) {
+          console.error('Delete failed:', error);
+          alert('Failed to delete API key: ' + error.message);
+        }
+      }
+      
+      async refreshData() {
+        await this.loadApiKeys();
+      }
+      
+      formatDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      
+      escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+    }
+    
+    // User dropdown functionality
+    const avatar = document.getElementById("userAvatar");
+    const dropdown = document.getElementById("userDropdown");
+
+    if (avatar && dropdown) {
+      avatar.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle("show");
+      });
+      
+      document.addEventListener("click", (e) => {
+        if (!avatar.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.remove("show");
+        }
+      });
+    }
+    
+    // Initialize manager
+    const apiKeysManager = new ApiKeysManager();
+    
+    // Check eBay API rate limits function
+    async function checkRateLimits() {
+      const rateLimitInfo = document.getElementById('rateLimitInfo');
+      const button = event.target;
+      const originalText = button.textContent;
+      
+      try {
+        // Show loading state
+        button.textContent = '⏳ Checking...';
+        button.disabled = true;
+        rateLimitInfo.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--txt-secondary);">⏳ Checking rate limits...</div>';
+        
+        // Make API call to check rate limits
+        const response = await fetch('/admin/check-rate-limits', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          // Display rate limit information
+          const usage = data.usage;
+          const remaining = usage.quota - usage.calls;
+          const percentage = Math.round((usage.calls / usage.quota) * 100);
+          
+          let statusColor = 'var(--success)';
+          let statusIcon = '✅';
+          if (percentage > 80) {
+            statusColor = 'var(--danger)';
+            statusIcon = '🚨';
+          } else if (percentage > 60) {
+            statusColor = 'var(--warning)';
+            statusIcon = '⚠️';
+          }
+          
+          rateLimitInfo.innerHTML = `
+            <div style="margin-bottom: 16px;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <span style="color: ${statusColor}; font-size: 18px;">${statusIcon}</span>
+                <span style="font-weight: 600; color: ${statusColor};">${percentage}% Used</span>
+              </div>
+              <div style="background: var(--surface); padding: 12px; border-radius: var(--radius);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <span>API Calls Used:</span>
+                  <strong>${usage.calls.toLocaleString()}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <span>Remaining Calls:</span>
+                  <strong style="color: ${statusColor};">${remaining.toLocaleString()}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <span>Total Quota:</span>
+                  <strong>${usage.quota.toLocaleString()}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Resets At:</span>
+                  <strong>${new Date(usage.resetTime).toLocaleString()}</strong>
+                </div>
+              </div>
+            </div>
+            <div style="font-size: 12px; color: var(--txt-secondary); text-align: center;">
+              Last checked: ${new Date().toLocaleString()}
+            </div>
+          `;
+        } else {
+          throw new Error(data.error || 'Failed to check rate limits');
+        }
+      } catch (error) {
+        console.error('Error checking rate limits:', error);
+        rateLimitInfo.innerHTML = `
+          <div style="text-align: center; padding: 20px; color: var(--danger);">
+            ❌ Error checking rate limits: ${error.message}
+          </div>
+        `;
+      } finally {
+        // Restore button state
+        button.textContent = originalText;
+        button.disabled = false;
+      }
+    }
+  </script>
+
+  <!-- Copyright Footer -->
+  <div class="copyright-footer">
+    <p>&copy; WATCHER Copyright 2025 v1.0</p>
+  </div>
+</body>
+</html>
+

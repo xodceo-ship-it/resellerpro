@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>WATCHER — Alerts Log</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root { 
+      --bg:#0a0a0a; 
+      --surface:#111111; 
+      --surface-elevated:#1a1a1a;
+      --txt:#ffffff; 
+      --txt-secondary:#a0a0a0; 
+      --txt-muted:#666666; 
+      --border:#2a2a2a; 
+      --border-light:#333333;
+      --primary:#3b82f6; 
+      --primary-hover:#2563eb;
+      --secondary:#374151; 
+      --success:#10b981; 
+      --warning:#f59e0b; 
+      --danger:#ef4444; 
+      --danger-hover:#dc2626;
+      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius:8px;
+      --radius-lg:12px;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+      background:var(--bg); 
+      color:var(--txt); 
+      margin:0; 
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px;
+    }
+    
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .logo-container {
+      margin-bottom: 8px;
+    }
+    
+    .logo {
+      height: 32px;
+      width: auto;
+      filter: brightness(0) invert(1); /* Make logo white */
+    }
+    
+    .header-info h1 {
+      margin: 0 0 4px 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .header-info .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    /* User Profile Section */
+    .user-profile {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      min-width: 280px;
+    }
+    
+    .user-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    
+    .user-avatar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+    
+    .user-info h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .user-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .role-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .role-badge.admin {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+    
+    .role-badge.premium {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    
+    .role-badge.standard {
+      background: rgba(156, 163, 175, 0.1);
+      color: var(--txt-secondary);
+      border: 1px solid rgba(156, 163, 175, 0.2);
+    }
+    
+    /* User Dropdown */
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      min-width: 240px;
+      z-index: 1000;
+      margin-top: 8px;
+    }
+    
+    .user-dropdown.show {
+      display: block;
+    }
+    
+    .dropdown-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .user-name {
+      font-weight: 600;
+      color: var(--txt);
+      margin-bottom: 4px;
+    }
+    
+    .user-email {
+      font-size: 13px;
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-menu {
+      padding: 8px 0;
+    }
+    
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: var(--txt);
+      text-decoration: none;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    
+    .dropdown-item:hover {
+      background: var(--surface);
+    }
+    
+    .dropdown-item.admin {
+      color: var(--danger);
+    }
+    
+    .dropdown-item.logout {
+      color: var(--txt-secondary);
+    }
+    
+    .dropdown-separator {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+    
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--surface);
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+    
+    .btn:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+      border-color: var(--secondary);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border);
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+    
+    .btn-danger:hover {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-outline:hover {
+      background: var(--surface);
+    }
+    
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .search-container {
+      flex: 1;
+      min-width: 300px;
+      position: relative;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .search-input::placeholder {
+      color: var(--txt-muted);
+    }
+    
+    .toolbar-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    /* Table */
+    .table-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .table th {
+      background: var(--surface-elevated);
+      padding: 16px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--txt);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    .table th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s;
+    }
+    
+    .table th.sortable:hover {
+      background: var(--surface);
+    }
+    
+    .table th.sortable.asc::after {
+      content: " ▲";
+      color: var(--primary);
+    }
+    
+    .table th.sortable.desc::after {
+      content: " ▼";
+      color: var(--primary);
+    }
+    
+    .table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--txt);
+    }
+    
+    .table tbody tr:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* Links */
+    .table a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .table a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Status */
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+      color: var(--txt-secondary);
+      font-size: 13px;
+    }
+    
+    .status .spacer {
+      flex: 1;
+    }
+    
+    /* Pagination */
+    .pagination {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 24px;
+    }
+    
+    .pagination a {
+      padding: 8px 12px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--txt);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    
+    .pagination a:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .pagination a.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    
+    .pagination a.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    
+    /* Back Navigation */
+    .back-navigation {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+    
+    .btn-thin {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-width: 1px;
+    }
+    
+    /* Desktop button group styling */
+    .button-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .button-group .btn {
+      padding: 8px 16px;
+      font-size: 14px;
+      min-height: auto;
+      width: auto;
+      flex: none;
+    }
+    
+    .button-group form {
+      margin: 0;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .header-left {
+        width: 100%;
+      }
+      
+      .user-profile {
+        min-width: auto;
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      /* Fix user dropdown positioning on mobile */
+      .user-dropdown {
+        right: auto;
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-width: auto;
+      }
+      
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      
+      .toolbar-controls {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      
+      .search-input {
+        font-size: 16px; /* Prevent zoom on iOS */
+        padding: 14px 16px;
+        min-height: 48px;
+      }
+      
+      .select-control {
+        padding: 12px 16px;
+        font-size: 16px;
+        min-height: 48px;
+      }
+      
+      .btn {
+        padding: 12px 16px;
+        font-size: 14px;
+        min-height: 48px;
+      }
+      
+      .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius);
+      }
+      
+      .table {
+        min-width: 900px;
+        font-size: 12px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 10px 8px;
+        white-space: nowrap;
+      }
+      
+      .table th:first-child,
+      .table td:first-child {
+        position: sticky;
+        left: 0;
+        background: var(--surface-elevated);
+        z-index: 5;
+      }
+      
+      .back-navigation {
+        padding: 8px 0;
+      }
+      
+      .btn-thin {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .pagination {
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      
+      .pagination a {
+        padding: 10px 12px;
+        font-size: 14px;
+        min-height: 44px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 12px;
+      }
+      
+      .header {
+        padding: 16px 0;
+        margin-bottom: 16px;
+      }
+      
+      .header h1 {
+        font-size: 20px;
+      }
+      
+      .user-profile {
+        padding: 16px;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+      
+      .user-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+      }
+      
+      .toolbar {
+        padding: 16px;
+      }
+      
+      .toolbar-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      
+      .toolbar-controls > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      
+      /* Button group to keep Export CSV and Clear Logs side by side on mobile */
+      .button-group {
+        display: flex !important;
+        gap: 8px;
+        justify-content: center !important;
+      }
+      
+      .button-group form {
+        margin: 0;
+        flex: 1;
+        display: flex;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 14px 16px;
+        font-size: 16px;
+        min-height: 48px;
+      }
+      
+      /* Make Export CSV and Clear Logs buttons smaller and side by side on mobile */
+      .button-group .btn {
+        width: 100% !important;
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+        min-height: 36px !important;
+        flex: 1 !important;
+        max-width: none !important;
+      }
+      
+      .table {
+        min-width: 800px;
+        font-size: 11px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 8px 6px;
+      }
+      
+      .pagination {
+        justify-content: center;
+      }
+      
+      .pagination a {
+        padding: 8px 10px;
+        font-size: 13px;
+        min-height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="header-info">
+            <div class="logo-container">
+              <img src="/logo.svg" alt="WATCHER" class="logo" />
+            </div>
+            <h1>Alerts Log</h1>
+            <p class="subtitle">View your sniper alert history</p>
+          </div>
+        </div>
+        
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+          </div>
+          
+          <div class="user-info">
+            <h3><%= (user && user.username) || 'User' %></h3>
+            <p class="user-role">
+              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+              </span>
+            </p>
+          </div>
+          
+          <!-- User Dropdown -->
+          <div class="user-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+              <div class="user-name"><%= (user && user.username) || 'User' %></div>
+              <div class="user-email"><%= (user && user.email) || '—' %></div>
+            </div>
+            
+            <div class="dropdown-menu">
+              <a href="/keywords" class="dropdown-item">
+                <span>🏠</span>
+                Home
+              </a>
+              
+              <a href="/user-profile" class="dropdown-item">
+                <span>👤</span>
+                Profile Settings
+              </a>
+              
+                        <% if (user && user.role === 'admin') { %>
+            <a href="/admin" class="dropdown-item admin">
+              <span>⚙️</span>
+              Admin Panel
+            </a>
+            <div class="dropdown-separator"></div>
+          <% } %>
+          
+          <a href="/cron-editor" class="dropdown-item">
+            <span>🎯</span>
+            Sniper Configuration
+          </a>
+          
+          <a href="/telegram-config" class="dropdown-item">
+            <span>📱</span>
+            Telegram Setup
+          </a>
+          
+          <a href="/logs" class="dropdown-item">
+            <span>📜</span>
+            View Logs
+          </a>
+          
+          <div class="dropdown-separator"></div>
+          
+          <form method="post" action="/logout" style="margin: 0;">
+            <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+              <span>🚪</span>
+              Logout
+            </button>
+          </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Back Navigation -->
+      <div class="back-navigation">
+        <a href="/keywords" class="btn btn-outline btn-thin">
+          ← Back to Keywords
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-container">
+        <input id="search" class="search-input" type="search" placeholder="Search this page (keyword, title, format, price, link)…" />
+      </div>
+      
+      <div class="toolbar-controls">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label style="color: var(--txt-secondary); font-size: 13px;">Rows per page:</label>
+          <select id="pageSizeSel" class="select-control">
+            <% [25,50,100,150,200].forEach(function(n) { %>
+              <option value="<%= n %>" <%= n === pageSize ? 'selected' : '' %>><%= n %></option>
+            <% }); %>
+          </select>
+        </div>
+        
+        <div class="button-group">
+          <a class="btn btn-primary" href="/logs/export.csv">⬇️ Export CSV</a>
+          <form action="/logs/clear" method="post" onsubmit="return confirm('Clear all logs? This cannot be undone.');" style="margin: 0;">
+            <button class="btn btn-danger" type="submit">🗑️ Clear Logs</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="status">
+      <span>Total: <%= total.toLocaleString() %></span>
+      <span class="spacer"></span>
+      <span>Showing <%= firstIndex ? firstIndex.toLocaleString() : 0 %>–<%= lastIndex.toLocaleString() %> of <%= total.toLocaleString() %></span>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+      <table id="logTable" class="table">
+        <thead>
+          <tr>
+            <th class="sortable" data-sortkey="id">ID</th>
+            <th class="sortable" data-sortkey="sent_at">Sent</th>
+            <th class="sortable" data-sortkey="keyword">Keyword</th>
+            <th class="sortable" data-sortkey="title">Title</th>
+            <th class="sortable" data-sortkey="listing_format">Format</th>
+            <th class="sortable" data-sortkey="item_start">Went live (UK)</th>
+            <th class="sortable" data-sortkey="price">Price</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% pageRows.forEach(function(row) { %>
+            <tr>
+              <td data-col="id"><%= row.id %></td>
+              <td data-col="sent_at"><%= row.sent_at %></td>
+              <td data-col="keyword"><%= escapeHtml(row.keyword || "") %></td>
+              <td data-col="title"><%= escapeHtml(row.title || "") %></td>
+              <td data-col="listing_format"><%= escapeHtml(row.listing_format || "") %></td>
+              <td data-col="item_start">
+                <% if (row.item_start_utc) { %>
+                  <time datetime="<%= row.item_start_utc %>"><%= row.item_start_utc %></time>
+                <% } else { %>
+                  —
+                <% } %>
+              </td>
+              <td data-col="price"><%= escapeHtml(row.price_value || "") %> <%= escapeHtml(row.price_currency || "") %></td>
+              <td><a href="<%= row.url %>" target="_blank">Open</a></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <% if (totalPages > 1) { %>
+      <div class="pagination">
+        <a class="<%= currentPage === 1 ? 'disabled' : '' %>" href="<%= currentPage === 1 ? '#' : '/logs?page=' + (currentPage - 1) + '&pageSize=' + pageSize %>" aria-label="Previous">‹</a>
+        
+        <% 
+          const maxLinks = 7;
+          let start = Math.max(1, currentPage - Math.floor(maxLinks / 2));
+          let end = start + maxLinks - 1;
+          if (end > totalPages) { 
+            end = totalPages; 
+            start = Math.max(1, end - maxLinks + 1); 
+          }
+          
+          for (let p = start; p <= end; p++) { 
+        %>
+          <a class="<%= p === currentPage ? 'active' : '' %>" href="<%= p === currentPage ? '#' : '/logs?page=' + p + '&pageSize=' + pageSize %>"><%= p %></a>
+        <% } %>
+        
+        <a class="<%= currentPage === totalPages ? 'disabled' : '' %>" href="<%= currentPage === totalPages ? '#' : '/logs?page=' + (currentPage + 1) + '&pageSize=' + pageSize %>" aria-label="Next">›</a>
+      </div>
+    <% } %>
+  </div>
+
+  <script>
+    // User dropdown functionality
+    const avatar = document.getElementById("userAvatar");
+    const dropdown = document.getElementById("userDropdown");
+
+    if (avatar && dropdown) {
+      avatar.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle("show");
+      });
+      
+      document.addEventListener("click", (e) => {
+        if (!avatar.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.remove("show");
+        }
+      });
+    }
+    
+    // Table functionality
+    (function(){
+      const table = document.getElementById('logTable');
+      const tbody = table.querySelector('tbody');
+      const search = document.getElementById('search');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+
+      function normalize(s){ return (s || '').toString().toLowerCase(); }
+
+      function applyFilter(){
+        const q = normalize(search.value).trim();
+        if (!q){ rows.forEach(r => r.style.display = ''); return; }
+        rows.forEach(r => {
+          const txt = normalize(r.textContent);
+          r.style.display = txt.includes(q) ? '' : 'none';
+        });
+      }
+
+      function getCellValue(row, key){
+        if (key === 'price'){
+          const raw = row.querySelector('[data-col="price"]')?.textContent || '';
+          const num = parseFloat(raw.replace(/[^0-9.]+/g,''));
+          return isNaN(num) ? -Infinity : num;
+        }
+        if (key === 'id'){
+          return parseInt(row.querySelector('[data-col="id"]')?.textContent || '0', 10) || 0;
+        }
+        if (key === 'item_start'){
+          const t = row.querySelector('[data-col="item_start"] time');
+          const iso = t ? t.getAttribute('datetime') : '';
+          return iso || '';
+        }
+        const cell = row.querySelector('[data-col="' + key + '"]');
+        return (cell ? cell.textContent : '').toLowerCase();
+      }
+
+      function clearSortIndicators(){
+        table.querySelectorAll('th.sortable').forEach(th => th.classList.remove('asc','desc'));
+      }
+
+      table.querySelectorAll('th.sortable').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.getAttribute('data-sortkey');
+          const isAsc = !th.classList.contains('asc');
+          clearSortIndicators();
+          th.classList.add(isAsc ? 'asc' : 'desc');
+
+          const visible = rows.filter(r => r.style.display !== 'none');
+          visible.sort((a,b) => {
+            const va = getCellValue(a, key);
+            const vb = getCellValue(b, key);
+            if (va < vb) return isAsc ? -1 : 1;
+            if (va > vb) return isAsc ? 1 : -1;
+            return 0;
+          });
+
+          const hidden = rows.filter(r => r.style.display === 'none');
+          tbody.innerHTML = '';
+          visible.forEach(r => tbody.appendChild(r));
+          hidden.forEach(r => tbody.appendChild(r));
+        });
+      });
+
+      search.addEventListener('input', applyFilter);
+
+      // Force all "Went live" <time> to UK (Europe/London)
+      (function makeTimesUK(){
+        const fmt = new Intl.DateTimeFormat("en-GB", {
+          year: "numeric", month: "short", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", second: "2-digit",
+          hour12: false, timeZone: "Europe/London", timeZoneName: "short"
+        });
+        document.querySelectorAll('td[data-col="item_start"] time').forEach(t => {
+          const iso = t.getAttribute('datetime');
+          if (!iso) return;
+          const d = new Date(iso);
+          if (!isNaN(d.getTime())) t.textContent = fmt.format(d);
+        });
+      })();
+
+      const ps = document.getElementById('pageSizeSel');
+      ps.addEventListener('change', () => {
+        const n = ps.value || '50';
+        window.location.href = '/logs?page=1&pageSize=' + encodeURIComponent(n);
+      });
+    })();
+  </script>
+</body>
+</html>
