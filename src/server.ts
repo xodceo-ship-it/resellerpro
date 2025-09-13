@@ -3526,7 +3526,7 @@ app.get('/admin/download-source', requireAdmin, async (req: any, res) => {
     console.log('🔄 Creating source code archive...');
     
     const { spawn } = await import('child_process');
-    const { createReadStream } = await import('fs');
+    const { createReadStream, unlink } = await import('fs');
     const path = await import('path');
     
     // Create a temporary archive name
@@ -3575,7 +3575,7 @@ app.get('/admin/download-source', requireAdmin, async (req: any, res) => {
         
         // Clean up the file after streaming
         fileStream.on('end', () => {
-          fs.unlink(archivePath, (err) => {
+          unlink(archivePath, (err) => {
             if (err) console.error('Error deleting temp file:', err);
           });
         });
