@@ -325,12 +325,13 @@
       display: none;
       position: absolute;
       top: 100%;
+      left: 0;
       right: 0;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg);
-      min-width: 240px;
+      width: 100%;
       z-index: 1000;
       margin-top: 8px;
     }
@@ -380,7 +381,7 @@
     }
     
     .dropdown-item.admin {
-      color: var(--danger);
+      color: var(--warning);
     }
     
     .dropdown-item.logout {
@@ -489,15 +490,21 @@
         margin-bottom: 16px;
       }
       
+      .header h1 {
+        font-size: 20px;
+      }
+      
       .user-profile {
         padding: 16px;
+        flex-direction: column;
+        text-align: center;
         gap: 12px;
       }
       
       .user-avatar {
-        width: 40px;
-        height: 40px;
-        font-size: 16px;
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
       }
       
       .content-title {
