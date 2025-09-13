@@ -807,24 +807,16 @@
                 Home
               </a>
               
+              <a href="/user-profile" class="dropdown-item">
+                <span>👤</span>
+                Profile Settings
+              </a>
+              
                         <% if (user && user.role === 'admin') { %>
             <a href="/admin" class="dropdown-item admin">
               <span>⚙️</span>
               Admin Panel
             </a>
-            
-            <a href="/user-profile" class="dropdown-item">
-              <span>👤</span>
-              Profile Settings
-            </a>
-            
-            <div class="dropdown-separator"></div>
-          <% } else { %>
-            <a href="/user-profile" class="dropdown-item">
-              <span>👤</span>
-              Profile Settings
-            </a>
-            
             <div class="dropdown-separator"></div>
           <% } %>
           
@@ -858,14 +850,9 @@
       
       <!-- Back Navigation -->
       <div class="back-navigation">
-        <div style="display: flex; gap: 12px; align-items: center;">
-          <a href="/keywords" class="btn btn-outline btn-thin">
-            ← Back to Keywords
-          </a>
-          <a href="/user-profile" class="btn btn-outline btn-thin">
-            👤 Profile Settings
-          </a>
-        </div>
+        <a href="/keywords" class="btn btn-outline btn-thin">
+          ← Back to Keywords
+        </a>
       </div>
     </div>
   </div>
@@ -927,11 +914,6 @@
           <div>
             <h4>No Configuration Found</h4>
             <p>You haven't set up a Telegram bot yet. Follow the setup guide below to get started.</p>
-            <div style="margin-top: 16px;">
-              <a href="#bot-configuration" class="btn btn-primary" style="text-decoration: none;">
-                📱 Setup Telegram Bot
-              </a>
-            </div>
           </div>
         </div>
       <% } %>
@@ -999,7 +981,7 @@
     </div>
 
     <!-- Configuration Form -->
-    <div class="panel" id="bot-configuration">
+    <div class="panel">
       <h3>Bot Configuration</h3>
       
       <form action="/telegram-config/update" method="POST" id="telegramForm">
