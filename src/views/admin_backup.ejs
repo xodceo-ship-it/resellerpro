@@ -591,46 +591,38 @@
                 Profile Settings
               </a>
               
-              <% if (user && user.role === 'admin') { %>
-              <a href="/admin" class="dropdown-item admin">
-                <span>⚙️</span>
-                Admin Panel
-              </a>
-              <a href="/admin/backup" class="dropdown-item admin">
-                <span>💾</span>
-                Backup Management
-              </a>
-              <a href="/admin/api-keys" class="dropdown-item admin">
-                <span>🔑</span>
-                API Keys
-              </a>
-              <div class="dropdown-separator"></div>
-              <% } %>
               
-              <a href="/cron-editor" class="dropdown-item">
-                <span>🎯</span>
-                Sniper Configuration
-              </a>
-              
-              <a href="/telegram-config" class="dropdown-item">
-                <span>📱</span>
-                Telegram Setup
-              </a>
-              
-              <a href="/logs" class="dropdown-item">
-                <span>📜</span>
-                View Logs
-              </a>
-              
-              <div class="dropdown-separator"></div>
-              
-              <form method="post" action="/logout" style="margin: 0;">
-                <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
-                  <span>🚪</span>
-                  Logout
-                </button>
-              </form>
-            </div>
+            <a href="/admin" class="dropdown-item admin">
+              <span>⚙️</span>
+              Admin Panel
+            </a>
+            <div class="dropdown-separator"></div>
+          
+          
+          <a href="/cron-editor" class="dropdown-item">
+            <span>🎯</span>
+            Sniper Configuration
+          </a>
+          
+          <a href="/telegram-config" class="dropdown-item">
+            <span>📱</span>
+            Telegram Setup
+          </a>
+          
+          <a href="/logs" class="dropdown-item">
+            <span>📜</span>
+            View Logs
+          </a>
+          
+          <div class="dropdown-separator"></div>
+          
+          <form method="post" action="/logout" style="margin: 0;">
+            <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+              <span>🚪</span>
+              Logout
+            </button>
+          </form>
+        </div>
           </div>
         </div>
       </div>
