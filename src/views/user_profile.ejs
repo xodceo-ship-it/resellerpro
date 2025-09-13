@@ -325,13 +325,12 @@
       display: none;
       position: absolute;
       top: 100%;
-      left: 0;
       right: 0;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg);
-      width: 100%;
+      min-width: 240px;
       z-index: 1000;
       margin-top: 8px;
     }
@@ -509,6 +508,14 @@
       
       .content-title {
         font-size: 20px;
+      }
+      
+      .user-dropdown {
+        right: auto;
+        left: 0;
+        right: 0;
+        width: 100%;
+        min-width: auto;
       }
     }
     
