@@ -37,7 +37,9 @@
     "code:cleanup": "node scripts/live-code-downloader.mjs cleanup"
   },
   "dependencies": {
+    "@types/archiver": "^6.0.3",
     "@types/multer": "^2.0.0",
+    "archiver": "^7.0.1",
     "axios": "^1.11.0",
     "bcryptjs": "^3.0.2",
     "better-sqlite3": "^9.4.0",

@@ -3525,66 +3525,95 @@ app.get('/admin/download-source', requireAdmin, async (req: any, res) => {
   try {
     console.log('🔄 Creating source code archive...');
     
-    const { spawn } = await import('child_process');
-    const { createReadStream, unlink } = await import('fs');
+    const archiver = await import('archiver');
+    const { readdir, stat } = await import('fs/promises');
     const path = await import('path');
     
-    // Create a temporary archive name
+    // Create a timestamp for the archive name
     const timestamp = new Date().toISOString()
       .replace(/[:.]/g, '-')
       .replace('T', '_')
       .split('.')[0];
-    const archiveName = `ebay-alerts-source-${timestamp}.tar.gz`;
-    const archivePath = path.join(process.cwd(), archiveName);
+    const archiveName = `ebay-alerts-source-${timestamp}.zip`;
     
-    // Create tar archive excluding unnecessary files
-    const tarProcess = spawn('tar', [
-      '--exclude=node_modules',
-      '--exclude=.git',
-      '--exclude=dist',
-      '--exclude=backups',
-      '--exclude=versions',
-      '--exclude=downloaded-code',
-      '--exclude=data.db*',
-      '--exclude=*.log',
-      '--exclude=.DS_Store',
-      '--exclude=*.tar.gz',
-      '-czf', archivePath,
-      '.'
-    ], {
-      cwd: process.cwd(),
-      stdio: 'pipe'
+    // Set headers for file download
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${archiveName}"`);
+    
+    // Create archive
+    const archive = archiver.default('zip', {
+      zlib: { level: 9 } // Maximum compression
     });
     
-    let errorOutput = '';
-    tarProcess.stderr.on('data', (data) => {
-      errorOutput += data.toString();
+    // Pipe archive to response
+    archive.pipe(res);
+    
+    // Handle archive errors
+    archive.on('error', (err) => {
+      console.error('Archive error:', err);
+      res.status(500).json({ error: 'Failed to create source code archive' });
     });
     
-    tarProcess.on('close', (code) => {
-      if (code === 0) {
-        console.log(`✅ Source code archive created: ${archiveName}`);
+    // Function to add files to archive recursively
+    async function addDirectoryToArchive(dirPath: string, archivePath: string = '') {
+      try {
+        const items = await readdir(dirPath);
         
-        // Set headers for file download
-        res.setHeader('Content-Type', 'application/gzip');
-        res.setHeader('Content-Disposition', `attachment; filename="${archiveName}"`);
-        
-        // Stream the file
-        const fileStream = createReadStream(archivePath);
-        fileStream.pipe(res);
-        
-        // Clean up the file after streaming
-        fileStream.on('end', () => {
-          unlink(archivePath, (err) => {
-            if (err) console.error('Error deleting temp file:', err);
-          });
-        });
-        
-      } else {
-        console.error('❌ Failed to create source archive:', errorOutput);
-        res.status(500).json({ error: 'Failed to create source code archive' });
+        for (const item of items) {
+          const fullPath = path.join(dirPath, item);
+          const itemStat = await stat(fullPath);
+          const relativePath = path.join(archivePath, item);
+          
+          // Skip excluded directories and files
+          if (shouldExclude(item, fullPath)) {
+            continue;
+          }
+          
+          if (itemStat.isDirectory()) {
+            await addDirectoryToArchive(fullPath, relativePath);
+          } else {
+            archive.file(fullPath, { name: relativePath });
+          }
+        }
+      } catch (error) {
+        console.error(`Error reading directory ${dirPath}:`, error);
       }
-    });
+    }
+    
+    // Function to determine if file/directory should be excluded
+    function shouldExclude(item: string, fullPath: string): boolean {
+      const excludePatterns = [
+        'node_modules',
+        '.git',
+        'dist',
+        'backups',
+        'versions',
+        'downloaded-code',
+        'source-archives',
+        '.DS_Store',
+        '*.log',
+        '*.tar.gz',
+        '*.zip',
+        'data.db',
+        'data.db-shm',
+        'data.db-wal'
+      ];
+      
+      return excludePatterns.some(pattern => {
+        if (pattern.includes('*')) {
+          return item.includes(pattern.replace('*', ''));
+        }
+        return item === pattern || fullPath.includes(pattern);
+      });
+    }
+    
+    // Add current directory to archive
+    await addDirectoryToArchive(process.cwd());
+    
+    // Finalize the archive
+    await archive.finalize();
+    
+    console.log(`✅ Source code archive created: ${archiveName}`);
     
   } catch (error) {
     console.error('Error creating source code download:', error);
