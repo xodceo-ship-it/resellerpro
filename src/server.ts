@@ -1011,6 +1011,14 @@ app.get("/user/sniper-status.json", requireAuth, async (req: any, res) => {
       ORDER BY started_at DESC
     `).all(userId) as any[];
     
+    // Get all stopped searches for the user (for "Last Used" information)
+    const stoppedSearches = db.prepare(`
+      SELECT id, keyword_ids, started_at, stopped_at, total_alerts
+      FROM sniper_searches 
+      WHERE user_id = ? AND is_active = 0 AND stopped_at IS NOT NULL
+      ORDER BY stopped_at DESC
+    `).all(userId) as any[];
+    
     if (activeSearches.length > 0) {
       // Return multiple searches
       const searches = activeSearches.map(search => ({
@@ -1027,6 +1035,12 @@ app.get("/user/sniper-status.json", requireAuth, async (req: any, res) => {
         success: true,
         isActive: true,
         searches: searches,
+        stoppedSearches: stoppedSearches.map(search => ({
+          keywordIds: JSON.parse(search.keyword_ids || '[]'),
+          startedAt: search.started_at,
+          stoppedAt: search.stopped_at,
+          totalAlerts: search.total_alerts || 0
+        })),
         // Legacy fields for backward compatibility (using first search)
         searchId: searches[0].searchId,
         keywordIds: searches[0].keywordIds,
@@ -1039,7 +1053,13 @@ app.get("/user/sniper-status.json", requireAuth, async (req: any, res) => {
       res.json({ 
         success: true,
         isActive: false,
-        searches: []
+        searches: [],
+        stoppedSearches: stoppedSearches.map(search => ({
+          keywordIds: JSON.parse(search.keyword_ids || '[]'),
+          startedAt: search.started_at,
+          stoppedAt: search.stopped_at,
+          totalAlerts: search.total_alerts || 0
+        }))
       });
     }
   } catch (error) {

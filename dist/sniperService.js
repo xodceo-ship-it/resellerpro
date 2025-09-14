@@ -560,6 +560,14 @@ class SniperService {
             // Final check before logging completion
             if (this.activeSearches.has(searchId)) {
                 search.totalAlerts += alertsSent;
+                // Update the database with the new total alerts count
+                if (search.dbId && alertsSent > 0) {
+                    db.prepare(`
+            UPDATE sniper_searches 
+            SET total_alerts = total_alerts + ?, last_run_at = datetime('now')
+            WHERE id = ?
+          `).run(alertsSent, search.dbId);
+                }
                 console.log(`✅ Sniper run completed for ${searchId}: ${apiCallsUsed} API calls, ${alertsSent} alerts sent`);
                 console.log(`🔄 Search ${searchId} remains active - next run: ${search.cronSchedule}`);
                 // Log successful run with more details

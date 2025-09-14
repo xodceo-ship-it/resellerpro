@@ -4168,6 +4168,11 @@
             // Hide schedule info when no active searches
             this.hideScheduleInfo();
           }
+          
+          // Handle stopped searches for "Last Used" information
+          if (data.stoppedSearches && data.stoppedSearches.length > 0) {
+            this.updateStoppedSearchesInfo(data.stoppedSearches);
+          }
         } catch (error) {
           console.error('Error loading sniper status:', error);
           // Ensure UI is cleared when error occurs
@@ -4237,6 +4242,76 @@
         }
       }
       
+      updateStoppedSearchesInfo(stoppedSearches) {
+        // Create a map of keyword IDs to their last used information
+        const keywordLastUsed = new Map();
+        
+        stoppedSearches.forEach(search => {
+          if (search.keywordIds && Array.isArray(search.keywordIds)) {
+            search.keywordIds.forEach(keywordId => {
+              // Only keep the most recent stopped search for each keyword
+              if (!keywordLastUsed.has(keywordId) || 
+                  new Date(search.stoppedAt) > new Date(keywordLastUsed.get(keywordId).stoppedAt)) {
+                keywordLastUsed.set(keywordId, {
+                  stoppedAt: search.stoppedAt,
+                  totalAlerts: search.totalAlerts || 0
+                });
+              }
+            });
+          }
+        });
+        
+        // Update the UI for keywords that have "Last Used" information
+        keywordLastUsed.forEach((info, keywordId) => {
+          const keyword = this.keywords.find(k => k.id === keywordId);
+          if (keyword) {
+            this.showLastUsedInfo(keywordId, info);
+          }
+        });
+      }
+      
+      showLastUsedInfo(keywordId, info) {
+        const row = document.getElementById(`keyword-row-${keywordId}`);
+        if (!row) return;
+        
+        // Check if keyword is not currently active (no active sniper status)
+        const status = document.getElementById(`sniper-status-${keywordId}`);
+        if (status && status.style.display !== 'none') {
+          // Keyword is active, don't show last used info
+          return;
+        }
+        
+        // Create or update the last used info element
+        let lastUsedElement = document.getElementById(`last-used-${keywordId}`);
+        if (!lastUsedElement) {
+          lastUsedElement = document.createElement('div');
+          lastUsedElement.id = `last-used-${keywordId}`;
+          lastUsedElement.className = 'last-used-info';
+          lastUsedElement.style.cssText = `
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--txt-secondary);
+            margin-top: 4px;
+          `;
+          
+          // Add it after the keyword term
+          const keywordTerm = row.querySelector('.keyword-term');
+          if (keywordTerm && keywordTerm.parentNode) {
+            keywordTerm.parentNode.insertBefore(lastUsedElement, keywordTerm.nextSibling);
+          }
+        }
+        
+        const stoppedDate = new Date(info.stoppedAt);
+        const hitsText = info.totalAlerts > 0 ? ` • ${info.totalAlerts} hit${info.totalAlerts === 1 ? '' : 's'}` : '';
+        
+        lastUsedElement.innerHTML = `
+          <div class="last-used-indicator" style="width: 6px; height: 6px; background: var(--txt-secondary); border-radius: 50%;"></div>
+          <span>Last Used: ${stoppedDate.toLocaleString()}${hitsText}</span>
+        `;
+      }
+      
       showSniperStatus(keywordId) {
         console.log('showSniperStatus called for keyword:', keywordId);
         const row = document.getElementById(`keyword-row-${keywordId}`);
@@ -4260,6 +4335,12 @@
           console.log('Stop button shown for keyword:', keywordId);
         } else {
           console.error('Could not find stop button element for keyword:', keywordId);
+        }
+        
+        // Hide last used info when sniper becomes active
+        const lastUsedElement = document.getElementById(`last-used-${keywordId}`);
+        if (lastUsedElement) {
+          lastUsedElement.style.display = 'none';
         }
       }
       
@@ -4331,78 +4412,21 @@
       }
       
       updateRuntimeInfo(keywordId, searchData) {
-        const runtimeElement = document.getElementById(`runtime-${keywordId}`);
         const hitsElement = document.getElementById(`hits-${keywordId}`);
         
-        if (runtimeElement && hitsElement) {
-          // Update runtime with more detailed information
-          if (searchData.uptime) {
-            const uptimeMs = searchData.uptime;
-            const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
-            const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((uptimeMs % (1000 * 60)) / 1000);
-            
-            let runtimeText = '';
-            if (hours > 0) {
-              runtimeText = `${hours}h ${minutes}m`;
-            } else if (minutes > 0) {
-              runtimeText = `${minutes}m ${seconds}s`;
-            } else {
-              runtimeText = `${seconds}s`;
-            }
-            
-            runtimeElement.textContent = `Running: ${runtimeText}`;
-            runtimeElement.title = `Started: ${new Date(Date.now() - uptimeMs).toLocaleString()}`;
-          } else if (searchData.started_at) {
-            // If we have a start time, calculate uptime
-            const startTime = new Date(searchData.started_at).getTime();
-            const uptimeMs = Date.now() - startTime;
-            const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
-            const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((uptimeMs % (1000 * 60)) / 1000);
-            
-            let runtimeText = '';
-            if (hours > 0) {
-              runtimeText = `${hours}h ${minutes}m`;
-            } else if (minutes > 0) {
-              runtimeText = `${minutes}m ${seconds}s`;
-            } else {
-              runtimeText = `${seconds}s`;
-            }
-            
-            runtimeElement.textContent = `Running: ${runtimeText}`;
-            runtimeElement.title = `Started: ${new Date(searchData.started_at).toLocaleString()}`;
-          } else if (searchData.totalRuns !== undefined) {
-            // For sniper data, show run count and status
-            const totalRuns = searchData.totalRuns || 0;
-            if (totalRuns > 0) {
-              runtimeElement.textContent = `Running: ${totalRuns} runs`;
-              if (searchData.lastRunAt) {
-                const lastRun = new Date(searchData.lastRunAt);
-                runtimeElement.title = `Last run: ${lastRun.toLocaleString()}`;
-              }
-            } else {
-              runtimeElement.textContent = 'Active: Ready to run';
-              runtimeElement.title = 'Sniper search is active and waiting for next scheduled run';
-            }
-          } else {
-            runtimeElement.textContent = 'Starting...';
-            runtimeElement.title = 'Sniper is initializing...';
-          }
-          
-          // Update hits with more context
+        if (hitsElement) {
+          // Update hits - only show successful hits/alerts in green
           const totalHits = searchData.totalAlerts || 0;
-          const lastRun = (searchData.lastRunAt || searchData.last_run_at) ? 
-            new Date(searchData.lastRunAt || searchData.last_run_at).toLocaleString() : 'Never';
           
+          // Always show hit count for active searches
+          hitsElement.textContent = `${totalHits} hit${totalHits === 1 ? '' : 's'}`;
           if (totalHits > 0) {
-            hitsElement.textContent = `${totalHits} hit${totalHits === 1 ? '' : 's'}`;
             hitsElement.style.color = 'var(--success)';
-            hitsElement.title = `Total alerts found. Last scan: ${lastRun}`;
+            hitsElement.title = `Successful alerts found: ${totalHits}`;
           } else {
             hitsElement.textContent = '0 hits';
             hitsElement.style.color = 'var(--secondary)';
-            hitsElement.title = `No alerts yet. Last scan: ${lastRun}`;
+            hitsElement.title = 'No alerts yet';
           }
         }
       }
@@ -4534,7 +4558,6 @@
                   <div class="sniper-indicator"></div>
                   <span>Sniper Active</span>
                   <div class="sniper-runtime-info">
-                    <span class="runtime-text" id="runtime-${keyword.id}">Starting...</span>
                     <span class="hits-text" id="hits-${keyword.id}">0 hits</span>
                   </div>
                 </div>
