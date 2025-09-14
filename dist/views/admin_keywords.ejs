@@ -50,8 +50,8 @@
     .header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 24px 0;
-      margin-bottom: 32px;
+      padding: 20px 0;
+      margin-bottom: 24px;
     }
     
     .header-content {
@@ -67,84 +67,27 @@
       gap: 20px;
     }
     
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--txt-secondary);
-      text-decoration: none;
-      font-size: 14px;
-      padding: 8px 12px;
-      border-radius: var(--radius);
-      transition: all 0.2s;
-    }
-    
-    .back-btn:hover {
-      color: var(--txt);
-      background: var(--surface-elevated);
-    }
-    
-    .header-info h1 {
-      margin: 0 0 4px 0;
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--txt);
-    }
-    
-    .header-info .user-email {
-      margin: 0;
-      font-size: 16px;
-      color: var(--txt-secondary);
-    }
-    
-    .header-stats {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-    }
-    
-    .stat-card {
-      background: var(--surface-elevated);
-      padding: 16px 20px;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      text-align: center;
-      min-width: 120px;
-      position: relative;
-      overflow: hidden;
-    }
-    
-    .stat-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--primary), var(--success));
-    }
-    
-    .stat-card .stat-number {
-      display: block;
-      color: var(--txt);
-      font-weight: 700;
-      font-size: 24px;
-      margin-bottom: 4px;
-    }
-    
-    .stat-card .stat-label {
-      font-size: 12px;
-      color: var(--txt-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      font-weight: 600;
-    }
-    
-    .header-right {
+    .header-info {
       display: flex;
       align-items: center;
       gap: 20px;
     }
+    
+    .logo-container {
+      flex-shrink: 0;
+    }
+    
+    .logo {
+      height: 32px;
+      width: auto;
+    }
+    
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
     
     /* User Profile Section */
     .user-profile {
@@ -161,8 +104,8 @@
     }
     
     .user-avatar {
-      width: 56px;
-      height: 56px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--primary), var(--success));
       color: white;
@@ -170,7 +113,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 20px;
+      font-size: 18px;
       cursor: pointer;
       transition: all 0.2s;
       box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
@@ -232,7 +175,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg);
-      min-width: 240px;
+      min-width: 280px;
       z-index: 1000;
       margin-top: 8px;
     }
@@ -242,17 +185,20 @@
     }
     
     .dropdown-header {
-      padding: 16px;
+      padding: 16px 20px;
       border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
     
-    .user-name {
+    .dropdown-header .user-name {
       font-weight: 600;
       color: var(--txt);
       margin-bottom: 4px;
+      font-size: 16px;
     }
     
-    .user-email {
+    .dropdown-header .user-email {
       font-size: 13px;
       color: var(--txt-secondary);
     }
@@ -265,11 +211,16 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 16px;
+      padding: 12px 20px;
       color: var(--txt);
       text-decoration: none;
       font-size: 14px;
       transition: background-color 0.2s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
     }
     
     .dropdown-item:hover {
@@ -673,6 +624,22 @@
       color: white;
     }
     
+    /* Copyright Footer */
+    .copyright-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      margin-top: 24px;
+      text-align: center;
+    }
+    
+    .copyright-footer p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--txt-secondary);
+      font-weight: 500;
+    }
+
     /* Responsive */
     @media (max-width: 768px) {
       .container {
@@ -682,7 +649,7 @@
       .header-content {
         flex-direction: column;
         align-items: flex-start;
-        gap: 20px;
+        gap: 16px;
       }
       
       .header-left {
@@ -692,21 +659,51 @@
         width: 100%;
       }
       
-      .header-stats {
-        flex-wrap: wrap;
+      .header-info {
+        flex-direction: column;
+        align-items: flex-start;
         gap: 12px;
         width: 100%;
       }
       
-      .stat-card {
-        flex: 1;
-        min-width: 100px;
+      .user-profile {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .user-dropdown {
+        left: 0;
+        right: 0;
+        min-width: auto;
+        width: 100%;
+        transform: translateX(0);
+      }
+      
+      .copyright-footer {
+        padding: 12px 16px;
       }
       
       .toolbar {
         padding: 16px;
         flex-direction: column;
         gap: 12px;
+      }
+      
+      .toolbar-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      
+      .toolbar-actions {
+        justify-content: stretch;
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .toolbar-actions .btn {
+        width: 100%;
+        justify-content: center;
       }
       
       .filters-grid {
@@ -1107,94 +1104,84 @@
     <div class="container">
       <div class="header-content">
         <div class="header-left">
-          <a href="/admin" class="back-btn">
-            ← Back to Admin
-          </a>
           <div class="header-info">
-            <h1><%= target.username %>'s Keywords</h1>
-            <p class="user-email"><%= target.email %></p>
+            <div class="logo-container">
+              <img src="/logo.svg" alt="WATCHER" class="logo" />
+            </div>
+            <p class="subtitle">Monitor eBay listings with real-time alerts</p>
           </div>
         </div>
         
-        <div class="header-right">
-          <div class="header-stats">
-            <div class="stat-card">
-              <span class="stat-number" id="totalKeywords"><%= keywords ? keywords.length : 0 %></span>
-              <span class="stat-label">Total</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-number" id="activeKeywords"><%= keywords ? keywords.filter(k => !k.min_price && !k.max_price).length : 0 %></span>
-              <span class="stat-label">Active</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-number" id="premiumKeywords"><%= keywords ? keywords.filter(k => k.category_id || k.seller_username || k.condition_filter).length : 0 %></span>
-              <span class="stat-label">Premium</span>
-            </div>
+        <!-- User Profile Section -->
+        <div class="user-profile">
+          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
           </div>
           
-          <div class="user-profile">
-            <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
-              <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+          <div class="user-info">
+            <h3 class="user-name"><%= (user && user.username) || 'User' %></h3>
+            <p class="user-role">
+              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+              </span>
+            </p>
+          </div>
+          
+          <!-- User Dropdown -->
+          <div class="user-dropdown" id="userDropdown">
+            <div class="dropdown-header">
+              <div class="user-name"><%= (user && user.username) || 'User' %></div>
+              <div class="user-email"><%= (user && user.email) || '—' %></div>
             </div>
             
-            <div class="user-info">
-              <h3><%= (user && user.username) || 'User' %></h3>
-              <p class="user-role">
-                <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
-                  <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
-                </span>
-              </p>
-            </div>
-            
-            <!-- User Dropdown -->
-            <div class="user-dropdown" id="userDropdown">
-              <div class="dropdown-header">
-                <div class="user-name"><%= (user && user.username) || 'User' %></div>
-                <div class="user-email"><%= (user && user.email) || '—' %></div>
-              </div>
+            <div class="dropdown-menu">
+              <a href="/keywords" class="dropdown-item">
+                <span>🏠</span>
+                Home
+              </a>
               
-              <div class="dropdown-menu">
-                <a href="/keywords" class="dropdown-item">
-                  <span>🏠</span>
-                  Home
+              <a href="/user-profile" class="dropdown-item">
+                <span>👤</span>
+                Profile Settings
+              </a>
+              
+              <% if (user && user.role === 'admin') { %>
+                <a href="/admin" class="dropdown-item admin">
+                  <span>⚙️</span>
+                  Admin Panel
                 </a>
-                
-                <% if (user && user.role === 'admin') { %>
-                  <a href="/admin" class="dropdown-item admin">
-                    <span>⚙️</span>
-                    Admin Panel
-                  </a>
-                  <div class="dropdown-separator"></div>
-                <% } %>
-                
-                <a href="/cron-editor" class="dropdown-item">
-                  <span>🎯</span>
-                  Sniper Configuration
-                </a>
-                
-                <a href="/telegram-config" class="dropdown-item">
-                  <span>📱</span>
-                  Telegram Setup
-                </a>
-                
-                <a href="/logs" class="dropdown-item">
-                  <span>📜</span>
-                  View Logs
-                </a>
-                
                 <div class="dropdown-separator"></div>
-                
-                <form method="post" action="/logout" style="margin: 0;">
-                  <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
-                    <span>🚪</span>
-                    Logout
-                  </button>
-                </form>
-              </div>
+              <% } %>
+              
+              <a href="/cron-editor" class="dropdown-item">
+                <span>🎯</span>
+                Sniper Configuration
+              </a>
+              
+              <a href="/telegram-config" class="dropdown-item">
+                <span>📱</span>
+                Telegram Setup
+              </a>
+              
+              <a href="/logs" class="dropdown-item">
+                <span>📜</span>
+                View Logs
+              </a>
+              
+              <div class="dropdown-separator"></div>
+              
+              <form method="post" action="/logout" style="margin: 0;">
+                <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+                  <span>🚪</span>
+                  Logout
+                </button>
+              </form>
             </div>
           </div>
         </div>
       </div>
+      
+
     </div>
   </div>
 
@@ -1838,9 +1825,10 @@
         const formData = new FormData(document.getElementById('keywordForm'));
         const keywordData = Object.fromEntries(formData.entries());
         
-        // Convert empty strings to null for optional fields
+        // Convert empty strings to null for optional fields (but not required fields)
+        const optionalFields = ['min_price', 'max_price', 'listing_format', 'category_name', 'seller_username', 'condition_filter', 'location_filter', 'shipping_filter'];
         Object.keys(keywordData).forEach(key => {
-          if (keywordData[key] === '') {
+          if (keywordData[key] === '' && optionalFields.includes(key)) {
             keywordData[key] = null;
           }
         });
@@ -1869,7 +1857,7 @@
           if (result.success) {
             this.showSuccessMessage(this.currentKeywordId ? 'Keyword updated successfully!' : 'Keyword created successfully!');
             this.closeModal();
-            this.refreshKeywords();
+            this.refreshKeywords(true); // Pass true to indicate silent refresh
           } else {
             throw new Error(result.message || 'Failed to save keyword');
           }
@@ -1894,7 +1882,7 @@
           if (result.success) {
             this.showSuccessMessage('Keyword deleted successfully!');
             this.closeDeleteModal();
-            this.refreshKeywords();
+            this.refreshKeywords(true); // Silent refresh
           } else {
             throw new Error(result.message || 'Failed to delete keyword');
           }
@@ -1933,13 +1921,16 @@
         }
       }
       
-      async refreshKeywords() {
+      async refreshKeywords(silent = false) {
         try {
-          // Show loading state
+          // Show loading state only if not silent
           const refreshBtn = document.getElementById('refreshBtn');
-          const originalText = refreshBtn.textContent;
-          refreshBtn.textContent = '🔄 Refreshing...';
-          refreshBtn.disabled = true;
+          let originalText = '';
+          if (!silent) {
+            originalText = refreshBtn.textContent;
+            refreshBtn.textContent = '🔄 Refreshing...';
+            refreshBtn.disabled = true;
+          }
           
           const response = await fetch(`/admin/keywords/${this.targetUser.id}`);
           if (response.ok) {
@@ -1949,18 +1940,25 @@
             this.renderKeywords();
             this.updateStats();
             this.lastRefreshTime = new Date();
-            this.showSuccessMessage('Keywords refreshed successfully!');
+            
+            // Only show success message if not silent
+            if (!silent) {
+              this.showSuccessMessage('Keywords refreshed successfully!');
+            }
           } else {
             throw new Error(`HTTP ${response.status}: ${response.statusText}`);
           }
         } catch (error) {
           console.error('Error refreshing keywords:', error);
+          // Always show error messages, even in silent mode
           this.showErrorMessage('Failed to refresh keywords: ' + error.message);
         } finally {
-          // Restore button state
-          const refreshBtn = document.getElementById('refreshBtn');
-          refreshBtn.textContent = '🔄 Refresh';
-          refreshBtn.disabled = false;
+          // Restore button state only if not silent
+          if (!silent) {
+            const refreshBtn = document.getElementById('refreshBtn');
+            refreshBtn.textContent = '🔄 Refresh';
+            refreshBtn.disabled = false;
+          }
         }
       }
       
@@ -2053,5 +2051,10 @@
     // Initialize keywords manager
     const keywordsManager = new AdvancedKeywordsManager();
   </script>
+
+  <!-- Copyright Footer -->
+  <div class="copyright-footer">
+    <p>&copy; WATCHER Copyright 2025 v1.0</p>
+  </div>
 </body>
 </html>
