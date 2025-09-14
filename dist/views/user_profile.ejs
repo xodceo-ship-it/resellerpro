@@ -276,7 +276,7 @@
     }
     
     .user-info {
-      flex: 1;
+      margin-left: auto;
     }
     
     .user-info h3 {
@@ -468,6 +468,7 @@
       
       .user-profile {
         width: 100%;
+        justify-content: space-between;
       }
       
       .content-title {
@@ -495,9 +496,6 @@
       
       .user-profile {
         padding: 16px;
-        flex-direction: column;
-        text-align: center;
-        gap: 12px;
       }
       
       .user-avatar {
@@ -511,11 +509,11 @@
       }
       
       .user-dropdown {
-        right: auto;
         left: 0;
         right: 0;
-        width: 100%;
         min-width: auto;
+        width: 100%;
+        transform: translateX(0);
       }
     }
     

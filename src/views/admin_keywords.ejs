@@ -1714,9 +1714,14 @@
         const activeKeywords = this.keywords.filter(k => !k.min_price && !k.max_price).length;
         const premiumKeywords = this.keywords.filter(k => k.category_id || k.seller_username || k.condition_filter).length;
         
-        document.getElementById('totalKeywords').textContent = totalKeywords;
-        document.getElementById('activeKeywords').textContent = activeKeywords;
-        document.getElementById('premiumKeywords').textContent = premiumKeywords;
+        // Only update stats if the elements exist
+        const totalElement = document.getElementById('totalKeywords');
+        const activeElement = document.getElementById('activeKeywords');
+        const premiumElement = document.getElementById('premiumKeywords');
+        
+        if (totalElement) totalElement.textContent = totalKeywords;
+        if (activeElement) activeElement.textContent = activeKeywords;
+        if (premiumElement) premiumElement.textContent = premiumKeywords;
       }
       
       exportKeywords() {
@@ -1764,18 +1769,28 @@
       }
       
       editKeyword(id) {
+        console.log('editKeyword called with id:', id);
         const keyword = this.keywords.find(k => k.id === id);
-        if (!keyword) return;
+        if (!keyword) {
+          console.error('Keyword not found with id:', id);
+          return;
+        }
         
+        console.log('Found keyword:', keyword);
         this.currentKeywordId = id;
         this.showModal('Edit Keyword', 'Update keyword settings and filters');
         this.populateForm(keyword);
       }
       
       deleteKeyword(id) {
+        console.log('deleteKeyword called with id:', id);
         const keyword = this.keywords.find(k => k.id === id);
-        if (!keyword) return;
+        if (!keyword) {
+          console.error('Keyword not found with id:', id);
+          return;
+        }
         
+        console.log('Found keyword to delete:', keyword);
         this.currentKeywordId = id;
         this.showDeleteModal(keyword.term);
       }
@@ -2049,7 +2064,7 @@
     }
     
     // Initialize keywords manager
-    const keywordsManager = new AdvancedKeywordsManager();
+    window.keywordsManager = new AdvancedKeywordsManager();
   </script>
 
   <!-- Copyright Footer -->
