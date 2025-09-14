@@ -1653,17 +1653,6 @@
         font-size: 14px;
         min-height: 48px;
         width: 100%; /* Make button full width on mobile */
-        justify-content: center;
-        margin-bottom: 8px;
-      }
-      
-      .toolbar-section .btn {
-        width: 100%;
-        margin-bottom: 8px;
-      }
-      
-      .toolbar-section:last-child .btn {
-        margin-bottom: 0;
       }
       
       .help-content {
@@ -4352,21 +4341,59 @@
         const hitsElement = document.getElementById(`hits-${keywordId}`);
         
         if (runtimeElement && hitsElement) {
-          // Update runtime with hit counter instead of time
-          const totalHits = searchData.totalAlerts || 0;
-          const totalRuns = searchData.totalRuns || 0;
-          
-          if (totalRuns > 0) {
-            runtimeElement.textContent = `Active: ${totalHits} hits`;
-            if (searchData.lastRunAt) {
-              const lastRun = new Date(searchData.lastRunAt);
-              runtimeElement.title = `Last run: ${lastRun.toLocaleString()} | Total runs: ${totalRuns}`;
+          // Update runtime with more detailed information
+          if (searchData.uptime) {
+            const uptimeMs = searchData.uptime;
+            const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
+            const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((uptimeMs % (1000 * 60)) / 1000);
+            
+            let runtimeText = '';
+            if (hours > 0) {
+              runtimeText = `${hours}h ${minutes}m`;
+            } else if (minutes > 0) {
+              runtimeText = `${minutes}m ${seconds}s`;
             } else {
-              runtimeElement.title = `Total runs: ${totalRuns}`;
+              runtimeText = `${seconds}s`;
+            }
+            
+            runtimeElement.textContent = `Running: ${runtimeText}`;
+            runtimeElement.title = `Started: ${new Date(Date.now() - uptimeMs).toLocaleString()}`;
+          } else if (searchData.started_at) {
+            // If we have a start time, calculate uptime
+            const startTime = new Date(searchData.started_at).getTime();
+            const uptimeMs = Date.now() - startTime;
+            const hours = Math.floor(uptimeMs / (1000 * 60 * 60));
+            const minutes = Math.floor((uptimeMs % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((uptimeMs % (1000 * 60)) / 1000);
+            
+            let runtimeText = '';
+            if (hours > 0) {
+              runtimeText = `${hours}h ${minutes}m`;
+            } else if (minutes > 0) {
+              runtimeText = `${minutes}m ${seconds}s`;
+            } else {
+              runtimeText = `${seconds}s`;
+            }
+            
+            runtimeElement.textContent = `Running: ${runtimeText}`;
+            runtimeElement.title = `Started: ${new Date(searchData.started_at).toLocaleString()}`;
+          } else if (searchData.totalRuns !== undefined) {
+            // For sniper data, show run count and status
+            const totalRuns = searchData.totalRuns || 0;
+            if (totalRuns > 0) {
+              runtimeElement.textContent = `Running: ${totalRuns} runs`;
+              if (searchData.lastRunAt) {
+                const lastRun = new Date(searchData.lastRunAt);
+                runtimeElement.title = `Last run: ${lastRun.toLocaleString()}`;
+              }
+            } else {
+              runtimeElement.textContent = 'Active: Ready to run';
+              runtimeElement.title = 'Sniper search is active and waiting for next scheduled run';
             }
           } else {
-            runtimeElement.textContent = 'Active: Ready';
-            runtimeElement.title = 'Sniper search is active and waiting for next scheduled run';
+            runtimeElement.textContent = 'Starting...';
+            runtimeElement.title = 'Sniper is initializing...';
           }
           
           // Update hits with more context
