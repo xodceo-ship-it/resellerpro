@@ -1694,14 +1694,11 @@ app.put("/admin/keywords/:userId/:keywordId", requireAdmin, async (req, res) => 
         const userId = parseInt(req.params.userId);
         const keywordId = parseInt(req.params.keywordId);
         const { term, min_price, max_price, listing_format, category_name, seller_username, seller_include, condition_filter, location_filter, shipping_filter } = req.body;
-        console.log('Admin keyword update - User ID:', userId, 'Keyword ID:', keywordId);
-        console.log('Admin keyword update - Request body:', req.body);
         if (!term || term.trim() === '') {
             return res.status(400).json({ success: false, message: "Keyword term is required" });
         }
         // Verify the keyword belongs to the user
         const existingKeyword = db.prepare("SELECT id FROM keywords WHERE id = ? AND user_id = ?").get(keywordId, userId);
-        console.log('Admin keyword update - Existing keyword:', existingKeyword);
         if (!existingKeyword) {
             return res.status(404).json({ success: false, message: "Keyword not found" });
         }
@@ -1709,24 +1706,11 @@ app.put("/admin/keywords/:userId/:keywordId", requireAdmin, async (req, res) => 
         const parsedMinPrice = min_price === null || min_price === '' ? null : parseFloat(min_price);
         const parsedMaxPrice = max_price === null || max_price === '' ? null : parseFloat(max_price);
         const parsedSellerInclude = seller_include === '1' || seller_include === 1 ? 1 : 0;
-        console.log('Admin keyword update - Parsed values:', {
-            term: term.trim(),
-            min_price: parsedMinPrice,
-            max_price: parsedMaxPrice,
-            listing_format,
-            category_name,
-            seller_username,
-            seller_include: parsedSellerInclude,
-            condition_filter,
-            location_filter,
-            shipping_filter
-        });
         const result = db.prepare(`
       UPDATE keywords 
       SET term = ?, min_price = ?, max_price = ?, listing_format = ?, category_name = ?, seller_username = ?, seller_include = ?, condition_filter = ?, location_filter = ?, shipping_filter = ?
       WHERE id = ? AND user_id = ?
     `).run(term.trim(), parsedMinPrice, parsedMaxPrice, listing_format, category_name, seller_username, parsedSellerInclude, condition_filter, location_filter, shipping_filter, keywordId, userId);
-        console.log('Admin keyword update - Result:', result);
         if (result.changes === 0) {
             return res.status(404).json({ success: false, message: "Keyword not found or no changes made" });
         }
