@@ -3996,6 +3996,193 @@ app.post("/admin/license-keys/cleanup", requireAdmin, (req: any, res) => {
   }
 });
 
+// Export license keys
+app.get("/admin/license-keys/export", requireAdmin, (req: any, res) => {
+  try {
+    const { format, status, creator, dateRange, durationMin, durationMax } = req.query;
+    
+    // Build the query with filters
+    let query = `
+      SELECT lk.*, u.username as created_by_username, u2.username as used_by_username
+      FROM license_keys lk
+      LEFT JOIN users u ON lk.created_by_admin_id = u.id
+      LEFT JOIN users u2 ON lk.used_by_user_id = u2.id
+      WHERE 1=1
+    `;
+    
+    const params: any[] = [];
+    
+    // Status filter
+    if (status && status !== 'all') {
+      if (status === 'unused') {
+        query += ' AND lk.is_used = 0';
+      } else if (status === 'used') {
+        query += ' AND lk.is_used = 1';
+      } else if (status === 'expired') {
+        query += ' AND lk.expires_at < datetime("now")';
+      }
+    }
+    
+    // Creator filter
+    if (creator && creator !== 'all') {
+      query += ' AND lk.created_by_admin_id = ?';
+      params.push(creator);
+    }
+    
+    // Duration filter
+    if (durationMin && durationMax) {
+      query += ' AND lk.duration_days >= ? AND lk.duration_days <= ?';
+      params.push(durationMin, durationMax);
+    } else if (durationMin) {
+      query += ' AND lk.duration_days >= ?';
+      params.push(durationMin);
+    } else if (durationMax) {
+      query += ' AND lk.duration_days <= ?';
+      params.push(durationMax);
+    }
+    
+    // Date range filter
+    if (dateRange && dateRange !== 'all') {
+      const now = new Date();
+      let startDate: Date;
+      
+      switch (dateRange) {
+        case 'today':
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          break;
+        case 'week':
+          startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+          break;
+        case 'month':
+          startDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+          break;
+        case 'quarter':
+          startDate = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+          break;
+        case 'year':
+          startDate = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+          break;
+        default:
+          startDate = new Date(0);
+      }
+      
+      query += ' AND lk.created_at >= ?';
+      params.push(startDate.toISOString());
+    }
+    
+    query += ' ORDER BY lk.created_at DESC';
+    
+    const licenseKeys = db.prepare(query).all(...params) as any[];
+    
+    // Generate filename with timestamp
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').split('T')[0];
+    let filename = `license-keys-export-${timestamp}`;
+    
+    if (format === 'csv') {
+      filename += '.csv';
+      
+      // Generate CSV content
+      const headers = [
+        'Key Code',
+        'Duration (Days)',
+        'Status',
+        'Used By',
+        'Used At',
+        'Expires At',
+        'Created By',
+        'Created At',
+        'Notes'
+      ];
+      
+      const csvRows = [headers.join(',')];
+      
+      licenseKeys.forEach(key => {
+        const status = key.is_used ? 'Used' : 'Unused';
+        const usedBy = key.used_by_username || '';
+        const usedAt = key.used_at ? new Date(key.used_at).toLocaleString() : '';
+        const expiresAt = key.expires_at ? new Date(key.expires_at).toLocaleString() : '';
+        const createdAt = new Date(key.created_at).toLocaleString();
+        const notes = (key.notes || '').replace(/"/g, '""'); // Escape quotes
+        const keyCode = key.key_code.replace(/"/g, '""'); // Escape quotes
+        
+        const row = [
+          `"${keyCode}"`,
+          key.duration_days,
+          status,
+          `"${usedBy}"`,
+          `"${usedAt}"`,
+          `"${expiresAt}"`,
+          `"${key.created_by_username || ''}"`,
+          `"${createdAt}"`,
+          `"${notes}"`
+        ];
+        
+        csvRows.push(row.join(','));
+      });
+      
+      const csvContent = csvRows.join('\n');
+      
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.send(csvContent);
+      
+    } else if (format === 'json') {
+      filename += '.json';
+      
+      const exportData = {
+        exportedAt: new Date().toISOString(),
+        totalKeys: licenseKeys.length,
+        filters: {
+          status,
+          creator,
+          dateRange,
+          durationMin,
+          durationMax
+        },
+        licenseKeys: licenseKeys.map(key => ({
+          keyCode: key.key_code,
+          durationDays: key.duration_days,
+          status: key.is_used ? 'used' : 'unused',
+          usedBy: key.used_by_username,
+          usedAt: key.used_at,
+          expiresAt: key.expires_at,
+          createdBy: key.created_by_username,
+          createdAt: key.created_at,
+          notes: key.notes
+        }))
+      };
+      
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.json(exportData);
+      
+    } else if (format === 'txt') {
+      filename += '.txt';
+      
+      const txtContent = licenseKeys.map(key => key.key_code).join('\n');
+      
+      res.setHeader('Content-Type', 'text/plain');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.send(txtContent);
+      
+    } else {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid format. Supported formats: csv, json, txt'
+      });
+    }
+    
+    console.log(`Admin ${req.user.username} exported ${licenseKeys.length} license keys in ${format} format`);
+    
+  } catch (error) {
+    console.error('Error exporting license keys:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to export license keys'
+    });
+  }
+});
+
 // Bulk generate license keys
 app.post("/admin/license-keys/bulk", requireAdmin, (req: any, res) => {
   try {
