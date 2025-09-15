@@ -820,24 +820,26 @@ class SniperService {
     const title = item.title || 'No title';
     const price = item.price ? `${item.price.value} ${item.price.currency}` : 'Price not available';
     const url = item.itemWebUrl || '#';
-    const seller = item.seller?.username || 'Unknown seller';
-    const location = item.itemLocation?.country || 'Unknown location';
     const condition = item.condition || 'Unknown condition';
     const format = item.buyingOptions?.[0]?.type || 'Unknown format';
+    const timestamp = new Date().toLocaleString('en-GB');
 
-    return `🎯 <b>NEW SNIPER ALERT</b>
+    // Convert format to BIN or Auction
+    const formatDisplay = format.toLowerCase().includes('fixed') ? 'BIN' : 
+                         format.toLowerCase().includes('auction') ? 'Auction' : 
+                         format;
 
-📝 <b>${title}</b>
-💰 <b>${price}</b>
-🏪 Seller: ${seller}
-📍 Location: ${location}
+    return `🎯 Sniper Alert for *${keyword.term}*
+
+📝 ${title}
+
+💰 Price: £${price.replace(/[^\d.,]/g, '').replace(',', '.')}
 🏷️ Condition: ${condition}
-🛒 Format: ${format}
-🔍 Keyword: "${keyword.term}"
+🛒 Format: ${formatDisplay}
 
 🔗 <a href="${url}">View Item</a>
 
-⚡ Found by eBay Sniper at ${new Date().toLocaleString('en-GB')}`;
+⚡ Sniper Alert info: Found by the Sniper @ ${timestamp}`;
   }
 
   private sleep(ms: number): Promise<void> {
