@@ -1,0 +1,13 @@
+<svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle -->
+  <circle cx="30" cy="30" r="25" fill="#3b82f6" stroke="#1e40af" stroke-width="2"/>
+  
+  <!-- Eye icon -->
+  <ellipse cx="30" cy="30" rx="12" ry="8" fill="white"/>
+  <circle cx="30" cy="30" r="4" fill="#3b82f6"/>
+  <circle cx="32" cy="28" r="1.5" fill="white"/>
+  
+  <!-- WATCHER text -->
+  <text x="70" y="25" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#ffffff">WATCHER</text>
+  <text x="70" y="40" font-family="Arial, sans-serif" font-size="10" fill="#a0a0a0">eBay Alert System</text>
+</svg>

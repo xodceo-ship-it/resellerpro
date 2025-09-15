@@ -3621,10 +3621,6 @@ app.post("/admin/license-keys/cleanup", requireAdmin, (req, res) => {
         });
     }
 });
-// Test route for debugging
-app.get("/admin/license-keys/test", requireAdmin, (req, res) => {
-    res.json({ success: true, message: "Test route working" });
-});
 // Export license keys
 app.get("/admin/license-keys/export", requireAdmin, (req, res) => {
     try {
