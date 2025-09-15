@@ -206,6 +206,43 @@ CREATE TABLE IF NOT EXISTS api_calls (
 CREATE INDEX IF NOT EXISTS idx_api_calls_created_at ON api_calls(created_at);
 CREATE INDEX IF NOT EXISTS idx_api_calls_user_id ON api_calls(user_id);
 CREATE INDEX IF NOT EXISTS idx_api_calls_status_code ON api_calls(status_code);
+
+-- License keys table for redemption system
+CREATE TABLE IF NOT EXISTS license_keys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key_code TEXT UNIQUE NOT NULL,
+  duration_days INTEGER NOT NULL,
+  is_used INTEGER DEFAULT 0,
+  used_by_user_id INTEGER,
+  used_at DATETIME,
+  expires_at DATETIME,
+  created_by_admin_id INTEGER,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  notes TEXT,
+  FOREIGN KEY (used_by_user_id) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (created_by_admin_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- User premium subscriptions table
+CREATE TABLE IF NOT EXISTS user_premium_subscriptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  license_key_id INTEGER,
+  started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  is_active INTEGER DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (license_key_id) REFERENCES license_keys(id) ON DELETE SET NULL
+);
+
+-- License keys indexes
+CREATE INDEX IF NOT EXISTS idx_license_keys_code ON license_keys(key_code);
+CREATE INDEX IF NOT EXISTS idx_license_keys_used ON license_keys(is_used);
+CREATE INDEX IF NOT EXISTS idx_license_keys_expires ON license_keys(expires_at);
+CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_user ON user_premium_subscriptions(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_active ON user_premium_subscriptions(is_active);
+CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_expires ON user_premium_subscriptions(expires_at);
 `);
 // --- Migrations / backfills for older databases ----------------------------
 const safeExec = (sql) => { try {
@@ -312,6 +349,41 @@ safeExec(`CREATE INDEX IF NOT EXISTS idx_api_keys_environment ON api_keys(enviro
 safeExec(`CREATE INDEX IF NOT EXISTS idx_api_call_logs_key ON api_call_logs(api_key_id)`);
 safeExec(`CREATE INDEX IF NOT EXISTS idx_api_call_logs_created ON api_call_logs(created_at)`);
 safeExec(`CREATE INDEX IF NOT EXISTS idx_api_call_logs_status ON api_call_logs(status_code)`);
+// License keys tables (redemption system)
+safeExec(`
+CREATE TABLE IF NOT EXISTS license_keys (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key_code TEXT UNIQUE NOT NULL,
+  duration_days INTEGER NOT NULL,
+  is_used INTEGER DEFAULT 0,
+  used_by_user_id INTEGER,
+  used_at DATETIME,
+  expires_at DATETIME,
+  created_by_admin_id INTEGER,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  notes TEXT,
+  FOREIGN KEY (used_by_user_id) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (created_by_admin_id) REFERENCES users(id) ON DELETE SET NULL
+)`);
+safeExec(`
+CREATE TABLE IF NOT EXISTS user_premium_subscriptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  license_key_id INTEGER,
+  started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  is_active INTEGER DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (license_key_id) REFERENCES license_keys(id) ON DELETE SET NULL
+)`);
+// License keys indexes
+safeExec(`CREATE INDEX IF NOT EXISTS idx_license_keys_code ON license_keys(key_code)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_license_keys_used ON license_keys(is_used)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_license_keys_expires ON license_keys(expires_at)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_user ON user_premium_subscriptions(user_id)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_active ON user_premium_subscriptions(is_active)`);
+safeExec(`CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_expires ON user_premium_subscriptions(expires_at)`);
 // --- Role normalization ------------------------------------------------------
 // Convert legacy or invalid roles to our canonical set: 'standard' | 'premium' | 'admin'
 try {

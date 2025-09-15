@@ -14,6 +14,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import * as premiumFeatures from "./premiumFeatures.js";
+import { createLicenseKey, getAllLicenseKeys, getLicenseKeyCount, getLicenseKeyStats, redeemLicenseKey, getUserPremiumSubscription, getUserPremiumSubscriptions, getPremiumSubscriptionStats, cleanupExpiredSubscriptions } from './licenseKeys.js';
 /* ============================================================================
    Helpers
    ========================================================================== */
@@ -220,9 +221,9 @@ function getDefaultCronForRole(role) {
             return "*/5 * * * *"; // Every 5 minutes
     }
 }
-function getCronOptionsForRole(role) {
+function getCronOptionsForRole(role, userId) {
     // Use premium features system
-    return premiumFeatures.getCronOptionsForRole(role);
+    return premiumFeatures.getCronOptionsForRole(role, userId);
 }
 // Import enhanced eBay categories
 import { getAllCategories, getTopLevelCategories, suggestCategoriesForKeyword, searchCategoriesByName } from './ebayCategories.js';
@@ -528,7 +529,8 @@ function requirePremium(req, res, next) {
             return res.redirect(`/login?next=${nextUrl}`);
         }
     }
-    if (req.user.role !== 'premium' && req.user.role !== 'admin') {
+    // Check if user has premium access (either role or active subscription)
+    if (!premiumFeatures.hasPremiumAccess(req.user.id, req.user.role)) {
         const error = createPermissionError("Premium access required. Please upgrade your account to access this feature.");
         return next(error);
     }
@@ -2029,7 +2031,7 @@ app.get("/cron-editor", requireAuth, (req, res) => {
     if (!user)
         return res.status(404).send("User not found");
     const currentCron = user.cron_schedule || getDefaultCronForRole(user.role || "standard");
-    const cronOptions = getCronOptionsForRole(user.role || "standard");
+    const cronOptions = getCronOptionsForRole(user.role || "standard", user.id);
     // Sniper monitor functionality removed
     const hasActiveSniper = false;
     res.render("cron_editor", {
@@ -2055,7 +2057,7 @@ app.post("/cron-editor/update", requireAuth, (req, res) => {
             user: req.user,
             currentCron: user.cron_schedule || getDefaultCronForRole(user.role || "standard"),
             cronDescription: getCronDescription(user.cron_schedule || getDefaultCronForRole(user.role || "standard")),
-            cronOptions: getCronOptionsForRole(user.role || "standard"),
+            cronOptions: getCronOptionsForRole(user.role || "standard", user.id),
             error: "Cron schedule cannot be empty",
             hasActiveSniper: false
         });
@@ -2066,32 +2068,32 @@ app.post("/cron-editor/update", requireAuth, (req, res) => {
             user: req.user,
             currentCron: user.cron_schedule || getDefaultCronForRole(user.role || "standard"),
             cronDescription: getCronDescription(user.cron_schedule || getDefaultCronForRole(user.role || "standard")),
-            cronOptions: getCronOptionsForRole(user.role || "standard"),
+            cronOptions: getCronOptionsForRole(user.role || "standard", user.id),
             error: "Invalid cron schedule format",
             hasActiveSniper: false
         });
     }
     // Check if user has permission for this cron schedule
-    const allowedOptions = getCronOptionsForRole(user.role || "standard");
+    const allowedOptions = getCronOptionsForRole(user.role || "standard", user.id);
     const isAllowed = allowedOptions.some(opt => opt.value === newCron);
     if (!isAllowed) {
         return res.render("cron_editor", {
             user: req.user,
             currentCron: user.cron_schedule || getDefaultCronForRole(user.role || "standard"),
             cronDescription: getCronDescription(user.cron_schedule || getDefaultCronForRole(user.role || "standard")),
-            cronOptions: getCronOptionsForRole(user.role || "standard"),
+            cronOptions: getCronOptionsForRole(user.role || "standard", user.id),
             error: "Your plan doesn't allow this scan frequency. Please upgrade to access faster scanning.",
             hasActiveSniper: false
         });
     }
     // Additional premium feature validation for intervals
-    const intervalValidation = premiumFeatures.validateSniperInterval(newCron, user.role || 'standard');
+    const intervalValidation = premiumFeatures.validateSniperInterval(newCron, user.role || 'standard', user.id);
     if (!intervalValidation.valid) {
         return res.render("cron_editor", {
             user: req.user,
             currentCron: user.cron_schedule || getDefaultCronForRole(user.role || "standard"),
             cronDescription: getCronDescription(user.cron_schedule || getDefaultCronForRole(user.role || "standard")),
-            cronOptions: getCronOptionsForRole(user.role || "standard"),
+            cronOptions: getCronOptionsForRole(user.role || "standard", user.id),
             error: intervalValidation.reason,
             hasActiveSniper: false
         });
@@ -2109,7 +2111,7 @@ app.post("/cron-editor/update", requireAuth, (req, res) => {
             user: req.user,
             currentCron: user.cron_schedule || getDefaultCronForRole(user.role || "standard"),
             cronDescription: getCronDescription(user.cron_schedule || getDefaultCronForRole(user.role || "standard")),
-            cronOptions: getCronOptionsForRole(user.role || "standard"),
+            cronOptions: getCronOptionsForRole(user.role || "standard", user.id),
             error: "Failed to update cron schedule: " + (e?.message || "Unknown error"),
             hasActiveSniper: hasActiveSniper,
             activeSearch: null
@@ -2120,7 +2122,7 @@ app.get("/cron-editor/options.json", requireAuth, (req, res) => {
     const user = getUserById(req.user.id);
     if (!user)
         return res.status(404).json({ error: "User not found" });
-    const cronOptions = getCronOptionsForRole(user.role || "standard");
+    const cronOptions = getCronOptionsForRole(user.role || "standard", user.id);
     res.json({
         ok: true,
         options: cronOptions,
@@ -3451,6 +3453,238 @@ app.use((err, req, res, next) => {
 /* ============================================================================
    Start server
    ========================================================================== */
+/* ============================================================================
+   License Keys Management Routes
+   ========================================================================== */
+// License keys management page
+app.get("/admin/license-keys", requireAdmin, (req, res) => {
+    try {
+        const stats = getLicenseKeyStats();
+        const subscriptionStats = getPremiumSubscriptionStats();
+        res.render("admin_license_keys", {
+            user: req.user,
+            stats,
+            subscriptionStats
+        });
+    }
+    catch (error) {
+        console.error('Error loading license keys page:', error);
+        res.status(500).send('Error loading license keys page');
+    }
+});
+// Get all license keys (JSON API)
+app.get("/admin/license-keys.json", requireAdmin, (req, res) => {
+    try {
+        const limit = parseInt(req.query.limit) || 50;
+        const offset = parseInt(req.query.offset) || 0;
+        const licenseKeys = getAllLicenseKeys(limit, offset);
+        const totalCount = getLicenseKeyCount();
+        res.json({
+            success: true,
+            licenseKeys,
+            totalCount,
+            limit,
+            offset,
+            hasMore: offset + limit < totalCount
+        });
+    }
+    catch (error) {
+        console.error('Error getting license keys:', error);
+        res.status(500).json({ success: false, error: 'Failed to get license keys' });
+    }
+});
+// Create new license key
+app.post("/admin/license-keys", requireAdmin, (req, res) => {
+    try {
+        const { durationDays, notes } = req.body;
+        if (!durationDays || !Number.isInteger(Number(durationDays)) || Number(durationDays) <= 0) {
+            return res.status(400).json({
+                success: false,
+                error: 'Valid duration in days is required'
+            });
+        }
+        const licenseKey = createLicenseKey(Number(durationDays), req.user.id, notes);
+        console.log(`Admin ${req.user.username} created license key: ${licenseKey.key_code} (${durationDays} days)`);
+        res.json({
+            success: true,
+            licenseKey,
+            message: `License key created successfully: ${licenseKey.key_code}`
+        });
+    }
+    catch (error) {
+        console.error('Error creating license key:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to create license key'
+        });
+    }
+});
+// Get license key statistics
+app.get("/admin/license-keys/stats.json", requireAdmin, (req, res) => {
+    try {
+        const stats = getLicenseKeyStats();
+        const subscriptionStats = getPremiumSubscriptionStats();
+        res.json({
+            success: true,
+            stats,
+            subscriptionStats
+        });
+    }
+    catch (error) {
+        console.error('Error getting license key stats:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to get license key statistics'
+        });
+    }
+});
+// Get list of creators for filter
+app.get("/admin/license-keys/creators", requireAdmin, (req, res) => {
+    try {
+        const creators = db.prepare(`
+      SELECT DISTINCT u.id, u.username 
+      FROM users u 
+      INNER JOIN license_keys lk ON u.id = lk.created_by_admin_id 
+      WHERE u.role = 'admin'
+      ORDER BY u.username
+    `).all();
+        res.json({
+            success: true,
+            creators
+        });
+    }
+    catch (error) {
+        console.error('Error getting creators:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to get creators list'
+        });
+    }
+});
+// Cleanup expired subscriptions
+app.post("/admin/license-keys/cleanup", requireAdmin, (req, res) => {
+    try {
+        const cleanedCount = cleanupExpiredSubscriptions();
+        console.log(`Admin ${req.user.username} cleaned up ${cleanedCount} expired subscriptions`);
+        res.json({
+            success: true,
+            message: `Cleaned up ${cleanedCount} expired subscriptions`,
+            cleanedCount
+        });
+    }
+    catch (error) {
+        console.error('Error cleaning up expired subscriptions:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to cleanup expired subscriptions'
+        });
+    }
+});
+// Bulk generate license keys
+app.post("/admin/license-keys/bulk", requireAdmin, (req, res) => {
+    try {
+        const { quantity, durationDays, notes } = req.body;
+        if (!quantity || !Number.isInteger(Number(quantity)) || Number(quantity) <= 0 || Number(quantity) > 100) {
+            return res.status(400).json({
+                success: false,
+                error: 'Valid quantity between 1 and 100 is required'
+            });
+        }
+        if (!durationDays || !Number.isInteger(Number(durationDays)) || Number(durationDays) <= 0) {
+            return res.status(400).json({
+                success: false,
+                error: 'Valid duration in days is required'
+            });
+        }
+        const licenseKeys = [];
+        const numKeys = Number(quantity);
+        const duration = Number(durationDays);
+        // Generate multiple license keys
+        for (let i = 0; i < numKeys; i++) {
+            const licenseKey = createLicenseKey(duration, req.user.id, notes);
+            licenseKeys.push(licenseKey);
+        }
+        console.log(`Admin ${req.user.username} bulk generated ${numKeys} license keys (${duration} days each)`);
+        res.json({
+            success: true,
+            licenseKeys,
+            message: `Successfully generated ${numKeys} license keys`
+        });
+    }
+    catch (error) {
+        console.error('Error bulk generating license keys:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to bulk generate license keys'
+        });
+    }
+});
+/* ============================================================================
+   User License Key Redemption Routes
+   ========================================================================== */
+// User redemption page
+app.get("/redeem", requireAuth, (req, res) => {
+    try {
+        const subscription = getUserPremiumSubscription(req.user.id);
+        const allSubscriptions = getUserPremiumSubscriptions(req.user.id);
+        res.render("redeem", {
+            user: req.user,
+            currentSubscription: subscription,
+            allSubscriptions
+        });
+    }
+    catch (error) {
+        console.error('Error loading redemption page:', error);
+        res.status(500).send('Error loading redemption page');
+    }
+});
+// Redeem license key
+app.post("/redeem", requireAuth, (req, res) => {
+    try {
+        const { licenseKey } = req.body;
+        if (!licenseKey || typeof licenseKey !== 'string') {
+            return res.status(400).json({
+                success: false,
+                error: 'License key is required'
+            });
+        }
+        const result = redeemLicenseKey(licenseKey.trim().toUpperCase(), req.user.id);
+        if (result.success) {
+            console.log(`User ${req.user.username} redeemed license key: ${licenseKey}`);
+        }
+        else {
+            console.log(`User ${req.user.username} failed to redeem license key: ${licenseKey} - ${result.message}`);
+        }
+        res.json(result);
+    }
+    catch (error) {
+        console.error('Error redeeming license key:', error);
+        res.status(500).json({
+            success: false,
+            error: 'An error occurred while redeeming the license key'
+        });
+    }
+});
+// Get user's premium subscription info
+app.get("/api/premium-status", requireAuth, (req, res) => {
+    try {
+        const subscription = getUserPremiumSubscription(req.user.id);
+        const hasPremium = premiumFeatures.hasPremiumAccess(req.user.id, req.user.role);
+        res.json({
+            success: true,
+            hasPremium,
+            subscription,
+            role: req.user.role
+        });
+    }
+    catch (error) {
+        console.error('Error getting premium status:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to get premium status'
+        });
+    }
+});
 app.listen(PORT, () => {
     console.log(`WATCHER running on http://localhost:${PORT} (env=${EBAY_ENV}, cron="${CRON_SCHEDULE}", new-window=${WINDOW_SECONDS}s)`);
 });

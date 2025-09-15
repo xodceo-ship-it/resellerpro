@@ -2,6 +2,7 @@
 // Manages premium user restrictions and capabilities
 
 import db from './db.js';
+import { hasActivePremiumSubscription } from './licenseKeys.js';
 
 interface CronOption {
   value: string;
@@ -31,8 +32,20 @@ interface UsernameChangeInfo {
   lastChanged?: string;
 }
 
-// Get available cron schedule options based on user role
-export function getCronOptionsForRole(role: string): CronOption[] {
+// Check if user has premium access (either role or active subscription)
+export function hasPremiumAccess(userId: number, role: string): boolean {
+  // Admin always has premium access
+  if (role === 'admin') return true;
+  
+  // Check if user has premium role
+  if (role === 'premium') return true;
+  
+  // Check if user has active premium subscription
+  return hasActivePremiumSubscription(userId);
+}
+
+// Get available cron schedule options based on user role and subscription
+export function getCronOptionsForRole(role: string, userId?: number): CronOption[] {
   const baseOptions: CronOption[] = [
     { value: "*/5 * * * *", label: "Every 5 minutes", description: "High frequency monitoring" },
     { value: "*/10 * * * *", label: "Every 10 minutes", description: "Regular monitoring" },
@@ -51,9 +64,12 @@ export function getCronOptionsForRole(role: string): CronOption[] {
     { value: "*/30 * * * * *", label: "Every 30 seconds", description: "Ultra-high frequency", isAdminOnly: true }
   ];
 
+  // Check if user has premium access
+  const hasPremium = userId ? hasPremiumAccess(userId, role) : (role === 'premium' || role === 'admin');
+  
   if (role === 'admin') {
     return [...adminOptions, ...premiumOptions, ...baseOptions];
-  } else if (role === 'premium') {
+  } else if (hasPremium) {
     return [...premiumOptions, ...baseOptions];
   } else {
     return baseOptions;
@@ -72,9 +88,9 @@ export function canStartSniperSearch(userId: number, role: string): SniperCheckR
 
     const currentCount = activeSearches?.count || 0;
     
-    // Set limits based on role
+    // Set limits based on role and premium access
     let maxAllowed = 1; // Standard users: 1 active search
-    if (role === 'premium') maxAllowed = 5; // Premium users: 5 active searches
+    if (hasPremiumAccess(userId, role)) maxAllowed = 5; // Premium users: 5 active searches
     if (role === 'admin') maxAllowed = 50; // Admin users: 50 active searches
 
     if (currentCount >= maxAllowed) {
@@ -100,10 +116,13 @@ export function canStartSniperSearch(userId: number, role: string): SniperCheckR
   }
 }
 
-// Validate sniper interval based on user role
-export function validateSniperInterval(cronSchedule: string, role: string): IntervalValidationResult {
+// Validate sniper interval based on user role and premium access
+export function validateSniperInterval(cronSchedule: string, role: string, userId?: number): IntervalValidationResult {
+  // Check if user has premium access
+  const hasPremium = userId ? hasPremiumAccess(userId, role) : (role === 'premium' || role === 'admin');
+  
   // Standard users are limited to intervals >= 5 minutes
-  if (role === 'standard') {
+  if (!hasPremium) {
     const restrictedPatterns = [
       '*/1 * * * *',  // Every minute
       '*/2 * * * *',  // Every 2 minutes
@@ -121,7 +140,7 @@ export function validateSniperInterval(cronSchedule: string, role: string): Inte
   }
 
   // Premium users are limited to intervals >= 1 minute
-  if (role === 'premium') {
+  if (hasPremium && role !== 'admin') {
     if (cronSchedule === '*/30 * * * * *') {
       return {
         valid: false,
@@ -136,7 +155,8 @@ export function validateSniperInterval(cronSchedule: string, role: string): Inte
 // Check if user can change username (with limits)
 export function canChangeUsername(user: any): UsernameChangeInfo {
   try {
-    const maxChanges = user.role === 'admin' ? 999 : (user.role === 'premium' ? 5 : 2);
+    const hasPremium = hasPremiumAccess(user.id, user.role);
+    const maxChanges = user.role === 'admin' ? 999 : (hasPremium ? 5 : 2);
     const changesUsed = user.username_change_count || 0;
     
     if (changesUsed >= maxChanges) {
@@ -167,7 +187,7 @@ export function canChangeUsername(user: any): UsernameChangeInfo {
 export function enforceLoglimits(userId: number, userRole: string): void {
   try {
     // Only enforce limits for standard users
-    if (userRole === 'admin' || userRole === 'premium') {
+    if (userRole === 'admin' || hasPremiumAccess(userId, userRole)) {
       return; // No limits for premium/admin users
     }
 

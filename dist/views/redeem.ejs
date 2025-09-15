@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redeem License Key - WATCHER</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { 
+            --bg:#0a0a0a; 
+            --surface:#111111; 
+            --surface-elevated:#1a1a1a;
+            --txt:#ffffff; 
+            --txt-secondary:#a0a0a0; 
+            --txt-muted:#666666; 
+            --border:#2a2a2a; 
+            --border-light:#333333;
+            --primary:#3b82f6; 
+            --primary-hover:#2563eb;
+            --secondary:#374151; 
+            --success:#10b981; 
+            --warning:#f59e0b; 
+            --danger:#ef4444; 
+            --danger-hover:#dc2626;
+            --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius:8px;
+            --radius-lg:12px;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+            background:var(--bg); 
+            color:var(--txt); 
+            margin:0; 
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+            margin-bottom: 24px;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .header-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .logo-container {
+            margin-bottom: 8px;
+        }
+        
+        .logo {
+            height: 32px;
+            width: auto;
+            filter: brightness(0) invert(1); /* Make logo white */
+        }
+        
+        .header-info h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--txt);
+        }
+        
+        .header-info .subtitle {
+            margin: 0;
+            font-size: 14px;
+            color: var(--txt-secondary);
+        }
+        
+        /* User Profile Section */
+        .user-profile {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .user-avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+        
+        .user-info {
+            flex: 1;
+        }
+        
+        .user-name {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--txt);
+        }
+        
+        .user-role {
+            margin: 0;
+            font-size: 12px;
+        }
+        
+        /* Role Badge */
+        .role-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .role-badge.admin {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        
+        .role-badge.premium {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        
+        .role-badge.standard {
+            background: rgba(156, 163, 175, 0.1);
+            color: var(--txt-secondary);
+            border: 1px solid rgba(156, 163, 175, 0.2);
+        }
+        
+        /* User Dropdown */
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            min-width: 240px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            margin-top: 8px;
+        }
+        
+        .user-dropdown.show {
+            display: block;
+        }
+        
+        .dropdown-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--txt);
+            margin: 0 0 4px 0;
+        }
+        
+        .user-email {
+            font-size: 12px;
+            color: var(--txt-secondary);
+            margin: 0;
+        }
+        
+        .dropdown-menu {
+            padding: 8px 0;
+        }
+        
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--txt);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .dropdown-item:hover {
+            background: var(--surface);
+            color: var(--txt);
+        }
+        
+        .dropdown-item span {
+            width: 16px;
+            text-align: center;
+        }
+        
+        .dropdown-separator {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 0;
+        }
+        
+        .dropdown-item.logout {
+            color: var(--danger);
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        
+        .card-header {
+            background: var(--surface-elevated);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .card-title {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--txt);
+        }
+        
+        /* Alerts */
+        .alert {
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            border: 1px solid;
+        }
+        
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success);
+            color: var(--success);
+        }
+        
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+        
+        .btn-lg {
+            padding: 16px 24px;
+            font-size: 16px;
+        }
+        
+        /* Form Elements */
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--txt);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--txt);
+            font-size: 16px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-text {
+            font-size: 13px;
+            color: var(--txt-secondary);
+            margin-top: 8px;
+        }
+        
+        .license-key-input {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        
+        /* Feature List */
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-list i {
+            color: var(--success);
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        /* Subscription Cards */
+        .subscription-card {
+            border-left: 4px solid var(--success);
+        }
+        
+        .expired-subscription {
+            border-left-color: var(--danger);
+            opacity: 0.7;
+        }
+        
+        /* Table */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+        
+        .table th,
+        .table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .table th {
+            background: var(--surface-elevated);
+            font-weight: 600;
+            color: var(--txt);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .table td {
+            color: var(--txt-secondary);
+            font-size: 14px;
+        }
+        
+        .table tbody tr:hover {
+            background: var(--surface-elevated);
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75em;
+            font-weight: 500;
+            border-radius: 4px;
+        }
+        
+        .bg-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .bg-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .modal-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--txt);
+        }
+        
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--txt-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-close:hover {
+            color: var(--txt);
+        }
+        
+        .btn-close-white {
+            color: white;
+        }
+        
+        .btn-close-white:hover {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            
+            .user-profile {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            .user-info {
+                text-align: right;
+            }
+            
+            .user-dropdown {
+                left: 50%;
+                transform: translateX(-50%);
+                width: calc(100vw - 32px);
+                max-width: none;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .card-body {
+                padding: 16px;
+            }
+            
+            .table-responsive {
+                font-size: 12px;
+            }
+            
+            .table th,
+            .table td {
+                padding: 8px 12px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="header-info">
+                        <div class="logo-container">
+                            <img src="/logo.svg" alt="WATCHER" class="logo" />
+                        </div>
+                        <h1>Redeem License Key</h1>
+                        <p class="subtitle">Enter your license key to unlock premium features</p>
+                    </div>
+                </div>
+                
+                <!-- User Profile Section -->
+                <div class="user-profile" onclick="toggleUserDropdown()">
+                    <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
+                        <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+                    </div>
+                    
+                    <div class="user-info">
+                        <h3 class="user-name"><%= (user && user.username) || 'User' %></h3>
+                        <p class="user-role">
+                            <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+                            </span>
+                        </p>
+                    </div>
+                    
+                    <!-- User Dropdown -->
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <div class="user-name"><%= (user && user.username) || 'User' %></div>
+                            <div class="user-email"><%= (user && user.email) || '—' %></div>
+                        </div>
+                        
+                        <div class="dropdown-menu">
+                            <a href="/keywords" class="dropdown-item">
+                                <span>🏠</span>
+                                Home
+                            </a>
+                            
+                            <a href="/user-profile" class="dropdown-item">
+                                <span>👤</span>
+                                Profile Settings
+                            </a>
+                            
+                            <% if (user && user.role === 'admin') { %>
+                                <a href="/admin" class="dropdown-item">
+                                    <span>⚙️</span>
+                                    Admin Panel
+                                </a>
+                            <% } %>
+                            
+                            <% if (user && user.role === 'standard') { %>
+                                <a href="/redeem" class="dropdown-item">
+                                    <span>🎁</span>
+                                    Redeem License
+                                </a>
+                            <% } %>
+                            
+                            <a href="/cron-editor" class="dropdown-item">
+                                <span>🎯</span>
+                                Sniper Configuration
+                            </a>
+                            
+                            <a href="/telegram-config" class="dropdown-item">
+                                <span>📱</span>
+                                Telegram Setup
+                            </a>
+                            
+                            <a href="/logs" class="dropdown-item">
+                                <span>📜</span>
+                                View Logs
+                            </a>
+                            
+                            <div class="dropdown-separator"></div>
+                            
+                            <form method="post" action="/logout" style="margin: 0;">
+                                <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
+                                    <span>🚪</span>
+                                    Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Current Status -->
+        <% if (currentSubscription) { %>
+        <div class="alert alert-success subscription-card">
+            <div style="display: flex; align-items: center;">
+                <i class="fas fa-crown" style="font-size: 24px; margin-right: 16px;"></i>
+                <div>
+                    <h5 style="margin: 0 0 4px 0; font-size: 16px;">Premium Active</h5>
+                    <p style="margin: 0;">
+                        Your premium subscription expires on 
+                        <strong><%= new Date(currentSubscription.expires_at).toLocaleDateString() %></strong>
+                        (<%= Math.ceil((new Date(currentSubscription.expires_at) - new Date()) / (1000 * 60 * 60 * 24)) %> days remaining)
+                    </p>
+                </div>
+            </div>
+        </div>
+        <% } else { %>
+        <div class="alert alert-info">
+            <div style="display: flex; align-items: center;">
+                <i class="fas fa-info-circle" style="font-size: 24px; margin-right: 16px;"></i>
+                <div>
+                    <h5 style="margin: 0 0 4px 0; font-size: 16px;">Standard Account</h5>
+                    <p style="margin: 0;">Redeem a license key to unlock premium features</p>
+                </div>
+            </div>
+        </div>
+        <% } %>
+
+        <!-- Redemption Form -->
+        <div class="card">
+            <div class="card-header" style="background: var(--primary); color: white;">
+                <h5 style="margin: 0;">
+                    <i class="fas fa-gift"></i>
+                    Enter License Key
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="redeemForm">
+                    <div style="margin-bottom: 16px;">
+                        <label for="licenseKey" class="form-label">License Key</label>
+                        <input 
+                            type="text" 
+                            class="form-control license-key-input" 
+                            id="licenseKey" 
+                            name="licenseKey" 
+                            placeholder="XXXX-XXXX-XXXX-XXXX"
+                            maxlength="19"
+                            required
+                        >
+                        <div class="form-text">
+                            <i class="fas fa-info-circle"></i>
+                            Enter your 16-character license key (format: XXXX-XXXX-XXXX-XXXX)
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">
+                        <i class="fas fa-unlock"></i>
+                        Redeem License Key
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Premium Features -->
+        <div class="card">
+            <div class="card-header" style="background: var(--warning); color: #333;">
+                <h5 style="margin: 0;">
+                    <i class="fas fa-star"></i>
+                    Premium Features
+                </h5>
+            </div>
+            <div class="card-body">
+                <div style="display: flex; gap: 24px;">
+                    <div style="flex: 1;">
+                        <h6 style="color: var(--primary); margin: 0 0 12px 0;">Enhanced Monitoring</h6>
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check"></i> Up to 5 active sniper searches</li>
+                            <li><i class="fas fa-check"></i> High-frequency scanning (every 1-3 minutes)</li>
+                            <li><i class="fas fa-check"></i> Advanced filtering options</li>
+                        </ul>
+                    </div>
+                    <div style="flex: 1;">
+                        <h6 style="color: var(--primary); margin: 0 0 12px 0;">Advanced Tools</h6>
+                        <ul class="feature-list">
+                            <li><i class="fas fa-check"></i> AI-powered keyword suggestions</li>
+                            <li><i class="fas fa-check"></i> Extended log history</li>
+                            <li><i class="fas fa-check"></i> More username changes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subscription History -->
+        <% if (allSubscriptions && allSubscriptions.length > 0) { %>
+        <div class="card">
+            <div class="card-header">
+                <h5 style="margin: 0;">
+                    <i class="fas fa-history"></i>
+                    Subscription History
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Started</th>
+                                <th>Expires</th>
+                                <th>Duration</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% allSubscriptions.forEach(sub => { %>
+                            <tr class="<%= new Date(sub.expires_at) < new Date() ? 'expired-subscription' : '' %>">
+                                <td><%= new Date(sub.started_at).toLocaleDateString() %></td>
+                                <td><%= new Date(sub.expires_at).toLocaleDateString() %></td>
+                                <td><%= sub.duration_days || 'N/A' %> days</td>
+                                <td>
+                                    <% if (new Date(sub.expires_at) < new Date()) { %>
+                                        <span class="badge bg-danger">Expired</span>
+                                    <% } else { %>
+                                        <span class="badge bg-success">Active</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <% } %>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--success); color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle"></i>
+                    License Key Redeemed!
+                </h5>
+                <button type="button" class="btn-close btn-close-white" onclick="closeSuccessModal()"></button>
+            </div>
+            <div class="modal-body">
+                <div id="successMessage"></div>
+                <div style="margin-top: 16px;">
+                    <p style="margin: 0;">
+                        <strong>You now have access to all premium features!</strong>
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="closeSuccessModal()">
+                    <i class="fas fa-home"></i>
+                    Go to Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal" id="errorModal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--danger); color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Redemption Failed
+                </h5>
+                <button type="button" class="btn-close btn-close-white" onclick="closeErrorModal()"></button>
+            </div>
+            <div class="modal-body">
+                <div id="errorMessage"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeErrorModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal functions
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.remove('show');
+            // Redirect to keywords page after successful redemption
+            window.location.href = '/keywords';
+        }
+
+        function closeErrorModal() {
+            document.getElementById('errorModal').classList.remove('show');
+        }
+
+        // Format license key input
+        document.getElementById('licenseKey').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^A-Z0-9]/g, '').toUpperCase();
+            if (value.length > 4) {
+                value = value.substring(0, 4) + '-' + value.substring(4);
+            }
+            if (value.length > 9) {
+                value = value.substring(0, 9) + '-' + value.substring(9);
+            }
+            if (value.length > 14) {
+                value = value.substring(0, 14) + '-' + value.substring(14);
+            }
+            if (value.length > 19) {
+                value = value.substring(0, 19);
+            }
+            e.target.value = value;
+        });
+
+        // Handle form submission
+        document.getElementById('redeemForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const licenseKey = document.getElementById('licenseKey').value.trim();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            
+            if (!licenseKey) {
+                showError('Please enter a license key');
+                return;
+            }
+            
+            // Disable button and show loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Redeeming...';
+            
+            try {
+                const response = await fetch('/redeem', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ licenseKey })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showSuccess(result.message, result.expiresAt, result.daysRemaining);
+                } else {
+                    showError(result.message || 'Failed to redeem license key');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('An error occurred while redeeming the license key');
+            } finally {
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-unlock"></i> Redeem License Key';
+            }
+        });
+        
+        function showSuccess(message, expiresAt, daysRemaining) {
+            document.getElementById('successMessage').innerHTML = `
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    ${message}
+                </div>
+                ${expiresAt ? `
+                    <div style="text-align: center;">
+                        <p style="margin: 0;">
+                            <strong>Premium access expires:</strong><br>
+                            ${new Date(expiresAt).toLocaleDateString()}
+                            ${daysRemaining ? `(${daysRemaining} days remaining)` : ''}
+                        </p>
+                    </div>
+                ` : ''}
+            `;
+            
+            document.getElementById('successModal').classList.add('show');
+            
+            // Redirect to keywords page after modal is closed
+            document.getElementById('successModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    window.location.href = '/keywords';
+                }
+            });
+        }
+        
+        function showError(message) {
+            document.getElementById('errorMessage').innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    ${message}
+                </div>
+            `;
+            
+            document.getElementById('errorModal').classList.add('show');
+        }
+        
+        // User dropdown functionality
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            if (dropdown) {
+                dropdown.classList.toggle('show');
+            }
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const userProfile = document.querySelector('.user-profile');
+            const dropdown = document.getElementById('userDropdown');
+            
+            if (userProfile && dropdown && !userProfile.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+    </script>
+
+    <!-- Footer -->
+    <footer style="margin-top: 60px; padding: 40px 0; background: var(--bg-secondary); border-top: 1px solid var(--border);">
+        <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 32px; height: 32px; background: var(--primary); border-radius: 6px; display: flex; align-items: center; justify-content: center;">
+                            <span style="color: white; font-weight: bold; font-size: 14px;">W</span>
+                        </div>
+                        <span style="color: var(--txt); font-weight: 600; font-size: 16px;">WATCHER</span>
+                    </div>
+                    <span style="color: var(--txt-secondary); font-size: 14px;">eBay Alert Sniper</span>
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 30px;">
+                    <div style="text-align: center;">
+                        <div style="color: var(--txt-secondary); font-size: 12px; margin-bottom: 4px;">Version</div>
+                        <div style="color: var(--txt); font-weight: 600; font-size: 14px;">1.0.13</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="color: var(--txt-secondary); font-size: 12px; margin-bottom: 4px;">Environment</div>
+                        <div style="color: var(--success); font-weight: 600; font-size: 14px;">PRODUCTION</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="color: var(--txt-secondary); font-size: 12px; margin-bottom: 4px;">Status</div>
+                        <div style="color: var(--success); font-weight: 600; font-size: 14px;">
+                            <i class="fas fa-circle" style="font-size: 8px; margin-right: 6px;"></i>
+                            ONLINE
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+                <div style="color: var(--txt-secondary); font-size: 13px;">
+                    © 2024 WATCHER. All rights reserved. | eBay Alert Sniper System
+                </div>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <span style="color: var(--txt-secondary); font-size: 13px;">
+                        <i class="fas fa-server" style="margin-right: 6px;"></i>
+                        Server: localhost:3000
+                    </span>
+                    <span style="color: var(--txt-secondary); font-size: 13px;">
+                        <i class="fas fa-clock" style="margin-right: 6px;"></i>
+                        Cron: */2 * * * *
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
