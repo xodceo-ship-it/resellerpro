@@ -179,17 +179,8 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow-lg);
       min-width: 240px;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-10px);
-      transition: all 0.2s;
+      display: none;
       z-index: 1000;
-    }
-    
-    .user-profile:hover .user-dropdown {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
     }
     
     .dropdown-header {
@@ -589,7 +580,7 @@
           </div>
           
           <!-- User Dropdown -->
-          <div class="user-dropdown show" id="userDropdown">
+          <div class="user-dropdown" id="userDropdown">
             <div class="dropdown-header">
               <div class="user-name">Admin</div>
               <div class="user-email">ben@bbond.co.uk</div>
@@ -1077,6 +1068,25 @@
     let backupManager;
     document.addEventListener('DOMContentLoaded', () => {
       backupManager = new BackupManager();
+      
+      // Initialize user dropdown functionality
+      const userAvatar = document.getElementById('userAvatar');
+      const userDropdown = document.getElementById('userDropdown');
+      
+      if (userAvatar && userDropdown) {
+        userAvatar.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isVisible = userDropdown.style.display === 'block';
+          userDropdown.style.display = isVisible ? 'none' : 'block';
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+          if (!userAvatar.contains(e.target) && !userDropdown.contains(e.target)) {
+            userDropdown.style.display = 'none';
+          }
+        });
+      }
     });
 
     // Make functions globally accessible
