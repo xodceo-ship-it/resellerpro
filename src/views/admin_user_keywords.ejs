@@ -1036,55 +1036,51 @@
     const keywordsManager = new KeywordsManager();
   </script>
 
-  <!-- Footer -->
-  <footer style="margin-top: 60px; padding: 40px 0; background: var(--bg-secondary); border-top: 1px solid var(--border);">
+    <!-- Footer -->
+  <footer style="margin-top: 40px; padding: 20px 0; background: var(--bg-secondary); border-top: 1px solid var(--border);">
       <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
-              <div style="display: flex; align-items: center; gap: 20px;">
-                  <div style="display: flex; align-items: center; gap: 8px;">
-                      <div style="width: 32px; height: 32px; background: var(--primary); border-radius: 6px; display: flex; align-items: center; justify-content: center;">
-                          <span style="color: white; font-weight: bold; font-size: 14px;">W</span>
-                      </div>
-                      <span style="color: var(--txt); font-weight: 600; font-size: 16px;">WATCHER</span>
-                  </div>
-                  <span style="color: var(--txt-secondary); font-size: 14px;">eBay Alert Sniper</span>
+              <div style="color: var(--txt-secondary); font-size: 14px;">
+                  © 2025 WATCHER. All rights reserved.
               </div>
-              
-              <div style="display: flex; align-items: center; gap: 30px;">
-                  <div style="text-align: center;">
-                      <div style="color: var(--txt-secondary); font-size: 12px; margin-bottom: 4px;">Version</div>
-                      <div style="color: var(--txt); font-weight: 600; font-size: 14px;">1.0.13</div>
-                  </div>
-                  <div style="text-align: center;">
-                      <div style="color: var(--txt-secondary); font-size: 12px; margin-bottom: 4px;">Environment</div>
-                      <div style="color: var(--success); font-weight: 600; font-size: 14px;">PRODUCTION</div>
-                  </div>
-                  <div style="text-align: center;">
-                      <div style="color: var(--txt-secondary); font-size: 12px; margin-bottom: 4px;">Status</div>
-                      <div style="color: var(--success); font-weight: 600; font-size: 14px;">
-                          <i class="fas fa-circle" style="font-size: 8px; margin-right: 6px;"></i>
-                          ONLINE
-                      </div>
-                  </div>
-              </div>
-          </div>
-          
-          <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
-              <div style="color: var(--txt-secondary); font-size: 13px;">
-                  © 2024 WATCHER. All rights reserved. | eBay Alert Sniper System
-              </div>
-              <div style="display: flex; align-items: center; gap: 20px;">
-                  <span style="color: var(--txt-secondary); font-size: 13px;">
-                      <i class="fas fa-server" style="margin-right: 6px;"></i>
-                      Server: localhost:3000
-                  </span>
-                  <span style="color: var(--txt-secondary); font-size: 13px;">
-                      <i class="fas fa-clock" style="margin-right: 6px;"></i>
-                      Cron: */2 * * * *
-                  </span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                  <div id="status-indicator" style="width: 8px; height: 8px; background: var(--success); border-radius: 50%;"></div>
+                  <span id="status-text" style="color: var(--success); font-size: 14px; font-weight: 500;">ONLINE</span>
               </div>
           </div>
       </div>
   </footer>
+
+  <script>
+    // Update status indicator
+    async function updateStatus() {
+      try {
+        const response = await fetch('/health');
+        const data = await response.json();
+        const indicator = document.getElementById('status-indicator');
+        const text = document.getElementById('status-text');
+        
+        if (data.status === 'healthy') {
+          indicator.style.background = 'var(--success)';
+          text.textContent = 'ONLINE';
+          text.style.color = 'var(--success)';
+        } else {
+          indicator.style.background = 'var(--danger)';
+          text.textContent = 'OFFLINE';
+          text.style.color = 'var(--danger)';
+        }
+      } catch (error) {
+        const indicator = document.getElementById('status-indicator');
+        const text = document.getElementById('status-text');
+        indicator.style.background = 'var(--danger)';
+        text.textContent = 'OFFLINE';
+        text.style.color = 'var(--danger)';
+      }
+    }
+
+    // Update status on load and every 30 seconds
+    updateStatus();
+    setInterval(updateStatus, 30000);
+  </script>
 </body>
 </html>

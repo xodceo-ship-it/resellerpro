@@ -228,5 +228,50 @@
   <body>
     <header><h1>eBay Alerts – Admin</h1></header>
     <main><%- body %></main>
+    
+    <!-- Footer -->
+    <footer style="margin-top: 60px; padding: 20px 0; background: var(--surface); border-top: 1px solid var(--border);">
+      <div style="max-width: 840px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div style="color: var(--txt-secondary); font-size: 14px;">
+          © 2025 WATCHER. All rights reserved.
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div id="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></div>
+          <span id="status-text" style="color: var(--txt-secondary); font-size: 14px; font-weight: 500;">ONLINE</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Update status indicator
+      async function updateStatus() {
+        try {
+          const response = await fetch('/health');
+          const data = await response.json();
+          const indicator = document.getElementById('status-indicator');
+          const text = document.getElementById('status-text');
+          
+          if (data.status === 'healthy') {
+            indicator.style.background = 'var(--success)';
+            text.textContent = 'ONLINE';
+            text.style.color = 'var(--success)';
+          } else {
+            indicator.style.background = 'var(--danger)';
+            text.textContent = 'OFFLINE';
+            text.style.color = 'var(--danger)';
+          }
+        } catch (error) {
+          const indicator = document.getElementById('status-indicator');
+          const text = document.getElementById('status-text');
+          indicator.style.background = 'var(--danger)';
+          text.textContent = 'OFFLINE';
+          text.style.color = 'var(--danger)';
+        }
+      }
+
+      // Update status on load and every 30 seconds
+      updateStatus();
+      setInterval(updateStatus, 30000);
+    </script>
   </body>
 </html>

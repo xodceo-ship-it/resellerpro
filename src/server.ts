@@ -3513,23 +3513,66 @@ app.post('/admin/backup/restore', requireAdmin, upload.single('backupFile'), asy
 });
 
 // Database statistics endpoint for backup page
-app.get('/admin/database-stats', requireAdmin, (req: any, res) => {
+app.get('/admin/database-stats', requireAdmin, async (req: any, res) => {
   try {
     const userCount = db.prepare("SELECT COUNT(*) as count FROM users").get() as any;
     const keywordCount = db.prepare("SELECT COUNT(*) as count FROM keywords").get() as any;
     const apiKeyCount = db.prepare("SELECT COUNT(*) as count FROM api_keys").get() as any;
     
+    // Get last backup time from backup files
+    let lastBackup = 'Never';
+    try {
+      const fs = await import('fs');
+      const path = await import('path');
+      const backupDir = path.join(__dirname, '..', 'backups');
+      
+      if (fs.existsSync(backupDir)) {
+        const files = fs.readdirSync(backupDir)
+          .filter((file: string) => file.endsWith('.db'))
+          .map((file: string) => {
+            const filePath = path.join(backupDir, file);
+            const stats = fs.statSync(filePath);
+            return {
+              name: file,
+              mtime: stats.mtime
+            };
+          })
+          .sort((a: any, b: any) => b.mtime - a.mtime);
+        
+        if (files.length > 0) {
+          lastBackup = files[0].mtime.toLocaleString();
+        }
+      }
+    } catch (backupError) {
+      console.log('Could not determine last backup time:', backupError);
+    }
+    
+    // Calculate database size
+    let dbSize = 'Unknown';
+    try {
+      const fs = await import('fs');
+      const dbPath = path.join(__dirname, '..', 'data.db');
+      if (fs.existsSync(dbPath)) {
+        const stats = fs.statSync(dbPath);
+        const sizeInMB = (stats.size / (1024 * 1024)).toFixed(2);
+        dbSize = `${sizeInMB} MB`;
+      }
+    } catch (sizeError) {
+      console.log('Could not determine database size:', sizeError);
+    }
+    
     const stats = {
       users: userCount?.count || 0,
       keywords: keywordCount?.count || 0,
       apiKeys: apiKeyCount?.count || 0,
-      dbSize: '2.4 MB' // Could be calculated dynamically if needed
+      dbSize: dbSize,
+      lastBackup: lastBackup
     };
     
-    res.json(stats);
+    res.json({ ok: true, stats });
   } catch (error) {
     console.error('Error getting database stats:', error);
-    res.status(500).json({ error: 'Failed to get database statistics' });
+    res.status(500).json({ ok: false, error: 'Failed to get database statistics' });
   }
 });
 
