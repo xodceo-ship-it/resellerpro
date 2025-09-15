@@ -182,6 +182,12 @@ export async function searchNewlyListed(env, bearerToken, query, opts, logCallba
         price: s.price ? { value: s.price.value, currency: s.price.currency } : null,
         buyingOptions: s.buyingOptions || [],
         itemWebUrl: s.itemWebUrl || (s.legacyItemId ? `https://www.ebay.co.uk/itm/${s.legacyItemId}` : ""),
+        // Include image URLs for Telegram alerts
+        imageUrl: s.image?.imageUrl || null,
+        thumbnailUrl: s.thumbnailImages?.[0]?.imageUrl || null,
+        condition: s.condition || null,
+        seller: s.seller || null,
+        itemLocation: s.itemLocation || null,
         // IMPORTANT: keep the date fields so server.ts can log/display them
         itemCreationDate: s.itemCreationDate || null,
         itemOriginDate: s.itemOriginDate || null,

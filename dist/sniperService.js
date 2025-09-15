@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import { searchNewlyListedWithRotation } from './ebayClientWithRotation.js';
-import { sendTelegram } from './notifier.js';
+import { sendTelegram, sendTelegramPhoto } from './notifier.js';
 import db from './db.js';
 import * as premiumFeatures from './premiumFeatures.js';
 // Helper function to insert logs with premium limits enforcement
@@ -518,15 +518,26 @@ class SniperService {
                 VALUES (?, ?, datetime('now'))
               `).run(search.userId, item.itemId);
                             console.log(`🚨 NEW LISTING FOUND: ${item.title} - ${item.price?.value} ${item.price?.currency}`);
-                            // Send Telegram alert
+                            // Send Telegram alert with image if available
                             const alertMessage = this.formatAlertMessage(item, keyword);
+                            const imageUrl = item.imageUrl || item.thumbnailUrl;
                             await this.sleep(config.telegramDelay);
                             // Check again after telegram delay
                             if (!this.activeSearches.has(searchId)) {
                                 console.log(`🛑 Sniper run ${searchId} cancelled before sending alert - search was stopped`);
                                 return;
                             }
-                            const telegramResult = await sendTelegram(telegramConfig.bot_token, telegramConfig.chat_id, alertMessage);
+                            let telegramResult;
+                            if (imageUrl) {
+                                // Send photo with caption
+                                console.log(`📸 Sending alert with image: ${imageUrl}`);
+                                telegramResult = await sendTelegramPhoto(telegramConfig.bot_token, telegramConfig.chat_id, imageUrl, alertMessage);
+                            }
+                            else {
+                                // Send text-only message
+                                console.log(`📝 Sending text-only alert (no image available)`);
+                                telegramResult = await sendTelegram(telegramConfig.bot_token, telegramConfig.chat_id, alertMessage);
+                            }
                             if (telegramResult.ok) {
                                 alertsSent++;
                                 console.log(`✅ Alert sent for item: ${item.title}`);
