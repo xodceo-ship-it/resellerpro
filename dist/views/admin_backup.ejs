@@ -239,6 +239,29 @@
       background: var(--border);
       margin: 8px 0;
     }
+
+    /* Back Navigation */
+    .back-navigation {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    .btn-thin {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-width: 1px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-elevated);
+    }
     
     /* Main Content */
     .main {
@@ -623,6 +646,11 @@
 
   <main class="main">
     <div class="container">
+      <!-- Back Navigation -->
+      <div class="back-navigation">
+        <a href="/admin" class="btn btn-outline btn-thin">← Back to Admin Dashboard</a>
+      </div>
+
       <h1 class="page-title">💾 Backup Management</h1>
       
       <!-- Status Messages -->

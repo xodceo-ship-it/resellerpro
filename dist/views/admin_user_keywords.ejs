@@ -153,6 +153,19 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+
+    /* Back Navigation */
+    .back-navigation {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    .btn-thin {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-width: 1px;
+    }
     
     .btn-success {
       background: var(--success);
@@ -540,6 +553,11 @@
 
 <body>
   <div class="container">
+    <!-- Back Navigation -->
+    <div class="back-navigation">
+      <a href="/admin" class="btn btn-outline btn-thin">← Back to Admin Dashboard</a>
+    </div>
+
     <!-- Header -->
     <div class="header">
       <div class="header-content">

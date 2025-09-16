@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS keywords (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,                -- owner (nullable for legacy rows or global)
-  term TEXT NOT NULL UNIQUE,
+  term TEXT NOT NULL,
   min_price REAL,                 -- GBP minimum
   max_price REAL,                 -- GBP maximum
   listing_format TEXT,            -- 'AUCTION' | 'FIXED_PRICE' | null
@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS keywords (
   exclude_terms TEXT,             -- JSON array of strings
   match_mode TEXT,                -- 'ALL' | 'ANY' | 'PHRASE' | 'EXACT' | 'REGEX'
   exclude_sellers TEXT,           -- JSON array of seller usernames to exclude
-  created_at TEXT DEFAULT (datetime('now'))
+  created_at TEXT DEFAULT (datetime('now')),
+  UNIQUE(user_id, term)           -- Allow same term for different users
 );
 
 CREATE TABLE IF NOT EXISTS seen_items (
@@ -384,6 +385,78 @@ safeExec(`CREATE INDEX IF NOT EXISTS idx_license_keys_expires ON license_keys(ex
 safeExec(`CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_user ON user_premium_subscriptions(user_id)`);
 safeExec(`CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_active ON user_premium_subscriptions(is_active)`);
 safeExec(`CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_expires ON user_premium_subscriptions(expires_at)`);
+// Migration: Fix keywords UNIQUE constraint to be per-user instead of global
+// This migration recreates the keywords table with the proper constraint
+try {
+    // Check if the old constraint exists by trying to insert a duplicate
+    const hasOldConstraint = (() => {
+        try {
+            // Try to get table schema
+            const pragma = db.prepare("PRAGMA table_info(keywords)").all();
+            const indexList = db.prepare("PRAGMA index_list(keywords)").all();
+            // Check if there's a unique constraint on just 'term' (old constraint)
+            for (const index of indexList) {
+                const indexData = index;
+                if (indexData.unique) {
+                    const indexInfo = db.prepare("PRAGMA index_info(?)").all(indexData.name);
+                    if (indexInfo.length === 1 && indexInfo[0].name === 'term') {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        catch {
+            return false;
+        }
+    })();
+    if (hasOldConstraint) {
+        console.log("Migrating keywords table to fix UNIQUE constraint...");
+        // Create new table with correct constraint
+        db.exec(`
+      CREATE TABLE keywords_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
+        term TEXT NOT NULL,
+        min_price REAL,
+        max_price REAL,
+        listing_format TEXT,
+        include_terms TEXT,
+        exclude_terms TEXT,
+        match_mode TEXT,
+        exclude_sellers TEXT DEFAULT '[]',
+        category_id TEXT,
+        category_name TEXT,
+        seller_username TEXT,
+        seller_include INTEGER DEFAULT 0,
+        condition_filter TEXT,
+        location_filter TEXT,
+        shipping_filter TEXT,
+        created_at TEXT DEFAULT (datetime('now')),
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(user_id, term)
+      )
+    `);
+        // Copy data from old table, handling duplicates
+        db.exec(`
+      INSERT INTO keywords_new 
+      SELECT DISTINCT * FROM keywords
+      WHERE (user_id, term) IN (
+        SELECT user_id, term FROM keywords 
+        GROUP BY user_id, term
+      )
+    `);
+        // Drop old table and rename new one
+        db.exec(`DROP TABLE keywords`);
+        db.exec(`ALTER TABLE keywords_new RENAME TO keywords`);
+        // Recreate indexes
+        db.exec(`CREATE INDEX IF NOT EXISTS idx_keywords_user ON keywords(user_id)`);
+        console.log("Keywords table migration completed successfully.");
+    }
+}
+catch (error) {
+    console.warn("Keywords table migration failed, continuing with existing schema:", error);
+}
 // --- Role normalization ------------------------------------------------------
 // Convert legacy or invalid roles to our canonical set: 'standard' | 'premium' | 'admin'
 try {

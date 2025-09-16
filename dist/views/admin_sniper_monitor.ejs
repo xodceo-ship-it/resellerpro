@@ -470,6 +470,19 @@
       transition: all 0.2s;
       white-space: nowrap;
     }
+
+    /* Back Navigation */
+    .back-navigation {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    .btn-thin {
+      padding: 6px 12px;
+      font-size: 13px;
+      border-width: 1px;
+    }
     
     .btn-start {
       background: #22c55e;
@@ -696,6 +709,11 @@
   </div>
 
   <div class="container">
+    <!-- Back Navigation -->
+    <div class="back-navigation">
+      <a href="/admin" class="btn btn-outline btn-thin">← Back to Admin Dashboard</a>
+    </div>
+
     <!-- Statistics Cards -->
     <div class="stats-grid" id="statsGrid">
       <div class="stat-card">
