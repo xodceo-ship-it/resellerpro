@@ -1805,15 +1805,66 @@ app.post("/admin/keywords/:userId", requireAdmin, async (req: any, res) => {
       return res.status(400).json({ success: false, message: "Keyword term is required" });
     }
 
+    // Check if user exists
+    const userExists = db.prepare("SELECT id FROM users WHERE id = ?").get(userId);
+    if (!userExists) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    // Parse numeric values properly
+    const parsedMinPrice = min_price === null || min_price === '' ? null : parseFloat(min_price);
+    const parsedMaxPrice = max_price === null || max_price === '' ? null : parseFloat(max_price);
+    const parsedSellerInclude = seller_include === '1' || seller_include === 1 ? 1 : 0;
+
+    // Check which columns exist in the keywords table
+    const tableInfo = db.prepare("PRAGMA table_info(keywords)").all();
+    const existingColumns = tableInfo.map((col: any) => col.name);
+    
+    // Build dynamic INSERT statement based on existing columns
+    const columnData: { [key: string]: any } = {
+      user_id: userId,
+      term: term.trim(),
+      created_at: null // Will use DEFAULT
+    };
+
+    // Add optional columns only if they exist in the table
+    if (existingColumns.includes('min_price')) columnData.min_price = parsedMinPrice;
+    if (existingColumns.includes('max_price')) columnData.max_price = parsedMaxPrice;
+    if (existingColumns.includes('listing_format')) columnData.listing_format = listing_format || null;
+    if (existingColumns.includes('category_name')) columnData.category_name = category_name || null;
+    if (existingColumns.includes('seller_username')) columnData.seller_username = seller_username || null;
+    if (existingColumns.includes('seller_include')) columnData.seller_include = parsedSellerInclude;
+    if (existingColumns.includes('condition_filter')) columnData.condition_filter = condition_filter || null;
+    if (existingColumns.includes('location_filter')) columnData.location_filter = location_filter || null;
+    if (existingColumns.includes('shipping_filter')) columnData.shipping_filter = shipping_filter || null;
+
+    // Remove created_at from columnData as we'll use DEFAULT
+    delete columnData.created_at;
+
+    const columns = Object.keys(columnData);
+    const placeholders = columns.map(() => '?').join(', ');
+    const values = columns.map(col => columnData[col]);
+
     const result = db.prepare(`
-      INSERT INTO keywords (user_id, term, min_price, max_price, listing_format, category_name, seller_username, seller_include, condition_filter, location_filter, shipping_filter, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
-    `).run(userId, term.trim(), min_price, max_price, listing_format, category_name, seller_username, seller_include, condition_filter, location_filter, shipping_filter);
+      INSERT INTO keywords (${columns.join(', ')})
+      VALUES (${placeholders})
+    `).run(...values);
 
     res.json({ success: true, message: "Keyword created successfully", id: result.lastInsertRowid });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error creating keyword:", error);
-    res.status(500).json({ success: false, message: "Failed to create keyword" });
+    console.error("Request body:", req.body);
+    
+    // Handle UNIQUE constraint violations specifically
+    if (error.message && error.message.includes('UNIQUE constraint failed')) {
+      if (error.message.includes('keywords.term')) {
+        return res.status(400).json({ success: false, message: "A keyword with this term already exists for this user" });
+      } else {
+        return res.status(400).json({ success: false, message: "This keyword already exists" });
+      }
+    }
+    
+    res.status(500).json({ success: false, message: "Failed to create keyword", error: error.message });
   }
 });
 
@@ -1840,20 +1891,73 @@ app.put("/admin/keywords/:userId/:keywordId", requireAdmin, async (req: any, res
     const parsedMaxPrice = max_price === null || max_price === '' ? null : parseFloat(max_price);
     const parsedSellerInclude = seller_include === '1' || seller_include === 1 ? 1 : 0;
 
+    // Check which columns exist in the keywords table
+    const tableInfo = db.prepare("PRAGMA table_info(keywords)").all();
+    const existingColumns = tableInfo.map((col: any) => col.name);
+    
+    // Build dynamic UPDATE statement based on existing columns
+    const updates: string[] = ['term = ?'];
+    const values: any[] = [term.trim()];
+
+    // Add optional columns only if they exist in the table
+    if (existingColumns.includes('min_price')) {
+      updates.push('min_price = ?');
+      values.push(parsedMinPrice);
+    }
+    if (existingColumns.includes('max_price')) {
+      updates.push('max_price = ?');
+      values.push(parsedMaxPrice);
+    }
+    if (existingColumns.includes('listing_format')) {
+      updates.push('listing_format = ?');
+      values.push(listing_format || null);
+    }
+    if (existingColumns.includes('category_name')) {
+      updates.push('category_name = ?');
+      values.push(category_name || null);
+    }
+    if (existingColumns.includes('seller_username')) {
+      updates.push('seller_username = ?');
+      values.push(seller_username || null);
+    }
+    if (existingColumns.includes('seller_include')) {
+      updates.push('seller_include = ?');
+      values.push(parsedSellerInclude);
+    }
+    if (existingColumns.includes('condition_filter')) {
+      updates.push('condition_filter = ?');
+      values.push(condition_filter || null);
+    }
+    if (existingColumns.includes('location_filter')) {
+      updates.push('location_filter = ?');
+      values.push(location_filter || null);
+    }
+    if (existingColumns.includes('shipping_filter')) {
+      updates.push('shipping_filter = ?');
+      values.push(shipping_filter || null);
+    }
+    if (existingColumns.includes('updated_at')) {
+      updates.push('updated_at = datetime(\'now\')');
+    }
+
+    // Add WHERE clause parameters
+    values.push(keywordId, userId);
+
     const result = db.prepare(`
       UPDATE keywords 
-      SET term = ?, min_price = ?, max_price = ?, listing_format = ?, category_name = ?, seller_username = ?, seller_include = ?, condition_filter = ?, location_filter = ?, shipping_filter = ?
+      SET ${updates.join(', ')}
       WHERE id = ? AND user_id = ?
-    `).run(term.trim(), parsedMinPrice, parsedMaxPrice, listing_format, category_name, seller_username, parsedSellerInclude, condition_filter, location_filter, shipping_filter, keywordId, userId);
+    `).run(...values);
 
     if (result.changes === 0) {
       return res.status(404).json({ success: false, message: "Keyword not found or no changes made" });
     }
 
     res.json({ success: true, message: "Keyword updated successfully" });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error updating keyword:", error);
-    res.status(500).json({ success: false, message: "Failed to update keyword" });
+    console.error("Request body:", req.body);
+    res.status(500).json({ success: false, message: "Failed to update keyword", error: error.message });
   }
 });
 
