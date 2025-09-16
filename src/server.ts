@@ -1249,25 +1249,78 @@ app.post("/keywords/:id/update", requireAuth, (req: any, res) => {
   });
   
   try { 
-    // Use different query for admin users vs regular users
+    // Check which columns exist in the keywords table for dynamic updates
+    const tableInfo = db.prepare("PRAGMA table_info(keywords)").all();
+    const existingColumns = tableInfo.map((col: any) => col.name);
+    
+    // Build dynamic UPDATE statement based on existing columns
+    const updates: string[] = [];
+    const values: any[] = [];
+
+    // Always update basic fields that should exist
+    if (existingColumns.includes('min_price')) {
+      updates.push('min_price = ?');
+      values.push(min);
+    }
+    if (existingColumns.includes('max_price')) {
+      updates.push('max_price = ?');
+      values.push(max);
+    }
+    if (existingColumns.includes('listing_format')) {
+      updates.push('listing_format = ?');
+      values.push(fmt);
+    }
+
+    // Add advanced filter columns only if they exist
+    if (existingColumns.includes('category_id')) {
+      updates.push('category_id = ?');
+      values.push(categoryId);
+    }
+    if (existingColumns.includes('category_name')) {
+      updates.push('category_name = ?');
+      values.push(categoryName);
+    }
+    if (existingColumns.includes('seller_username')) {
+      updates.push('seller_username = ?');
+      values.push(sellerUsername);
+    }
+    if (existingColumns.includes('seller_include')) {
+      updates.push('seller_include = ?');
+      values.push(sellerInclude);
+    }
+    if (existingColumns.includes('condition_filter')) {
+      updates.push('condition_filter = ?');
+      values.push(condition);
+    }
+    if (existingColumns.includes('location_filter')) {
+      updates.push('location_filter = ?');
+      values.push(location);
+    }
+    if (existingColumns.includes('shipping_filter')) {
+      updates.push('shipping_filter = ?');
+      values.push(shipping);
+    }
+    if (existingColumns.includes('exclude_sellers')) {
+      updates.push('exclude_sellers = ?');
+      values.push(excludeSellers);
+    }
+    if (existingColumns.includes('updated_at')) {
+      updates.push('updated_at = datetime(\'now\')');
+    }
+
+    if (updates.length === 0) {
+      throw new Error('No columns available to update');
+    }
+
+    // Use different WHERE clause for admin users vs regular users
     if (user && user.role === 'admin') {
       // Admin can update any keyword
-      db.prepare(`
-        UPDATE keywords
-        SET min_price = ?, max_price = ?, listing_format = ?,
-            category_id = ?, category_name = ?, seller_username = ?, seller_include = ?,
-            condition_filter = ?, location_filter = ?, shipping_filter = ?, exclude_sellers = ?
-        WHERE id = ?
-      `).run(min, max, fmt, categoryId, categoryName, sellerUsername, sellerInclude,
-             condition, location, shipping, excludeSellers, id);
+      values.push(id);
+      db.prepare(`UPDATE keywords SET ${updates.join(', ')} WHERE id = ?`).run(...values);
     } else {
       // Regular users can only update their own keywords
-      updateKeywordByUser.run(
-        min, max, fmt, 
-        categoryId, categoryName, sellerUsername, sellerInclude,
-        condition, location, shipping,
-        id, req.user.id
-      );
+      values.push(id, req.user.id);
+      db.prepare(`UPDATE keywords SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`).run(...values);
     }
     console.log("Keyword updated successfully");
     
