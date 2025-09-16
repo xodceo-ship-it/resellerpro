@@ -760,3 +760,4 @@ DEFAULT_MAX_PRICE=1000
 
 *This documentation covers the complete functionality of the WATCHER eBay Alert Sniper application. For additional support or feature requests, please contact the development team.*
 
+

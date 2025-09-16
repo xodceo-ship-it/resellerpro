@@ -927,11 +927,11 @@
 
     <!-- Setup Guide -->
     <div class="panel">
-      <h3>📱 Channel Setup Guide</h3>
+      <h3>📱 Telegram Bot Setup Guide</h3>
       
       <div class="setup-steps">
         <div class="setup-step">
-          <h4>Step 1: Create Your Bot & Channel</h4>
+          <h4>Step 1: Create Your Bot</h4>
           <div class="step-content">
             <div class="step-icon">🤖</div>
             <div class="step-details">
@@ -942,28 +942,27 @@
                 <li>Choose a bot name</li>
                 <li>Choose a username (ends with 'bot')</li>
                 <li><strong>Copy the bot token</strong> - you'll need this below</li>
-                <li>Create a new channel for your alerts</li>
-                <li>Add your bot as an admin to the channel</li>
               </ol>
             </div>
           </div>
         </div>
         
         <div class="setup-step">
-          <h4>Step 2: Get Your Channel ID</h4>
+          <h4>Step 2: Get Your Chat ID</h4>
           <div class="step-content">
-            <div class="step-icon">📢</div>
+            <div class="step-icon">💬</div>
             <div class="step-details">
-              <p><strong>To get your channel ID:</strong></p>
+              <p><strong>To get your chat ID:</strong></p>
               <ol>
-                <li>Post a message in your channel</li>
+                <li>Start a conversation with your bot (or add it to a group/channel if preferred)</li>
+                <li>Send a message to the bot</li>
                 <li>Enter your bot token in the form below</li>
                 <li>Copy the generated API link</li>
                 <li>Open the link in your browser</li>
-                <li>Look for <code>"chat":{"id":-1001234567890}</code> in the response</li>
-                <li>Copy the number (including the minus sign) - that's your Channel ID</li>
+                <li>Look for <code>"chat":{"id":1234567890}</code> in the response</li>
+                <li>Copy the number - that's your Chat ID</li>
               </ol>
-              <p class="step-note">💡 <strong>Note:</strong> Channel IDs start with -100 and are always negative numbers</p>
+              <p class="step-note">💡 <strong>Note:</strong> Personal chat IDs are positive numbers, while group/channel IDs are negative and start with -100</p>
             </div>
           </div>
         </div>
