@@ -8,7 +8,6 @@ import { getAppToken, searchNewlyListed, getItemDetails, buyingOptionsToFormat, 
 import { getAllApiKeys, getApiKeyById, createApiKey, updateApiKey, deleteApiKey, testApiKey, getApiKeyStats, getRecentApiCallLogs } from "./apiKeyManager.js";
 import { sendTelegram } from "./notifier.js";
 import { aiKeywordHelper } from "./aiKeywordHelper.js";
-import { PushService } from "./pushService.js";
 import cron from "node-cron";
 import { fileURLToPath } from "url";
 import multer from "multer";
@@ -2579,91 +2578,6 @@ app.post("/admin/users/:id/test-telegram", requireAdmin, async (req, res) => {
     catch (e) {
         console.error('Test Telegram config error:', e);
         res.status(500).json({ success: false, error: e?.message || "Failed to send test message" });
-    }
-});
-// PWA Push Notification Endpoints
-app.get("/api/push-vapid-key", requireAuth, (req, res) => {
-    try {
-        const vapidKey = PushService.getVapidPublicKey();
-        res.json({ success: true, vapidKey });
-    }
-    catch (error) {
-        console.error('Error getting VAPID key:', error);
-        res.status(500).json({ success: false, error: "Failed to get VAPID key" });
-    }
-});
-app.post("/api/push-subscribe", requireAuth, async (req, res) => {
-    try {
-        const userId = req.user.id;
-        const { subscription, userAgent } = req.body;
-        if (!subscription || !subscription.endpoint || !subscription.keys) {
-            return res.status(400).json({ success: false, error: "Invalid subscription data" });
-        }
-        const success = await PushService.saveSubscription(userId, subscription, userAgent);
-        if (success) {
-            res.json({ success: true, message: "Push subscription saved successfully" });
-        }
-        else {
-            res.status(500).json({ success: false, error: "Failed to save subscription" });
-        }
-    }
-    catch (error) {
-        console.error('Error saving push subscription:', error);
-        res.status(500).json({ success: false, error: "Failed to save subscription" });
-    }
-});
-app.post("/api/push-unsubscribe", requireAuth, async (req, res) => {
-    try {
-        const { endpoint } = req.body;
-        if (!endpoint) {
-            return res.status(400).json({ success: false, error: "Endpoint required" });
-        }
-        const success = await PushService.removeSubscription(endpoint);
-        if (success) {
-            res.json({ success: true, message: "Push subscription removed successfully" });
-        }
-        else {
-            res.status(404).json({ success: false, error: "Subscription not found" });
-        }
-    }
-    catch (error) {
-        console.error('Error removing push subscription:', error);
-        res.status(500).json({ success: false, error: "Failed to remove subscription" });
-    }
-});
-app.post("/api/push-test", requireAuth, async (req, res) => {
-    try {
-        const userId = req.user.id;
-        const success = await PushService.sendTestNotification(userId);
-        if (success) {
-            res.json({ success: true, message: "Test notification sent successfully" });
-        }
-        else {
-            res.status(400).json({ success: false, error: "No active push subscriptions found" });
-        }
-    }
-    catch (error) {
-        console.error('Error sending test notification:', error);
-        res.status(500).json({ success: false, error: "Failed to send test notification" });
-    }
-});
-app.get("/api/push-status", requireAuth, (req, res) => {
-    try {
-        const userId = req.user.id;
-        const subscriptions = PushService.getUserSubscriptions(userId);
-        res.json({
-            success: true,
-            hasSubscriptions: subscriptions.length > 0,
-            subscriptionCount: subscriptions.length,
-            subscriptions: subscriptions.map(sub => ({
-                endpoint: sub.endpoint.substring(0, 50) + '...',
-                // Don't expose the full endpoint for security
-            }))
-        });
-    }
-    catch (error) {
-        console.error('Error getting push status:', error);
-        res.status(500).json({ success: false, error: "Failed to get push status" });
     }
 });
 // Premium Management Endpoints

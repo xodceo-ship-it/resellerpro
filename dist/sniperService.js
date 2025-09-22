@@ -1,7 +1,6 @@
 import cron from 'node-cron';
 import { searchNewlyListedWithRotation } from './ebayClientWithRotation.js';
 import { sendTelegram, sendTelegramPhoto } from './notifier.js';
-import { PushService } from './pushService.js';
 import db from './db.js';
 import * as premiumFeatures from './premiumFeatures.js';
 // Helper function to insert logs with premium limits enforcement
@@ -545,48 +544,6 @@ class SniperService {
                             }
                             else {
                                 console.error(`❌ Failed to send Telegram alert: ${telegramResult.description}`);
-                            }
-                            // Send PWA push notification
-                            try {
-                                const pushPayload = {
-                                    title: `🚨 New eBay Listing: ${item.title}`,
-                                    body: `${item.price?.value} ${item.price?.currency} • ${keyword.term}`,
-                                    icon: imageUrl || '/logo.svg',
-                                    badge: '/favicon.svg',
-                                    tag: `watcher-${item.itemId}`,
-                                    requireInteraction: true,
-                                    actions: [
-                                        {
-                                            action: 'view',
-                                            title: 'View Item',
-                                            icon: '/logo.svg'
-                                        },
-                                        {
-                                            action: 'dismiss',
-                                            title: 'Dismiss',
-                                            icon: '/favicon.svg'
-                                        }
-                                    ],
-                                    data: {
-                                        url: item.itemWebUrl || '/',
-                                        itemId: item.itemId,
-                                        keywordId: keyword.id,
-                                        timestamp: Date.now()
-                                    }
-                                };
-                                const pushResult = await PushService.sendToUser(search.userId, pushPayload);
-                                if (pushResult.sent > 0) {
-                                    console.log(`✅ PWA notification sent for item: ${item.title}`);
-                                }
-                                else if (pushResult.failed > 0) {
-                                    console.log(`⚠️ PWA notification failed for item: ${item.title}`);
-                                }
-                                else {
-                                    console.log(`ℹ️ No PWA subscriptions for user ${search.userId}`);
-                                }
-                            }
-                            catch (error) {
-                                console.error(`❌ Failed to send PWA notification for item: ${item.title}`, error);
                             }
                             // Log the alert with user_id
                             db.prepare(`

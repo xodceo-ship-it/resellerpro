@@ -114,20 +114,6 @@ CREATE TABLE IF NOT EXISTS user_telegram_config (
   UNIQUE(user_id)
 );
 
--- PWA Push Notifications table
-CREATE TABLE IF NOT EXISTS user_push_subscriptions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL,
-  endpoint TEXT NOT NULL,
-  p256dh_key TEXT NOT NULL,
-  auth_key TEXT NOT NULL,
-  user_agent TEXT,
-  is_active INTEGER NOT NULL DEFAULT 1,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  UNIQUE(endpoint)
-);
 
 -- Sniper searches table for the new active system
 CREATE TABLE IF NOT EXISTS sniper_searches (
@@ -191,8 +177,6 @@ CREATE INDEX IF NOT EXISTS idx_keywords_user ON keywords(user_id);
 CREATE INDEX IF NOT EXISTS idx_seen_items_kw ON seen_items(keyword_id);
 CREATE INDEX IF NOT EXISTS idx_alerts_kw ON alerts_log(keyword_id);
 CREATE INDEX IF NOT EXISTS idx_telegram_user ON user_telegram_config(user_id);
-CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user ON user_push_subscriptions(user_id);
-CREATE INDEX IF NOT EXISTS idx_push_subscriptions_active ON user_push_subscriptions(is_active);
 CREATE INDEX IF NOT EXISTS idx_logs_user ON logs(user_id);
 CREATE INDEX IF NOT EXISTS idx_logs_keyword ON logs(keyword_id);
 CREATE INDEX IF NOT EXISTS idx_logs_created ON logs(created_at);
