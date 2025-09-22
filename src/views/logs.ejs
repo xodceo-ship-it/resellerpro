@@ -722,60 +722,11 @@
               <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
                 <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
               </span>
+              <%- include('partials/_premium_timer', { user }) %>
             </p>
           </div>
           
-          <!-- User Dropdown -->
-          <div class="user-dropdown" id="userDropdown">
-            <div class="dropdown-header">
-              <div class="user-name"><%= (user && user.username) || 'User' %></div>
-              <div class="user-email"><%= (user && user.email) || '—' %></div>
-            </div>
-            
-            <div class="dropdown-menu">
-              <a href="/keywords" class="dropdown-item">
-                <span>🏠</span>
-                Home
-              </a>
-              
-              <a href="/user-profile" class="dropdown-item">
-                <span>👤</span>
-                Profile Settings
-              </a>
-              
-                        <% if (user && user.role === 'admin') { %>
-            <a href="/admin" class="dropdown-item admin">
-              <span>⚙️</span>
-              Admin Panel
-            </a>
-            <div class="dropdown-separator"></div>
-          <% } %>
-          
-          <a href="/cron-editor" class="dropdown-item">
-            <span>🎯</span>
-            Sniper Configuration
-          </a>
-          
-          <a href="/telegram-config" class="dropdown-item">
-            <span>📱</span>
-            Telegram Setup
-          </a>
-          
-          <a href="/logs" class="dropdown-item">
-            <span>📜</span>
-            View Logs
-          </a>
-          
-          <div class="dropdown-separator"></div>
-          
-          <form method="post" action="/logout" style="margin: 0;">
-            <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
-              <span>🚪</span>
-              Logout
-            </button>
-          </form>
-            </div>
-          </div>
+          <%- include('partials/_user_dropdown', { user }) %>
         </div>
       </div>
       

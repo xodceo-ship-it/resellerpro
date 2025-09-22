@@ -1,0 +1,74 @@
+<%
+// Premium Timer - shows days remaining for premium users
+if (user && user.premium_days_remaining && user.role === 'premium') {
+  const days = user.premium_days_remaining;
+  let timerClass = 'premium-timer';
+  let timerText = '';
+  
+  if (days <= 0) {
+    timerClass += ' expired';
+    timerText = 'Expired';
+  } else if (days === 1) {
+    timerClass += ' urgent';
+    timerText = '1 day left';
+  } else if (days <= 7) {
+    timerClass += ' warning';
+    timerText = `${days} days left`;
+  } else if (days <= 30) {
+    timerClass += ' good';
+    timerText = `${days} days left`;
+  } else {
+    timerClass += ' excellent';
+    timerText = `${days} days left`;
+  }
+%>
+<div class="<%= timerClass %>"><%= timerText %></div>
+<% } %>
+
+<style>
+.premium-timer {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+  margin-top: 2px;
+  display: inline-block;
+}
+
+.premium-timer.excellent {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.premium-timer.good {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.premium-timer.warning {
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.premium-timer.urgent {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.premium-timer.expired {
+  background: rgba(107, 114, 128, 0.1);
+  color: #6b7280;
+  border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+@media (max-width: 768px) {
+  .premium-timer {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+}
+</style>

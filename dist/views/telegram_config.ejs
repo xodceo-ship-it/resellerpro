@@ -5,6 +5,17 @@
   <title>WATCHER — Telegram Configuration</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#3b82f6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="WATCHER">
+  
+  <!-- PWA Scripts -->
+  <script src="/pwa-notifications.js"></script>
+  
   <style>
     :root { 
       --bg:#0a0a0a; 
@@ -797,60 +808,11 @@
               <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
                 <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
               </span>
+              <%- include('partials/_premium_timer', { user }) %>
             </p>
           </div>
           
-          <!-- User Dropdown -->
-          <div class="user-dropdown" id="userDropdown">
-            <div class="dropdown-header">
-              <div class="user-name"><%= (user && user.username) || 'User' %></div>
-              <div class="user-email"><%= (user && user.email) || '—' %></div>
-            </div>
-            
-            <div class="dropdown-menu">
-              <a href="/keywords" class="dropdown-item">
-                <span>🏠</span>
-                Home
-              </a>
-              
-              <a href="/user-profile" class="dropdown-item">
-                <span>👤</span>
-                Profile Settings
-              </a>
-              
-                        <% if (user && user.role === 'admin') { %>
-            <a href="/admin" class="dropdown-item admin">
-              <span>⚙️</span>
-              Admin Panel
-            </a>
-            <div class="dropdown-separator"></div>
-          <% } %>
-          
-          <a href="/cron-editor" class="dropdown-item">
-            <span>🎯</span>
-            Sniper Configuration
-          </a>
-          
-          <a href="/telegram-config" class="dropdown-item">
-            <span>📱</span>
-            Telegram Setup
-          </a>
-          
-          <a href="/logs" class="dropdown-item">
-            <span>📜</span>
-            View Logs
-          </a>
-          
-          <div class="dropdown-separator"></div>
-          
-          <form method="post" action="/logout" style="margin: 0;">
-            <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
-              <span>🚪</span>
-              Logout
-            </button>
-          </form>
-            </div>
-          </div>
+          <%- include('partials/_user_dropdown', { user }) %>
         </div>
       </div>
       
@@ -1047,6 +1009,53 @@
           <button type="submit" class="btn btn-primary">💾 Save Configuration</button>
         </div>
       </form>
+    </div>
+
+    <!-- PWA Notifications Section -->
+    <div class="panel">
+      <h3>🔔 PWA Notifications</h3>
+      <p class="panel-description">
+        Enable browser notifications to receive alerts even when the website is closed. 
+        These notifications work like a mobile app and don't require Telegram.
+      </p>
+      
+      <div id="pwaNotificationStatus" class="status-display">
+        <div class="status-row">
+          <span class="status-label">PWA Support:</span>
+          <span id="pwaSupportStatus" class="status-value">Checking...</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Permission:</span>
+          <span id="pwaPermissionStatus" class="status-value">Checking...</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">Subscription:</span>
+          <span id="pwaSubscriptionStatus" class="status-value">Checking...</span>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button id="enablePWANotifications" class="btn btn-primary" style="display: none;">
+          🔔 Enable PWA Notifications
+        </button>
+        <button id="testPWANotification" class="btn btn-success" style="display: none;">
+          🧪 Test Notification
+        </button>
+        <button id="disablePWANotifications" class="btn btn-danger" style="display: none;">
+          🔕 Disable PWA Notifications
+        </button>
+      </div>
+      
+      <div class="form-help">
+        <h4>How PWA Notifications Work:</h4>
+        <ul>
+          <li>✅ Work even when the website is closed</li>
+          <li>✅ Show on your desktop/laptop like a mobile app</li>
+          <li>✅ Include item images and direct links</li>
+          <li>✅ Can be used alongside or instead of Telegram</li>
+          <li>✅ Automatically sync across your devices</li>
+        </ul>
+      </div>
     </div>
 
     <!-- Test Results -->
@@ -1246,6 +1255,220 @@
       // Initialize API link if bot token is already filled
       updateApiLink();
     }
+
+    // PWA Notifications functionality
+    async function initPWANotifications() {
+      console.log('initPWANotifications called');
+      const supportStatus = document.getElementById('pwaSupportStatus');
+      const permissionStatus = document.getElementById('pwaPermissionStatus');
+      const subscriptionStatus = document.getElementById('pwaSubscriptionStatus');
+      const enableBtn = document.getElementById('enablePWANotifications');
+      const testBtn = document.getElementById('testPWANotification');
+      const disableBtn = document.getElementById('disablePWANotifications');
+
+      console.log('Elements found:', { supportStatus, permissionStatus, subscriptionStatus });
+
+      // Check PWA support
+      console.log('Checking PWA support...');
+      console.log('window.pwaNotificationManager:', window.pwaNotificationManager);
+      console.log('isSupported:', window.pwaNotificationManager?.isSupported);
+      console.log('serviceWorker in navigator:', 'serviceWorker' in navigator);
+      console.log('PushManager in window:', 'PushManager' in window);
+      
+      if (!window.pwaNotificationManager || !window.pwaNotificationManager.isSupported) {
+        console.log('PWA not supported');
+        supportStatus.textContent = '❌ Not Supported';
+        supportStatus.className = 'status-value error';
+        return;
+      }
+
+      supportStatus.textContent = '✅ Supported';
+      supportStatus.className = 'status-value connected';
+
+      // Check notification permission
+      const permission = Notification.permission;
+      if (permission === 'granted') {
+        permissionStatus.textContent = '✅ Granted';
+        permissionStatus.className = 'status-value connected';
+      } else if (permission === 'denied') {
+        permissionStatus.textContent = '❌ Denied';
+        permissionStatus.className = 'status-value error';
+      } else {
+        permissionStatus.textContent = '⏳ Not Requested';
+        permissionStatus.className = 'status-value warning';
+      }
+
+      // Check subscription status
+      try {
+        const response = await fetch('/api/push-status');
+        const data = await response.json();
+        
+        if (data.success && data.hasSubscriptions) {
+          subscriptionStatus.textContent = `✅ Active (${data.subscriptionCount})`;
+          subscriptionStatus.className = 'status-value connected';
+          enableBtn.style.display = 'none';
+          testBtn.style.display = 'inline-block';
+          disableBtn.style.display = 'inline-block';
+        } else {
+          subscriptionStatus.textContent = '❌ Not Subscribed';
+          subscriptionStatus.className = 'status-value error';
+          enableBtn.style.display = 'inline-block';
+          testBtn.style.display = 'none';
+          disableBtn.style.display = 'none';
+        }
+      } catch (error) {
+        console.error('Error checking push status:', error);
+        subscriptionStatus.textContent = '❌ Error';
+        subscriptionStatus.className = 'status-value error';
+      }
+    }
+
+    // Enable PWA notifications
+    async function enablePWANotifications() {
+      try {
+        const enableBtn = document.getElementById('enablePWANotifications');
+        enableBtn.textContent = '⏳ Setting up...';
+        enableBtn.disabled = true;
+
+        // Request permission
+        const permission = await window.pwaNotificationManager.requestPermission();
+        if (!permission) {
+          throw new Error('Notification permission denied');
+        }
+
+        // Subscribe to push notifications
+        await window.pwaNotificationManager.subscribe();
+
+        // Update UI
+        await initPWANotifications();
+        
+        showNotification('✅ PWA notifications enabled successfully!', 'success');
+      } catch (error) {
+        console.error('Error enabling PWA notifications:', error);
+        showNotification(`❌ Failed to enable PWA notifications: ${error.message}`, 'error');
+        
+        const enableBtn = document.getElementById('enablePWANotifications');
+        enableBtn.textContent = '🔔 Enable PWA Notifications';
+        enableBtn.disabled = false;
+      }
+    }
+
+    // Test PWA notification
+    async function testPWANotification() {
+      try {
+        const testBtn = document.getElementById('testPWANotification');
+        testBtn.textContent = '⏳ Sending...';
+        testBtn.disabled = true;
+
+        const response = await fetch('/api/push-test', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          showNotification('✅ Test notification sent! Check your notifications.', 'success');
+        } else {
+          throw new Error(data.error || 'Failed to send test notification');
+        }
+      } catch (error) {
+        console.error('Error testing PWA notification:', error);
+        showNotification(`❌ Test failed: ${error.message}`, 'error');
+      } finally {
+        const testBtn = document.getElementById('testPWANotification');
+        testBtn.textContent = '🧪 Test Notification';
+        testBtn.disabled = false;
+      }
+    }
+
+    // Disable PWA notifications
+    async function disablePWANotifications() {
+      try {
+        const disableBtn = document.getElementById('disablePWANotifications');
+        disableBtn.textContent = '⏳ Disabling...';
+        disableBtn.disabled = true;
+
+        await window.pwaNotificationManager.unsubscribe();
+
+        // Update UI
+        await initPWANotifications();
+        
+        showNotification('✅ PWA notifications disabled successfully!', 'success');
+      } catch (error) {
+        console.error('Error disabling PWA notifications:', error);
+        showNotification(`❌ Failed to disable PWA notifications: ${error.message}`, 'error');
+        
+        const disableBtn = document.getElementById('disablePWANotifications');
+        disableBtn.textContent = '🔕 Disable PWA Notifications';
+        disableBtn.disabled = false;
+      }
+    }
+
+    // Show notification helper
+    function showNotification(message, type = 'info') {
+      const testResults = document.getElementById('testResults');
+      testResults.innerHTML = `
+        <div class="alert alert-${type}">
+          <div class="alert-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</div>
+          <div>
+            <p>${message}</p>
+          </div>
+        </div>
+      `;
+      testResults.style.display = 'block';
+      
+      // Auto-hide after 5 seconds
+      setTimeout(() => {
+        testResults.style.display = 'none';
+      }, 5000);
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', async () => {
+      console.log('DOM loaded, initializing PWA notifications...');
+      console.log('window object keys:', Object.keys(window));
+      console.log('window.pwaNotificationManager exists:', !!window.pwaNotificationManager);
+      
+      // Wait for PWA notification manager to be available
+      let attempts = 0;
+      while (!window.pwaNotificationManager && attempts < 10) {
+        console.log(`Waiting for PWA notification manager... attempt ${attempts + 1}`);
+        await new Promise(resolve => setTimeout(resolve, 500));
+        attempts++;
+      }
+      
+      if (!window.pwaNotificationManager) {
+        console.error('PWA notification manager not available after 5 seconds');
+        console.log('Available window properties:', Object.keys(window).filter(k => k.includes('pwa') || k.includes('notification')));
+        const supportStatus = document.getElementById('pwaSupportStatus');
+        if (supportStatus) {
+          supportStatus.textContent = '❌ Script Error';
+          supportStatus.className = 'status-value error';
+        }
+        return;
+      }
+      
+      console.log('PWA notification manager found, initializing...');
+      await initPWANotifications();
+
+      // Add event listeners
+      const enableBtn = document.getElementById('enablePWANotifications');
+      const testBtn = document.getElementById('testPWANotification');
+      const disableBtn = document.getElementById('disablePWANotifications');
+
+      if (enableBtn) {
+        enableBtn.addEventListener('click', enablePWANotifications);
+      }
+      if (testBtn) {
+        testBtn.addEventListener('click', testPWANotification);
+      }
+      if (disableBtn) {
+        disableBtn.addEventListener('click', disablePWANotifications);
+      }
+    });
   </script>
 
     <!-- Footer -->

@@ -23,6 +23,7 @@ import {
 import { sendTelegram } from "./notifier.js";
 import { generateKeywordSuggestions } from "./keywordSuggestions.js";
 import { aiKeywordHelper } from "./aiKeywordHelper.js";
+import { PushService } from "./pushService.js";
 import cron from "node-cron";
 import { fileURLToPath } from "url";
 import multer from "multer";
@@ -437,7 +438,7 @@ const getApiCallsByHour = db.prepare(`
 /* ============================================================================
    Auth helpers (users)
    ========================================================================== */
-type UserLite = { id: number; username: string; email: string; role?: string; is_active?: number; cron_schedule?: string; last_username_change?: string; username_change_count?: number; password_hash?: string };
+type UserLite = { id: number; username: string; email: string; role?: string; is_active?: number; cron_schedule?: string; last_username_change?: string; username_change_count?: number; password_hash?: string; premium_expires_at?: string; license_key?: string; premium_days_remaining?: number };
 function normRole(r?: string) {
   const s = String(r || "").toLowerCase();
   if (s === "admin") return "admin";
@@ -448,6 +449,28 @@ function getUserById(id: number): UserLite | null {
   const row = db.prepare("SELECT id, username, email, role, is_active, cron_schedule, last_username_change, username_change_count, password_hash FROM users WHERE id = ?").get(id);
   if (!row) return null;
   (row as any).role = normRole((row as any).role);
+  
+  // Add premium subscription data for session
+  const premiumSub = db.prepare(`
+    SELECT ups.expires_at, lk.key_code
+    FROM user_premium_subscriptions ups
+    LEFT JOIN license_keys lk ON lk.id = ups.license_key_id
+    WHERE ups.user_id = ? AND ups.is_active = 1
+    ORDER BY ups.expires_at DESC
+    LIMIT 1
+  `).get(id) as any;
+  
+  if (premiumSub) {
+    (row as any).premium_expires_at = premiumSub.expires_at;
+    (row as any).license_key = premiumSub.key_code;
+    
+    // Calculate days remaining
+    const expiresAt = new Date(premiumSub.expires_at);
+    const now = new Date();
+    const daysRemaining = Math.ceil((expiresAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+    (row as any).premium_days_remaining = daysRemaining;
+  }
+  
   return row as UserLite;
 }
 function getUserByIdentifier(identifier: string) {
@@ -1684,9 +1707,18 @@ app.get("/test", requireAuth, async (_req, res) => {
    ========================================================================== */
 const qUsers = db.prepare(`
   SELECT u.id, u.username, u.email, u.role, u.is_active, u.created_at, u.last_login, u.last_ip, u.cron_schedule,
-         COUNT(k.id) AS keyword_count
+         COUNT(k.id) AS keyword_count,
+         ups.id as premium_subscription_id,
+         ups.started_at as premium_started_at,
+         ups.expires_at as premium_expires_at,
+         ups.is_active as premium_is_active,
+         lk.key_code as license_key_code,
+         lk.used_at as license_used_at,
+         lk.duration_days as license_duration_days
   FROM users u
   LEFT JOIN keywords k ON k.user_id = u.id
+  LEFT JOIN user_premium_subscriptions ups ON ups.user_id = u.id AND ups.is_active = 1
+  LEFT JOIN license_keys lk ON lk.id = ups.license_key_id
   GROUP BY u.id
   ORDER BY u.created_at DESC
 `);
@@ -1705,7 +1737,45 @@ app.get("/admin", requireAdmin, (req: any, res) => {
 
 // JSON endpoint for admin dashboard
 app.get("/admin/users.json", requireAdmin, (req: any, res) => {
-  const users = (qUsers.all() as any[]).map(u => ({ ...u, role: normRole(u.role) }));
+  const rawUsers = qUsers.all() as any[];
+  console.log('Raw users from database (first user):', rawUsers[0]);
+  
+  const users = rawUsers.map(u => {
+    const user = { ...u, role: normRole(u.role) };
+    
+    console.log(`Processing user ${u.username}: premium_subscription_id=${u.premium_subscription_id}, license_key=${u.license_key_code}`);
+    
+    // Structure premium subscription data
+    if (u.premium_subscription_id) {
+      user.premium_subscription = {
+        id: u.premium_subscription_id,
+        started_at: u.premium_started_at,
+        expires_at: u.premium_expires_at,
+        is_active: u.premium_is_active,
+        license_key: u.license_key_code,
+        license_used_at: u.license_used_at,
+        license_duration_days: u.license_duration_days
+      };
+      console.log(`Created premium_subscription for ${u.username}:`, user.premium_subscription);
+    } else {
+      user.premium_subscription = null;
+      console.log(`No premium subscription for ${u.username}`);
+    }
+    
+    // Clean up the flat premium fields
+    delete user.premium_subscription_id;
+    delete user.premium_started_at;
+    delete user.premium_expires_at;
+    delete user.premium_is_active;
+    delete user.license_key_code;
+    delete user.license_used_at;
+    delete user.license_duration_days;
+    
+    return user;
+  });
+  
+  console.log('Final users being sent (first premium user):', users.find(u => u.premium_subscription));
+  
   res.json({ ok: true, users });
 });
 
@@ -1739,6 +1809,18 @@ app.get("/admin/users/:id.json", requireAdmin, (req, res) => {
     console.log(`Using first config for user ${id}:`, finalTelegramConfig);
   }
   
+  // Get premium subscription data
+  const premiumSub = db.prepare(`
+    SELECT ups.*, lk.key_code, lk.used_at as license_used_at, lk.duration_days as license_duration_days
+    FROM user_premium_subscriptions ups
+    LEFT JOIN license_keys lk ON lk.id = ups.license_key_id
+    WHERE ups.user_id = ? AND ups.is_active = 1
+    ORDER BY ups.expires_at DESC
+    LIMIT 1
+  `).get(id) as any;
+  
+  console.log(`Admin user ${id} premium subscription:`, premiumSub);
+  
   res.json({ 
     ok: true, 
     user: { 
@@ -1752,7 +1834,16 @@ app.get("/admin/users/:id.json", requireAdmin, (req, res) => {
         is_active: finalTelegramConfig.is_active
       } : {
         has_config: false
-      }
+      },
+      premium_subscription: premiumSub ? {
+        id: premiumSub.id,
+        started_at: premiumSub.started_at,
+        expires_at: premiumSub.expires_at,
+        is_active: premiumSub.is_active,
+        license_key: premiumSub.key_code,
+        license_used_at: premiumSub.license_used_at,
+        license_duration_days: premiumSub.license_duration_days
+      } : null
     } 
   });
 });
@@ -2691,6 +2782,198 @@ app.post("/admin/users/:id/test-telegram", requireAdmin, async (req: any, res) =
   } catch (e: any) {
     console.error('Test Telegram config error:', e);
     res.status(500).json({ success: false, error: e?.message || "Failed to send test message" });
+  }
+});
+
+// PWA Push Notification Endpoints
+app.get("/api/push-vapid-key", requireAuth, (req: any, res) => {
+  try {
+    const vapidKey = PushService.getVapidPublicKey();
+    res.json({ success: true, vapidKey });
+  } catch (error) {
+    console.error('Error getting VAPID key:', error);
+    res.status(500).json({ success: false, error: "Failed to get VAPID key" });
+  }
+});
+
+app.post("/api/push-subscribe", requireAuth, async (req: any, res) => {
+  try {
+    const userId = req.user.id;
+    const { subscription, userAgent } = req.body;
+
+    if (!subscription || !subscription.endpoint || !subscription.keys) {
+      return res.status(400).json({ success: false, error: "Invalid subscription data" });
+    }
+
+    const success = await PushService.saveSubscription(userId, subscription, userAgent);
+    
+    if (success) {
+      res.json({ success: true, message: "Push subscription saved successfully" });
+    } else {
+      res.status(500).json({ success: false, error: "Failed to save subscription" });
+    }
+  } catch (error) {
+    console.error('Error saving push subscription:', error);
+    res.status(500).json({ success: false, error: "Failed to save subscription" });
+  }
+});
+
+app.post("/api/push-unsubscribe", requireAuth, async (req: any, res) => {
+  try {
+    const { endpoint } = req.body;
+
+    if (!endpoint) {
+      return res.status(400).json({ success: false, error: "Endpoint required" });
+    }
+
+    const success = await PushService.removeSubscription(endpoint);
+    
+    if (success) {
+      res.json({ success: true, message: "Push subscription removed successfully" });
+    } else {
+      res.status(404).json({ success: false, error: "Subscription not found" });
+    }
+  } catch (error) {
+    console.error('Error removing push subscription:', error);
+    res.status(500).json({ success: false, error: "Failed to remove subscription" });
+  }
+});
+
+app.post("/api/push-test", requireAuth, async (req: any, res) => {
+  try {
+    const userId = req.user.id;
+    
+    const success = await PushService.sendTestNotification(userId);
+    
+    if (success) {
+      res.json({ success: true, message: "Test notification sent successfully" });
+    } else {
+      res.status(400).json({ success: false, error: "No active push subscriptions found" });
+    }
+  } catch (error) {
+    console.error('Error sending test notification:', error);
+    res.status(500).json({ success: false, error: "Failed to send test notification" });
+  }
+});
+
+app.get("/api/push-status", requireAuth, (req: any, res) => {
+  try {
+    const userId = req.user.id;
+    const subscriptions = PushService.getUserSubscriptions(userId);
+    
+    res.json({ 
+      success: true, 
+      hasSubscriptions: subscriptions.length > 0,
+      subscriptionCount: subscriptions.length,
+      subscriptions: subscriptions.map(sub => ({
+        endpoint: sub.endpoint.substring(0, 50) + '...',
+        // Don't expose the full endpoint for security
+      }))
+    });
+  } catch (error) {
+    console.error('Error getting push status:', error);
+    res.status(500).json({ success: false, error: "Failed to get push status" });
+  }
+});
+
+// Premium Management Endpoints
+app.post("/admin/users/:id/extend-premium", requireAdmin, (req: any, res) => {
+  const userId = Number(req.params.id);
+  const { days, reason } = req.body;
+  
+  if (!Number.isFinite(userId) || !Number.isFinite(days) || days <= 0) {
+    return res.status(400).json({ success: false, error: "Invalid user ID or days" });
+  }
+  
+  try {
+    // Get current premium subscription
+    const currentSub = db.prepare(`
+      SELECT * FROM user_premium_subscriptions 
+      WHERE user_id = ? AND is_active = 1 
+      ORDER BY expires_at DESC 
+      LIMIT 1
+    `).get(userId) as any;
+    
+    if (!currentSub) {
+      return res.status(404).json({ success: false, error: "No active premium subscription found" });
+    }
+    
+    // Calculate new expiration date
+    const currentExpires = new Date(currentSub.expires_at);
+    const now = new Date();
+    const extendFrom = currentExpires > now ? currentExpires : now;
+    const newExpires = new Date(extendFrom.getTime() + (days * 24 * 60 * 60 * 1000));
+    
+    // Update the subscription
+    db.prepare(`
+      UPDATE user_premium_subscriptions 
+      SET expires_at = ? 
+      WHERE id = ?
+    `).run(newExpires.toISOString(), currentSub.id);
+    
+    // Log the extension (optional - you might want to create an audit log table)
+    console.log(`Admin extended premium for user ${userId} by ${days} days. Reason: ${reason || 'No reason provided'}`);
+    
+    res.json({ 
+      success: true, 
+      new_expires_at: newExpires.toISOString(),
+      days_extended: days,
+      reason: reason || null
+    });
+    
+  } catch (error) {
+    console.error('Extend premium error:', error);
+    res.status(500).json({ success: false, error: 'Failed to extend premium subscription' });
+  }
+});
+
+app.post("/admin/users/:id/revoke-premium", requireAdmin, (req: any, res) => {
+  const userId = Number(req.params.id);
+  const { reason, notes } = req.body;
+  
+  if (!Number.isFinite(userId) || !reason) {
+    return res.status(400).json({ success: false, error: "Invalid user ID or missing reason" });
+  }
+  
+  try {
+    // Get current premium subscription
+    const currentSub = db.prepare(`
+      SELECT * FROM user_premium_subscriptions 
+      WHERE user_id = ? AND is_active = 1 
+      ORDER BY expires_at DESC 
+      LIMIT 1
+    `).get(userId) as any;
+    
+    if (!currentSub) {
+      return res.status(404).json({ success: false, error: "No active premium subscription found" });
+    }
+    
+    // Deactivate the subscription
+    db.prepare(`
+      UPDATE user_premium_subscriptions 
+      SET is_active = 0 
+      WHERE id = ?
+    `).run(currentSub.id);
+    
+    // Update user role to standard if they were premium
+    const user = db.prepare("SELECT role FROM users WHERE id = ?").get(userId) as any;
+    if (user && user.role === 'premium') {
+      db.prepare("UPDATE users SET role = 'standard' WHERE id = ?").run(userId);
+    }
+    
+    // Log the revocation
+    console.log(`Admin revoked premium for user ${userId}. Reason: ${reason}. Notes: ${notes || 'None'}`);
+    
+    res.json({ 
+      success: true, 
+      revoked_at: new Date().toISOString(),
+      reason: reason,
+      notes: notes || null
+    });
+    
+  } catch (error) {
+    console.error('Revoke premium error:', error);
+    res.status(500).json({ success: false, error: 'Failed to revoke premium subscription' });
   }
 });
 

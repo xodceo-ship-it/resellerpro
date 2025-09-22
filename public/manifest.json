@@ -1,0 +1,26 @@
+{
+  "name": "WATCHER - eBay Alert Sniper",
+  "short_name": "WATCHER",
+  "description": "eBay Alert Sniper with real-time notifications",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#3b82f6",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["shopping", "utilities"],
+  "lang": "en",
+  "dir": "ltr"
+}

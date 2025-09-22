@@ -675,6 +675,7 @@
                             <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
                                 <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
                             </span>
+                            <%- include('partials/_premium_timer', { user }) %>
                         </p>
                     </div>
                     

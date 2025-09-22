@@ -128,12 +128,95 @@ function listBackups() {
   }
 }
 
+async function createJsonBackup() {
+  try {
+    // Use the server's backup endpoint logic for JSON export
+    const Database = await import('better-sqlite3').then(m => m.default);
+    const db = new Database(DB_FILE);
+    
+    // Get all table names
+    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
+    const tableNames = tables.map(t => t.name);
+    
+    console.log(`📋 Found ${tableNames.length} tables:`, tableNames);
+    
+    const exportData = {
+      metadata: {
+        created: new Date().toISOString(),
+        version: '2.0.0',
+        source: 'eBay Alerts WATCHER',
+        database_version: 'SQLite',
+        total_tables: tableNames.length
+      },
+      data: {}
+    };
+    
+    let totalRecords = 0;
+    
+    // Export each table with schema information
+    tableNames.forEach(tableName => {
+      try {
+        // Get table schema
+        const schemaQuery = db.prepare(`PRAGMA table_info(${tableName})`);
+        const schema = schemaQuery.all();
+        
+        // Get all data from table
+        const rows = db.prepare(`SELECT * FROM ${tableName}`).all();
+        
+        exportData.data[tableName] = {
+          schema: schema,
+          rows: rows,
+          count: rows.length
+        };
+        
+        totalRecords += rows.length;
+        console.log(`📦 Exported ${tableName}: ${rows.length} records`);
+      } catch (error) {
+        console.log(`⚠️ Could not export ${tableName}:`, error.message);
+        exportData.data[tableName] = {
+          schema: [],
+          rows: [],
+          count: 0,
+          error: error.message
+        };
+      }
+    });
+    
+    exportData.metadata.total_records = totalRecords;
+    
+    const timestamp = new Date().toISOString()
+      .replace(/[:.]/g, '-')
+      .replace('T', '_')
+      .split('.')[0];
+    const filename = `ebay-alerts-backup-${timestamp}.json`;
+    const backupPath = path.join(BACKUP_DIR, filename);
+    
+    // Ensure backup directory exists
+    if (!fs.existsSync(BACKUP_DIR)) {
+      fs.mkdirSync(BACKUP_DIR, { recursive: true });
+    }
+    
+    fs.writeFileSync(backupPath, JSON.stringify(exportData, null, 2));
+    
+    console.log(`✅ JSON backup created: ${filename} (${totalRecords} total records)`);
+    
+    db.close();
+    return backupPath;
+  } catch (error) {
+    console.error(`❌ JSON backup failed:`, error.message);
+    process.exit(1);
+  }
+}
+
 // Command line interface
 const command = process.argv[2];
 
 switch (command) {
   case 'create':
     createBackup();
+    break;
+  case 'create-json':
+    createJsonBackup();
     break;
   case 'list':
     listBackups();
@@ -142,8 +225,9 @@ switch (command) {
     console.log('📦 Database Backup Manager');
     console.log('');
     console.log('Usage:');
-    console.log('  node backup-db.mjs create  - Create a new backup');
-    console.log('  node backup-db.mjs list    - List existing backups');
+    console.log('  node backup-db.mjs create      - Create a new SQLite backup');
+    console.log('  node backup-db.mjs create-json - Create a JSON export backup');
+    console.log('  node backup-db.mjs list        - List existing backups');
     console.log('');
     console.log('Environment variables:');
     console.log('  SQLITE_FILE   - Path to database file (default: ../data.db)');
