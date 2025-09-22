@@ -1277,8 +1277,19 @@
       
       if (!window.pwaNotificationManager || !window.pwaNotificationManager.isSupported) {
         console.log('PWA not supported');
-        supportStatus.textContent = '❌ Not Supported';
-        supportStatus.className = 'status-value error';
+        
+        // Check if it's iOS Safari
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        const isSafari = /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
+        
+        if (isIOS && isSafari) {
+          supportStatus.textContent = '⚠️ iOS Safari Limited';
+          supportStatus.className = 'status-value warning';
+          supportStatus.title = 'iOS Safari has limited PWA notification support. Try Chrome or Firefox for full functionality.';
+        } else {
+          supportStatus.textContent = '❌ Not Supported';
+          supportStatus.className = 'status-value error';
+        }
         return;
       }
 

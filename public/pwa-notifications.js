@@ -1,10 +1,47 @@
 // PWA Notification Manager for WATCHER
 class PWANotificationManager {
   constructor() {
-    this.isSupported = 'serviceWorker' in navigator && 'PushManager' in window;
+    // Check for PWA support with iOS Safari compatibility
+    this.isSupported = this.checkPWASupport();
     this.registration = null;
     this.subscription = null;
     this.vapidPublicKey = 'BC9U6Rra4V0BJW39OIxZA8b_ygcMFJpAMWiBGeNvwFFVNrgXeY9INgelPE9u7Nmq42S7243mfvaAuaTbnIqIOSY';
+  }
+
+  checkPWASupport() {
+    // Basic service worker and push manager support
+    const hasServiceWorker = 'serviceWorker' in navigator;
+    const hasPushManager = 'PushManager' in window;
+    
+    // Check if we're on iOS Safari
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isSafari = /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
+    
+    // iOS Safari has limited PWA notification support
+    if (isIOS && isSafari) {
+      // Check iOS version (16.4+ required for PWA notifications)
+      const iosVersion = this.getIOSVersion();
+      if (iosVersion && iosVersion < 16.4) {
+        console.log('iOS version too old for PWA notifications:', iosVersion);
+        return false;
+      }
+      
+      // iOS Safari supports service workers but has limited push notification support
+      return hasServiceWorker;
+    }
+    
+    // For other browsers, require both service worker and push manager
+    return hasServiceWorker && hasPushManager;
+  }
+
+  getIOSVersion() {
+    const match = navigator.userAgent.match(/OS (\d+)_(\d+)_?(\d+)?/);
+    if (match) {
+      const major = parseInt(match[1], 10);
+      const minor = parseInt(match[2], 10);
+      return major + (minor / 10);
+    }
+    return null;
   }
 
   async init() {
