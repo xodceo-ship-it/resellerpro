@@ -1,7 +1,17 @@
 // src/db.js
 import Database from "better-sqlite3";
+import fs from "fs";
+import path from "path";
 
 const DB_FILE = process.env.SQLITE_FILE || (process.env.NODE_ENV === 'production' ? "/app/data/data.db" : "data.db");
+
+// Ensure the database directory exists
+const dbDir = path.dirname(DB_FILE);
+if (!fs.existsSync(dbDir)) {
+  fs.mkdirSync(dbDir, { recursive: true });
+  console.log(`✅ Created database directory: ${dbDir}`);
+}
+
 const db = new Database(DB_FILE);
 
 // --- Pragmas for reliability + performance ---------------------------------
