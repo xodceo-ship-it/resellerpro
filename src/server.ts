@@ -3200,30 +3200,6 @@ cron.schedule(CRON_SCHEDULE, async () => {
 });
 
 /* ============================================================================
-   Startup probe
-   ========================================================================== */
-(async () => {
-  try {
-    const token = await ensureToken();
-    const { fromISO, toISO } = windowRangeISO(WINDOW_SECONDS);
-    const test = await searchNewlyListed("number plate", {
-      limit: 1,
-      startFromISO: fromISO,
-      startToISO: toISO,
-      environment: EBAY_ENV
-    });
-    console.log("Startup probe OK:", test?.[0]?.title || "no items (windowed)");
-    
-    // Initialize user-specific cron jobs (DISABLED - Using new SniperSearchManager)
-    // console.log("Initializing user cron jobs...");
-    // initializeUserCronJobs();
-  } catch (e: any) {
-    const status = e?.response?.status;
-    console.error("Startup probe failed:", status || "", e?.response?.data || e.message);
-  }
-})();
-
-/* ============================================================================
    Health check endpoint
    ========================================================================== */
 app.get("/health", (req, res) => {
@@ -3232,6 +3208,33 @@ app.get("/health", (req, res) => {
     timestamp: new Date().toISOString(),
     uptime: process.uptime()
   });
+});
+
+/* ============================================================================
+   Start Server - Listen BEFORE any slow startup tasks
+   ========================================================================== */
+app.listen(PORT, () => {
+  console.log(
+    `WATCHER running on http://localhost:${PORT} (env=${EBAY_ENV}, cron="${CRON_SCHEDULE}", new-window=${WINDOW_SECONDS}s)`
+  );
+  
+  // Run startup probe AFTER server is listening (non-blocking)
+  (async () => {
+    try {
+      const token = await ensureToken();
+      const { fromISO, toISO } = windowRangeISO(WINDOW_SECONDS);
+      const test = await searchNewlyListed("number plate", {
+        limit: 1,
+        startFromISO: fromISO,
+        startToISO: toISO,
+        environment: EBAY_ENV
+      });
+      console.log("Startup probe OK:", test?.[0]?.title || "no items (windowed)");
+    } catch (e: any) {
+      const status = e?.response?.status;
+      console.error("Startup probe failed:", status || "", e?.response?.data || e.message);
+    }
+  })();
 });
 
 /* ============================================================================
@@ -4531,13 +4534,6 @@ app.get("/api/premium-status", requireAuth, (req: any, res) => {
     });
   }
 });
-
-app.listen(PORT, () => {
-  console.log(
-    `WATCHER running on http://localhost:${PORT} (env=${EBAY_ENV}, cron="${CRON_SCHEDULE}", new-window=${WINDOW_SECONDS}s)`
-  );
-});
-
 
 
 // Check eBay API rate limits endpoint
