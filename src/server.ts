@@ -267,10 +267,10 @@ app.set("view engine", "ejs");
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-app.set("views", path.join(__dirname, "..", "dist", "views"));
+app.set("views", path.join(__dirname, "views"));
 
 // Serve static files (logo, etc.)
-app.use(express.static(path.join(__dirname, "../public")));
+app.use(express.static(path.join(__dirname, "..", "public")));
 
 /* ============================================================================
    Sessions
