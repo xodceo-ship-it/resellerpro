@@ -62,6 +62,13 @@
       gap: 20px;
     }
     
+    .page-title-section {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
+    }
+    
     .header-left {
       display: flex;
       align-items: center;
@@ -687,44 +694,16 @@
   </style>
 </head>
 <body>
-  <!-- Header -->
-  <div class="header">
+  <%- include('partials/_main_header') %>
+  
+  <!-- Page Header -->
+  <div class="page-header">
     <div class="container">
-      <div class="header-content">
-        <div class="header-left">
-          <div class="header-info">
-            <div class="logo-container">
-              <img src="/logo.svg" alt="WATCHER" class="logo" />
-            </div>
-            <h1>Sniper Configuration</h1>
-            <p class="subtitle">Configure how often your sniper checks for new listings</p>
-          </div>
+      <div class="page-header-content">
+        <div class="page-title-section">
+          <h1 class="page-title">Sniper Configuration</h1>
+          <p class="page-subtitle">Configure how often your sniper checks for new listings</p>
         </div>
-        
-        <div class="user-profile">
-          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
-            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
-          </div>
-          
-          <div class="user-info">
-            <h3><%= (user && user.username) || 'User' %></h3>
-            <p class="user-role">
-              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
-                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
-              </span>
-              <%- include('partials/_premium_timer', { user }) %>
-            </p>
-          </div>
-          
-          <%- include('partials/_user_dropdown', { user }) %>
-        </div>
-      </div>
-      
-      <!-- Back Navigation -->
-      <div class="back-navigation">
-        <a href="/keywords" class="btn btn-outline btn-thin">
-          ← Back to Keywords
-        </a>
       </div>
     </div>
   </div>

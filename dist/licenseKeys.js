@@ -179,6 +179,14 @@ export function cleanupExpiredSubscriptions() {
   `).run();
     return result.changes;
 }
+// Clean up expired license keys (deletes them permanently)
+export function cleanupExpiredLicenseKeys() {
+    const result = db.prepare(`
+    DELETE FROM license_keys 
+    WHERE expires_at <= datetime('now')
+  `).run();
+    return result.changes;
+}
 // Get premium subscription statistics
 export function getPremiumSubscriptionStats() {
     const stats = db.prepare(`

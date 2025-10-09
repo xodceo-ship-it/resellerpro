@@ -1,0 +1,348 @@
+<!-- Notification System -->
+<div id="notificationSystem" class="notification-system">
+  <!-- Notifications will be dynamically loaded here -->
+</div>
+
+<style>
+  .notification-system {
+    position: relative;
+    z-index: 1000;
+    pointer-events: none;
+  }
+  
+  .notification-item {
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 12px 20px;
+    margin: 0;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    pointer-events: auto;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+    position: relative;
+    opacity: 1;
+  }
+  
+  .notification-item.show {
+    transform: translateY(0);
+  }
+  
+  .notification-item.notification-info {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+  }
+  
+  .notification-item.notification-warning {
+    background: var(--warning);
+    border-color: var(--warning);
+    color: white;
+  }
+  
+  .notification-item.notification-success {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+  }
+  
+  .notification-item.notification-error {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: white;
+  }
+  
+  .notification-content-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 100%;
+  }
+  
+  .notification-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+    text-align: center;
+  }
+  
+  .notification-title {
+    font-weight: 600;
+    color: white;
+    margin: 0;
+    font-size: 16px;
+    white-space: nowrap;
+    text-align: center;
+  }
+  
+  .notification-content {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+    text-align: center;
+  }
+  
+  .notification-close {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    font-size: 20px;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    transition: background-color 0.2s ease;
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  
+  .notification-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+  }
+  
+  .notification-content p {
+    margin: 0 0 8px 0;
+  }
+  
+  .notification-content p:last-child {
+    margin-bottom: 0;
+  }
+  
+  .notification-content a {
+    color: var(--primary);
+    text-decoration: none;
+  }
+  
+  .notification-content a:hover {
+    text-decoration: underline;
+  }
+  
+  .notification-content strong {
+    color: var(--txt);
+    font-weight: 600;
+  }
+  
+  .notification-content em {
+    color: var(--txt-secondary);
+    font-style: italic;
+  }
+  
+  /* Priority indicators */
+  .notification-item.notification-urgent {
+    border-width: 2px;
+    animation: pulse 2s infinite;
+  }
+  
+  .notification-item.notification-high {
+    border-width: 2px;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+  }
+  
+  /* Mobile responsive */
+  @media (max-width: 768px) {
+    .notification-item {
+      padding: 10px 16px;
+    }
+    
+    .notification-content-wrapper {
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .notification-text {
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+    
+    .notification-title {
+      font-size: 14px;
+      white-space: normal;
+      text-align: center;
+      color: white;
+    }
+    
+    .notification-content {
+      font-size: 13px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    
+    .notification-close {
+      align-self: flex-end;
+      position: absolute;
+      top: 10px;
+      right: 16px;
+    }
+  }
+</style>
+
+<script>
+  // Notification System
+  class NotificationSystem {
+    constructor() {
+      this.notifications = [];
+      this.dismissedNotifications = new Set();
+      this.loadDismissedNotifications();
+      this.init();
+    }
+    
+    loadDismissedNotifications() {
+      try {
+        const dismissed = localStorage.getItem('dismissedNotifications');
+        if (dismissed) {
+          const dismissedArray = JSON.parse(dismissed);
+          this.dismissedNotifications = new Set(dismissedArray);
+        }
+      } catch (error) {
+        console.error('Error loading dismissed notifications:', error);
+        this.dismissedNotifications = new Set();
+      }
+    }
+    
+    saveDismissedNotifications() {
+      try {
+        const dismissedArray = Array.from(this.dismissedNotifications);
+        localStorage.setItem('dismissedNotifications', JSON.stringify(dismissedArray));
+      } catch (error) {
+        console.error('Error saving dismissed notifications:', error);
+      }
+    }
+    
+    // Optional: Clean up old dismissed notifications (older than 30 days)
+    cleanupOldDismissedNotifications() {
+      try {
+        const dismissed = localStorage.getItem('dismissedNotifications');
+        if (dismissed) {
+          const dismissedArray = JSON.parse(dismissed);
+          // For now, we'll keep all dismissed notifications
+          // In the future, you could add timestamps and clean up old ones
+        }
+      } catch (error) {
+        console.error('Error cleaning up dismissed notifications:', error);
+      }
+    }
+    
+    async init() {
+      await this.loadNotifications();
+      this.render();
+      
+      // Refresh notifications every 30 seconds
+      setInterval(() => {
+        this.loadNotifications();
+      }, 30000);
+    }
+    
+    async loadNotifications() {
+      try {
+        const response = await fetch('/notifications.json');
+        const result = await response.json();
+        
+        if (result.success) {
+          this.notifications = result.notifications.filter(notification => 
+            !this.dismissedNotifications.has(notification.id) &&
+            this.shouldShowOnCurrentPage(notification)
+          );
+          this.render();
+        }
+      } catch (error) {
+        console.error('Error loading notifications:', error);
+      }
+    }
+    
+    shouldShowOnCurrentPage(notification) {
+      const currentPage = this.getCurrentPage();
+      return notification.pages.includes('all') || notification.pages.includes(currentPage);
+    }
+    
+    getCurrentPage() {
+      const path = window.location.pathname;
+      
+      // Map paths to page identifiers
+      if (path === '/keywords' || path === '/') return 'keywords';
+      if (path === '/logs') return 'logs';
+      if (path === '/user-profile') return 'user-profile';
+      if (path === '/telegram-config') return 'telegram-config';
+      if (path === '/cron-editor') return 'cron-editor';
+      if (path === '/redeem') return 'redeem';
+      if (path.startsWith('/admin')) return 'admin';
+      
+      return 'unknown';
+    }
+    
+    render() {
+      const container = document.getElementById('notificationSystem');
+      if (!container) return;
+      
+      // Sort notifications by priority
+      const sortedNotifications = this.notifications.sort((a, b) => {
+        const priorityOrder = { urgent: 3, high: 2, normal: 1 };
+        return (priorityOrder[b.priority] || 1) - (priorityOrder[a.priority] || 1);
+      });
+      
+      container.innerHTML = sortedNotifications.map(notification => `
+        <div class="notification-item notification-${notification.type} notification-${notification.priority}" 
+             data-notification-id="${notification.id}">
+          <div class="notification-content-wrapper">
+            <div class="notification-text">
+              <h3 class="notification-title">${this.escapeHtml(notification.title)}</h3>
+              <div class="notification-content">${notification.content}</div>
+            </div>
+            <button class="notification-close" onclick="notificationSystem.dismiss(${notification.id})">×</button>
+          </div>
+        </div>
+      `).join('');
+      
+      // Animate in notifications
+      setTimeout(() => {
+        container.querySelectorAll('.notification-item').forEach((item, index) => {
+          setTimeout(() => {
+            item.classList.add('show');
+          }, index * 100);
+        });
+      }, 100);
+    }
+    
+    dismiss(notificationId) {
+      this.dismissedNotifications.add(notificationId);
+      this.saveDismissedNotifications();
+      
+      const notificationElement = document.querySelector(`[data-notification-id="${notificationId}"]`);
+      if (notificationElement) {
+        notificationElement.style.transform = 'translateY(-100%)';
+        notificationElement.style.opacity = '0';
+        setTimeout(() => {
+          notificationElement.remove();
+        }, 300);
+      }
+    }
+    
+    escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  }
+  
+  // Initialize notification system when DOM is loaded
+  document.addEventListener('DOMContentLoaded', function() {
+    window.notificationSystem = new NotificationSystem();
+  });
+</script>

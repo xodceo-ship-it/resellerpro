@@ -55,12 +55,19 @@
       margin-bottom: 24px;
     }
     
-    .header-content {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        
+        .page-title-section {
+            display: flex;
+            flex-direction: row;
+            align-items: baseline;
+            gap: 12px;
+        }
     
     .logo-container {
       margin-bottom: 8px;
@@ -616,6 +623,20 @@
   </style>
 </head>
 <body>
+  <%- include('partials/_main_header') %>
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <div class="page-title-section">
+          <h1 class="page-title">Sniper Monitor</h1>
+          <p class="page-subtitle">Monitor sniper activity and system performance</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
   <div class="header">
     <div class="container">
       <div class="header-content">
@@ -653,7 +674,6 @@
                 <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
                   <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
                 </span>
-                <%- include('partials/_premium_timer', { user }) %>
               </p>
             </div>
             

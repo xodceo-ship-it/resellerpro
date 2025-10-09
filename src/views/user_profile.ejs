@@ -62,6 +62,13 @@
       color: var(--txt-secondary);
     }
     
+    .page-title-section {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
+    }
+    
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -522,36 +529,15 @@
 <body>
   <!-- Notification Container -->
   <div id="notificationContainer" class="notification-container"></div>
-  <div class="header">
+  <%- include('partials/_main_header') %>
+  
+  <!-- Page Header -->
+  <div class="page-header">
     <div class="container">
-      <div class="header-content">
-        <div class="header-left">
-          <div class="header-info">
-            <div class="logo-container">
-              <img src="/logo.svg" alt="WATCHER" class="logo" />
-            </div>
-            <h1>User Profile</h1>
-            <p class="subtitle">Manage your account settings and preferences</p>
-          </div>
-        </div>
-        
-        <!-- User Profile Section -->
-        <div class="user-profile">
-          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
-            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
-          </div>
-          
-          <div class="user-info">
-            <h3 class="user-name"><%= (user && user.username) || 'User' %></h3>
-            <p class="user-role">
-              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
-                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
-              </span>
-              <%- include('partials/_premium_timer', { user }) %>
-            </p>
-          </div>
-          
-          <%- include('partials/_user_dropdown', { user }) %>
+      <div class="page-header-content">
+        <div class="page-title-section">
+          <h1 class="page-title">User Profile</h1>
+          <p class="page-subtitle">Manage your account settings and preferences</p>
         </div>
       </div>
     </div>

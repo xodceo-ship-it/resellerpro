@@ -148,193 +148,41 @@
       padding: 0 20px;
     }
     
-    /* Header */
-    .header {
+    /* Page Header */
+    .page-header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 20px 0;
       margin-bottom: 24px;
     }
     
-    .header-content {
+    .page-header-content {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
     }
     
-    .header-left {
+    .page-title-section {
       display: flex;
-      align-items: center;
-      gap: 16px;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
     }
     
-    .logo-container {
-      margin-bottom: 8px;
-    }
-    
-    .logo {
-      height: 32px;
-      width: auto;
-      filter: brightness(0) invert(1); /* Make logo white */
-    }
-    
-    .header-info h1 {
-      margin: 0 0 4px 0;
+    .page-title {
+      margin: 0;
       font-size: 24px;
       font-weight: 600;
       color: var(--txt);
     }
     
-    .header-info .subtitle {
+    .page-subtitle {
       margin: 0;
       font-size: 14px;
       color: var(--txt-secondary);
     }
     
-    /* User Profile Section */
-    .user-profile {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      position: relative;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    
-    .user-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--success));
-      color: white;
-      font-weight: 700;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s;
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-    }
-    
-    .user-avatar:hover {
-      transform: scale(1.05);
-      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
-    }
-    
-    .user-info h3 {
-      margin: 0 0 4px 0;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--txt);
-    }
-    
-    .user-info p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--txt-secondary);
-    }
-    
-    .user-dropdown {
-      display: none;
-      position: absolute;
-      top: 100%;
-      right: 0;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-      min-width: 240px;
-      z-index: 1000;
-      margin-top: 8px;
-    }
-    
-    .user-dropdown.show {
-      display: block;
-    }
-    
-    .dropdown-header {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    
-    .user-name {
-      font-weight: 600;
-      color: var(--txt);
-      margin-bottom: 4px;
-    }
-    
-    .user-email {
-      font-size: 13px;
-      color: var(--txt-secondary);
-    }
-    
-    .dropdown-menu {
-      padding: 8px 0;
-    }
-    
-    .dropdown-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      color: var(--txt);
-      text-decoration: none;
-      font-size: 14px;
-      transition: background-color 0.2s;
-    }
-    
-    .dropdown-item:hover {
-      background: var(--surface);
-    }
-    
-    .dropdown-item.admin {
-      color: var(--warning);
-    }
-    
-    .dropdown-separator {
-      height: 1px;
-      background: var(--border);
-      margin: 2px 0;
-    }
-    
-    .dropdown-item.logout {
-      color: var(--danger);
-    }
-    
-    /* Role Badge */
-    .role-badge {
-      display: inline-block;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    
-    .role-badge.admin {
-      background: rgba(245, 158, 11, 0.1);
-      color: var(--warning);
-      border: 1px solid rgba(245, 158, 11, 0.2);
-    }
-    
-    .role-badge.premium {
-      background: rgba(16, 185, 129, 0.1);
-      color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.2);
-    }
-    
-    .role-badge.standard {
-      background: rgba(156, 163, 175, 0.1);
-      color: var(--txt-secondary);
-      border: 1px solid rgba(156, 163, 175, 0.2);
-    }
     
     /* Toolbar */
     .toolbar {
@@ -1763,23 +1611,13 @@
         padding: 0 12px;
       }
       
-      .header {
+      .page-header {
         padding: 16px 0;
         margin-bottom: 16px;
       }
       
-      .header h1 {
+      .page-title {
         font-size: 20px;
-      }
-      
-      .user-profile {
-        padding: 16px;
-      }
-      
-      .user-avatar {
-        width: 48px;
-        height: 48px;
-        font-size: 18px;
       }
       
       .toolbar {
@@ -3614,48 +3452,12 @@
   </style>
 </head>
 <body>
-  <!-- Notification Container -->
-  <div id="notificationContainer" class="notification-container"></div>
-  <div class="header">
-    <div class="container">
-      <div class="header-content">
-        <div class="header-left">
-          <div class="header-info">
-            <div class="logo-container">
-              <img src="/logo.svg" alt="WATCHER" class="logo" />
-            </div>
-            <h1>Keywords</h1>
-            <p class="subtitle">Monitor eBay listings with real-time alerts</p>
-          </div>
-        </div>
-        
-        <!-- User Profile Section -->
-        <div class="user-profile">
-          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
-            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
-          </div>
-          
-          <div class="user-info">
-            <h3 class="user-name"><%= (user && user.username) || 'User' %></h3>
-            <p class="user-role">
-              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
-                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
-              </span>
-              <%- include('partials/_premium_timer', { user }) %>
-            </p>
-          </div>
-          
-          <%- include('partials/_user_dropdown', { user }) %>
-        </div>
-      </div>
-      
-
-    </div>
-  </div>
+  <%- include('partials/_main_header') %>
+  
 
   <div class="container">
     <!-- Toolbar -->
-    <div class="toolbar">
+    <div class="toolbar" style="margin-top: 24px;">
       <div class="toolbar-section">
         <label class="toolbar-label">Mode:</label>
         <select id="scanMode" class="toolbar-select">
@@ -3717,7 +3519,7 @@
               <!-- Mobile backdrop for category suggestions -->
               <div id="categorySuggestionsBackdrop" class="category-suggestions-backdrop"></div>
             </div>
-            <button type="submit" class="btn btn-success">Add Keyword</button>
+            <button type="submit" class="btn btn-success">+ Add Keyword</button>
           </div>
           
           <!-- Optional category selection (hidden by default, shown when suggestions appear) -->

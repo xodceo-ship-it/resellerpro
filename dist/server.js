@@ -14,7 +14,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import * as premiumFeatures from "./premiumFeatures.js";
-import { createLicenseKey, getAllLicenseKeys, getLicenseKeyCount, getLicenseKeyStats, redeemLicenseKey, getUserPremiumSubscription, getUserPremiumSubscriptions, getPremiumSubscriptionStats, cleanupExpiredSubscriptions } from './licenseKeys.js';
+import { createLicenseKey, getAllLicenseKeys, getLicenseKeyCount, getLicenseKeyStats, redeemLicenseKey, getUserPremiumSubscription, getUserPremiumSubscriptions, getPremiumSubscriptionStats, cleanupExpiredSubscriptions, cleanupExpiredLicenseKeys } from './licenseKeys.js';
 /* ============================================================================
    Helpers
    ========================================================================== */
@@ -379,6 +379,38 @@ try {
     db.exec?.(`UPDATE users SET is_active=1 WHERE is_active IS NULL`);
 }
 catch { }
+// Notifications table migration
+try {
+    db.exec?.(`
+    CREATE TABLE IF NOT EXISTS notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      type TEXT NOT NULL DEFAULT 'info',
+      pages TEXT NOT NULL,
+      priority TEXT NOT NULL DEFAULT 'normal',
+      is_active INTEGER DEFAULT 1,
+      is_dismissible INTEGER DEFAULT 1,
+      start_date DATETIME,
+      end_date DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+}
+catch { }
+try {
+    db.exec?.(`CREATE INDEX IF NOT EXISTS idx_notifications_active ON notifications(is_active)`);
+}
+catch { }
+try {
+    db.exec?.(`CREATE INDEX IF NOT EXISTS idx_notifications_priority ON notifications(priority)`);
+}
+catch { }
+try {
+    db.exec?.(`CREATE INDEX IF NOT EXISTS idx_notifications_dates ON notifications(start_date, end_date)`);
+}
+catch { }
 /* ============================================================================
    Prepared statements (per-user)
    ========================================================================== */
@@ -463,24 +495,6 @@ function getUserById(id) {
     if (!row)
         return null;
     row.role = normRole(row.role);
-    // Add premium subscription data for session
-    const premiumSub = db.prepare(`
-    SELECT ups.expires_at, lk.key_code
-    FROM user_premium_subscriptions ups
-    LEFT JOIN license_keys lk ON lk.id = ups.license_key_id
-    WHERE ups.user_id = ? AND ups.is_active = 1
-    ORDER BY ups.expires_at DESC
-    LIMIT 1
-  `).get(id);
-    if (premiumSub) {
-        row.premium_expires_at = premiumSub.expires_at;
-        row.license_key = premiumSub.key_code;
-        // Calculate days remaining
-        const expiresAt = new Date(premiumSub.expires_at);
-        const now = new Date();
-        const daysRemaining = Math.ceil((expiresAt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-        row.premium_days_remaining = daysRemaining;
-    }
     return row;
 }
 function getUserByIdentifier(identifier) {
@@ -611,7 +625,13 @@ app.get("/login", (req, res) => {
 });
 app.post("/login", async (req, res) => {
     const { identifier, password, next } = req.body;
+    console.log('🔐 Login attempt:', {
+        identifier: identifier?.substring(0, 10) + '...',
+        passwordLength: password?.length,
+        timestamp: new Date().toISOString()
+    });
     if (!identifier || !password) {
+        console.log('❌ Missing credentials');
         return res.status(400).render("login", {
             error: "Enter your username/email and password.",
             values: { identifier: identifier || "" },
@@ -619,16 +639,33 @@ app.post("/login", async (req, res) => {
         });
     }
     const user = getUserByIdentifier(String(identifier).trim());
+    console.log('👤 User lookup result:', {
+        found: !!user,
+        hasPasswordHash: !!user?.password_hash,
+        userId: user?.id,
+        username: user?.username
+    });
     if (!user || !user.password_hash) {
+        console.log('❌ User not found or no password hash');
         return res.status(401).render("login", { error: "Invalid credentials.", values: { identifier }, next: next || "/" });
     }
     const ok = await bcrypt.compare(String(password), user.password_hash);
+    console.log('🔍 Password comparison result:', {
+        isValid: ok,
+        passwordLength: password.length,
+        hashLength: user.password_hash.length,
+        storedHash: user.password_hash.substring(0, 20) + '...',
+        password: password.substring(0, 3) + '...'
+    });
     if (!ok) {
+        console.log('❌ Password comparison failed');
         return res.status(401).render("login", { error: "Invalid credentials.", values: { identifier }, next: next || "/" });
     }
     if (user.is_active === 0) {
+        console.log('❌ Account disabled');
         return res.status(403).render("login", { error: "Your account is disabled.", values: { identifier }, next: next || "/" });
     }
+    console.log('✅ Login successful for user:', user.username);
     // record IP and last_login
     try {
         const ip = getClientIp(req);
@@ -1611,18 +1648,9 @@ app.get("/test", requireAuth, async (_req, res) => {
    ========================================================================== */
 const qUsers = db.prepare(`
   SELECT u.id, u.username, u.email, u.role, u.is_active, u.created_at, u.last_login, u.last_ip, u.cron_schedule,
-         COUNT(k.id) AS keyword_count,
-         ups.id as premium_subscription_id,
-         ups.started_at as premium_started_at,
-         ups.expires_at as premium_expires_at,
-         ups.is_active as premium_is_active,
-         lk.key_code as license_key_code,
-         lk.used_at as license_used_at,
-         lk.duration_days as license_duration_days
+         COUNT(k.id) AS keyword_count
   FROM users u
   LEFT JOIN keywords k ON k.user_id = u.id
-  LEFT JOIN user_premium_subscriptions ups ON ups.user_id = u.id AND ups.is_active = 1
-  LEFT JOIN license_keys lk ON lk.id = ups.license_key_id
   GROUP BY u.id
   ORDER BY u.created_at DESC
 `);
@@ -1638,39 +1666,7 @@ app.get("/admin", requireAdmin, (req, res) => {
 });
 // JSON endpoint for admin dashboard
 app.get("/admin/users.json", requireAdmin, (req, res) => {
-    const rawUsers = qUsers.all();
-    console.log('Raw users from database (first user):', rawUsers[0]);
-    const users = rawUsers.map(u => {
-        const user = { ...u, role: normRole(u.role) };
-        console.log(`Processing user ${u.username}: premium_subscription_id=${u.premium_subscription_id}, license_key=${u.license_key_code}`);
-        // Structure premium subscription data
-        if (u.premium_subscription_id) {
-            user.premium_subscription = {
-                id: u.premium_subscription_id,
-                started_at: u.premium_started_at,
-                expires_at: u.premium_expires_at,
-                is_active: u.premium_is_active,
-                license_key: u.license_key_code,
-                license_used_at: u.license_used_at,
-                license_duration_days: u.license_duration_days
-            };
-            console.log(`Created premium_subscription for ${u.username}:`, user.premium_subscription);
-        }
-        else {
-            user.premium_subscription = null;
-            console.log(`No premium subscription for ${u.username}`);
-        }
-        // Clean up the flat premium fields
-        delete user.premium_subscription_id;
-        delete user.premium_started_at;
-        delete user.premium_expires_at;
-        delete user.premium_is_active;
-        delete user.license_key_code;
-        delete user.license_used_at;
-        delete user.license_duration_days;
-        return user;
-    });
-    console.log('Final users being sent (first premium user):', users.find(u => u.premium_subscription));
+    const users = qUsers.all().map(u => ({ ...u, role: normRole(u.role) }));
     res.json({ ok: true, users });
 });
 // JSON profile for Manage modal
@@ -1699,16 +1695,6 @@ app.get("/admin/users/:id.json", requireAdmin, (req, res) => {
         finalTelegramConfig = allTelegramConfigs[0]; // Use the first one found
         console.log(`Using first config for user ${id}:`, finalTelegramConfig);
     }
-    // Get premium subscription data
-    const premiumSub = db.prepare(`
-    SELECT ups.*, lk.key_code, lk.used_at as license_used_at, lk.duration_days as license_duration_days
-    FROM user_premium_subscriptions ups
-    LEFT JOIN license_keys lk ON lk.id = ups.license_key_id
-    WHERE ups.user_id = ? AND ups.is_active = 1
-    ORDER BY ups.expires_at DESC
-    LIMIT 1
-  `).get(id);
-    console.log(`Admin user ${id} premium subscription:`, premiumSub);
     res.json({
         ok: true,
         user: {
@@ -1722,16 +1708,7 @@ app.get("/admin/users/:id.json", requireAdmin, (req, res) => {
                 is_active: finalTelegramConfig.is_active
             } : {
                 has_config: false
-            },
-            premium_subscription: premiumSub ? {
-                id: premiumSub.id,
-                started_at: premiumSub.started_at,
-                expires_at: premiumSub.expires_at,
-                is_active: premiumSub.is_active,
-                license_key: premiumSub.key_code,
-                license_used_at: premiumSub.license_used_at,
-                license_duration_days: premiumSub.license_duration_days
-            } : null
+            }
         }
     });
 });
@@ -2578,91 +2555,6 @@ app.post("/admin/users/:id/test-telegram", requireAdmin, async (req, res) => {
     catch (e) {
         console.error('Test Telegram config error:', e);
         res.status(500).json({ success: false, error: e?.message || "Failed to send test message" });
-    }
-});
-// Premium Management Endpoints
-app.post("/admin/users/:id/extend-premium", requireAdmin, (req, res) => {
-    const userId = Number(req.params.id);
-    const { days, reason } = req.body;
-    if (!Number.isFinite(userId) || !Number.isFinite(days) || days <= 0) {
-        return res.status(400).json({ success: false, error: "Invalid user ID or days" });
-    }
-    try {
-        // Get current premium subscription
-        const currentSub = db.prepare(`
-      SELECT * FROM user_premium_subscriptions 
-      WHERE user_id = ? AND is_active = 1 
-      ORDER BY expires_at DESC 
-      LIMIT 1
-    `).get(userId);
-        if (!currentSub) {
-            return res.status(404).json({ success: false, error: "No active premium subscription found" });
-        }
-        // Calculate new expiration date
-        const currentExpires = new Date(currentSub.expires_at);
-        const now = new Date();
-        const extendFrom = currentExpires > now ? currentExpires : now;
-        const newExpires = new Date(extendFrom.getTime() + (days * 24 * 60 * 60 * 1000));
-        // Update the subscription
-        db.prepare(`
-      UPDATE user_premium_subscriptions 
-      SET expires_at = ? 
-      WHERE id = ?
-    `).run(newExpires.toISOString(), currentSub.id);
-        // Log the extension (optional - you might want to create an audit log table)
-        console.log(`Admin extended premium for user ${userId} by ${days} days. Reason: ${reason || 'No reason provided'}`);
-        res.json({
-            success: true,
-            new_expires_at: newExpires.toISOString(),
-            days_extended: days,
-            reason: reason || null
-        });
-    }
-    catch (error) {
-        console.error('Extend premium error:', error);
-        res.status(500).json({ success: false, error: 'Failed to extend premium subscription' });
-    }
-});
-app.post("/admin/users/:id/revoke-premium", requireAdmin, (req, res) => {
-    const userId = Number(req.params.id);
-    const { reason, notes } = req.body;
-    if (!Number.isFinite(userId) || !reason) {
-        return res.status(400).json({ success: false, error: "Invalid user ID or missing reason" });
-    }
-    try {
-        // Get current premium subscription
-        const currentSub = db.prepare(`
-      SELECT * FROM user_premium_subscriptions 
-      WHERE user_id = ? AND is_active = 1 
-      ORDER BY expires_at DESC 
-      LIMIT 1
-    `).get(userId);
-        if (!currentSub) {
-            return res.status(404).json({ success: false, error: "No active premium subscription found" });
-        }
-        // Deactivate the subscription
-        db.prepare(`
-      UPDATE user_premium_subscriptions 
-      SET is_active = 0 
-      WHERE id = ?
-    `).run(currentSub.id);
-        // Update user role to standard if they were premium
-        const user = db.prepare("SELECT role FROM users WHERE id = ?").get(userId);
-        if (user && user.role === 'premium') {
-            db.prepare("UPDATE users SET role = 'standard' WHERE id = ?").run(userId);
-        }
-        // Log the revocation
-        console.log(`Admin revoked premium for user ${userId}. Reason: ${reason}. Notes: ${notes || 'None'}`);
-        res.json({
-            success: true,
-            revoked_at: new Date().toISOString(),
-            reason: reason,
-            notes: notes || null
-        });
-    }
-    catch (error) {
-        console.error('Revoke premium error:', error);
-        res.status(500).json({ success: false, error: 'Failed to revoke premium subscription' });
     }
 });
 app.get("/telegram-config/status.json", requireAuth, (req, res) => {
@@ -3939,6 +3831,25 @@ app.post("/admin/license-keys/cleanup", requireAdmin, (req, res) => {
         });
     }
 });
+// Cleanup expired license keys (permanently deletes them)
+app.post("/admin/license-keys/cleanup-expired-keys", requireAdmin, (req, res) => {
+    try {
+        const cleanedCount = cleanupExpiredLicenseKeys();
+        console.log(`Admin ${req.user.username} cleaned up ${cleanedCount} expired license keys`);
+        res.json({
+            success: true,
+            message: `Cleaned up ${cleanedCount} expired license keys`,
+            cleanedCount
+        });
+    }
+    catch (error) {
+        console.error('Error cleaning up expired license keys:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to cleanup expired license keys'
+        });
+    }
+});
 // Export license keys
 app.get("/admin/license-keys/export", requireAdmin, (req, res) => {
     try {
@@ -4569,6 +4480,108 @@ app.get("/admin/api-keys/logs.json", requireAdmin, (req, res) => {
         res.status(500).json({ ok: false, error: 'Failed to fetch API call logs' });
     }
 });
+/* ============================================================================
+   Notifications Management (admin only)
+   ========================================================================== */
+// Notifications management page
+app.get("/admin/notifications", requireAdmin, (req, res) => {
+    res.render("admin_notifications", { user: req.user });
+});
+// Get all notifications (JSON API)
+app.get("/admin/notifications.json", requireAdmin, (req, res) => {
+    try {
+        const notifications = db.prepare(`
+      SELECT id, title, content, type, pages, priority, is_active, is_dismissible, 
+             start_date, end_date, created_at, updated_at
+      FROM notifications 
+      ORDER BY priority DESC, created_at DESC
+    `).all();
+        res.json({ success: true, notifications });
+    }
+    catch (error) {
+        console.error('Error fetching notifications:', error);
+        res.status(500).json({ success: false, error: 'Failed to fetch notifications' });
+    }
+});
+// Create new notification
+app.post("/admin/notifications", requireAdmin, (req, res) => {
+    try {
+        const { title, content, type, pages, priority, is_dismissible, start_date, end_date } = req.body;
+        if (!title || !content || !type || !pages || !Array.isArray(pages)) {
+            return res.status(400).json({ success: false, error: 'Missing required fields' });
+        }
+        const pagesJson = JSON.stringify(pages);
+        const result = db.prepare(`
+      INSERT INTO notifications (title, content, type, pages, priority, is_dismissible, start_date, end_date)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(title, content, type, pagesJson, priority || 'normal', is_dismissible === 'true' ? 1 : 0, start_date || null, end_date || null);
+        res.json({ success: true, id: result.lastInsertRowid });
+    }
+    catch (error) {
+        console.error('Error creating notification:', error);
+        res.status(500).json({ success: false, error: 'Failed to create notification' });
+    }
+});
+// Toggle notification status
+app.post("/admin/notifications/:id/toggle", requireAdmin, (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        const { is_active } = req.body;
+        if (isNaN(id)) {
+            return res.status(400).json({ success: false, error: 'Invalid notification ID' });
+        }
+        const result = db.prepare(`
+      UPDATE notifications 
+      SET is_active = ?, updated_at = CURRENT_TIMESTAMP 
+      WHERE id = ?
+    `).run(is_active ? 1 : 0, id);
+        if (result.changes === 0) {
+            return res.status(404).json({ success: false, error: 'Notification not found' });
+        }
+        res.json({ success: true });
+    }
+    catch (error) {
+        console.error('Error toggling notification:', error);
+        res.status(500).json({ success: false, error: 'Failed to update notification' });
+    }
+});
+// Delete notification
+app.delete("/admin/notifications/:id", requireAdmin, (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        if (isNaN(id)) {
+            return res.status(400).json({ success: false, error: 'Invalid notification ID' });
+        }
+        const result = db.prepare('DELETE FROM notifications WHERE id = ?').run(id);
+        if (result.changes === 0) {
+            return res.status(404).json({ success: false, error: 'Notification not found' });
+        }
+        res.json({ success: true });
+    }
+    catch (error) {
+        console.error('Error deleting notification:', error);
+        res.status(500).json({ success: false, error: 'Failed to delete notification' });
+    }
+});
+// Get active notifications for display (public endpoint)
+app.get("/notifications.json", (req, res) => {
+    try {
+        const now = new Date().toISOString();
+        const notifications = db.prepare(`
+      SELECT id, title, content, type, pages, priority, is_dismissible
+      FROM notifications 
+      WHERE is_active = 1 
+        AND (start_date IS NULL OR start_date <= ?)
+        AND (end_date IS NULL OR end_date >= ?)
+      ORDER BY priority DESC, created_at DESC
+    `).all(now, now);
+        res.json({ success: true, notifications });
+    }
+    catch (error) {
+        console.error('Error fetching active notifications:', error);
+        res.status(500).json({ success: false, error: 'Failed to fetch notifications' });
+    }
+});
 // Sniper monitoring endpoints
 app.get("/admin/sniper-status.json", requireAdmin, async (req, res) => {
     try {
@@ -4793,7 +4806,7 @@ app.post("/user-profile/update-email", requireAuth, (req, res) => {
     }
 });
 // Update password
-app.post("/user-profile/update-password", requireAuth, (req, res) => {
+app.post("/user-profile/update-password", requireAuth, async (req, res) => {
     try {
         const { currentPassword, newPassword, confirmPassword } = req.body;
         const userId = req.user.id;
@@ -4810,14 +4823,13 @@ app.post("/user-profile/update-password", requireAuth, (req, res) => {
         const user = getUserById(userId);
         if (!user)
             return res.status(404).send("User not found");
-        const bcrypt = require('bcrypt');
-        const isValidPassword = bcrypt.compareSync(currentPassword, user.password_hash);
+        const isValidPassword = await bcrypt.compare(currentPassword, user.password_hash || '');
         if (!isValidPassword) {
             return res.redirect("/user-profile?error=" + encodeURIComponent("Current password is incorrect"));
         }
         // Hash new password
         const saltRounds = 10;
-        const newPasswordHash = bcrypt.hashSync(newPassword, saltRounds);
+        const newPasswordHash = await bcrypt.hash(newPassword, saltRounds);
         // Update password
         const stmt = db.prepare("UPDATE users SET password_hash = ? WHERE id = ?");
         stmt.run(newPasswordHash, userId);
@@ -4944,25 +4956,96 @@ app.post("/admin/users/:id/update-email", requireAdmin, (req, res) => {
     }
 });
 // Reset user password (admin)
-app.post("/admin/users/:id/reset-password", requireAdmin, (req, res) => {
+app.post("/admin/users/:id/reset-password", requireAdmin, async (req, res) => {
     try {
+        console.log('🔄 ADMIN Password reset request received:', {
+            userId: req.params.id,
+            newPassword: req.body.newPassword,
+            userAgent: req.headers['user-agent'],
+            timestamp: new Date().toISOString()
+        });
         const userId = parseInt(req.params.id);
         const { newPassword } = req.body;
+        console.log('📝 Password reset data:', {
+            userId,
+            passwordLength: newPassword?.length,
+            hasPassword: !!newPassword
+        });
         if (!newPassword || newPassword.length < 8) {
+            console.log('❌ Password validation failed:', {
+                hasPassword: !!newPassword,
+                length: newPassword?.length
+            });
             return res.status(400).json({ success: false, error: "Password must be at least 8 characters long" });
         }
+        // Check if user exists
+        const user = getUserById(userId);
+        if (!user) {
+            console.log('❌ User not found:', userId);
+            return res.status(404).json({ success: false, error: "User not found" });
+        }
+        console.log('👤 User found:', {
+            id: user.id,
+            username: user.username,
+            email: user.email
+        });
         // Hash the new password
-        const bcrypt = require('bcrypt');
         const saltRounds = 10;
-        const passwordHash = bcrypt.hashSync(newPassword, saltRounds);
+        const passwordHash = await bcrypt.hash(newPassword, saltRounds);
+        console.log('🔐 Password hashed successfully');
         // Update password
         const stmt = db.prepare("UPDATE users SET password_hash = ? WHERE id = ?");
-        stmt.run(passwordHash, userId);
+        const result = stmt.run(passwordHash, userId);
+        console.log('✅ Password updated in database:', {
+            changes: result.changes,
+            userId
+        });
+        // Verify the password was stored correctly
+        const updatedUser = getUserById(userId);
+        if (updatedUser && updatedUser.password_hash) {
+            const isValid = await bcrypt.compare(newPassword, updatedUser.password_hash);
+            console.log('🔍 Password verification:', {
+                stored: !!updatedUser.password_hash,
+                verification: isValid,
+                hashLength: updatedUser.password_hash.length
+            });
+            if (!isValid) {
+                console.error('❌ Password verification failed - hash mismatch!');
+                return res.status(500).json({ success: false, error: "Password verification failed" });
+            }
+        }
         res.json({ success: true, message: "Password reset successfully" });
     }
     catch (error) {
-        console.error('Error resetting password:', error);
+        console.error('❌ Error resetting password:', {
+            error: error instanceof Error ? error.message : String(error),
+            stack: error instanceof Error ? error.stack : undefined,
+            userId: req.params.id,
+            timestamp: new Date().toISOString()
+        });
         res.status(500).json({ success: false, error: "Failed to reset password" });
+    }
+});
+// Debug route to check user password hash (admin only)
+app.get("/admin/debug/user/:id", requireAdmin, (req, res) => {
+    try {
+        const userId = parseInt(req.params.id);
+        const user = getUserById(userId);
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+        res.json({
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            hasPasswordHash: !!user.password_hash,
+            passwordHashLength: user.password_hash?.length || 0,
+            passwordHashPreview: user.password_hash ? user.password_hash.substring(0, 20) + '...' : null,
+            isActive: user.is_active
+        });
+    }
+    catch (error) {
+        res.status(500).json({ error: "Failed to get user info" });
     }
 });
 // Delete user account (admin)

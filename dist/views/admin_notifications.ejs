@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Notifications Management — WATCHER</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { 
+      --bg:#0a0a0a; 
+      --surface:#111111; 
+      --surface-elevated:#1a1a1a;
+      --txt:#ffffff; 
+      --txt-secondary:#a0a0a0; 
+      --txt-muted:#666666; 
+      --border:#2a2a2a; 
+      --border-light:#333333;
+      --primary:#3b82f6; 
+      --primary-hover:#2563eb;
+      --secondary:#374151; 
+      --success:#10b981; 
+      --warning:#f59e0b; 
+      --danger:#ef4444; 
+      --danger-hover:#dc2626;
+      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius:8px;
+      --radius-lg:12px;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+      background:var(--bg); 
+      color:var(--txt); 
+      margin:0; 
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    
+    .container { 
+      max-width: 1200px; 
+      margin: 0 auto; 
+      padding: 0 20px;
+    }
+    
+    /* Page Header */
+    .page-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    
+    .page-header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    
+    .page-title-section {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
+    }
+    
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .page-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--txt);
+      margin: 0;
+    }
+    
+    /* Forms */
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-label {
+      display: block;
+      font-weight: 500;
+      color: var(--txt);
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      font-size: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    
+    .form-help {
+      font-size: 12px;
+      color: var(--txt-muted);
+      margin-top: 4px;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: #059669;
+    }
+    
+    .btn-warning {
+      background: var(--warning);
+      color: white;
+    }
+    
+    .btn-warning:hover {
+      background: #d97706;
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--txt);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-outline:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+    
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+    }
+    
+    .table th,
+    .table td {
+      padding: 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .table th {
+      background: var(--surface-elevated);
+      font-weight: 600;
+      color: var(--txt);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .table td {
+      color: var(--txt-secondary);
+      font-size: 14px;
+    }
+    
+    .table tbody tr:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* Status badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    .status-active {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+    
+    .status-inactive {
+      background: rgba(107, 114, 128, 0.1);
+      color: var(--txt-muted);
+    }
+    
+    .status-draft {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+    }
+    
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    /* Page visibility options */
+    .page-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    
+    .page-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .page-option:hover {
+      background: var(--surface);
+    }
+    
+    .page-option input[type="checkbox"] {
+      margin: 0;
+    }
+    
+    .page-option.selected {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: var(--primary);
+    }
+    
+    /* Notification preview - matches live notification styling */
+    .notification-preview {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 12px 20px;
+      margin-top: 16px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    
+    .notification-preview-content-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      width: 100%;
+    }
+    
+    .notification-preview-text {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: center;
+      text-align: center;
+    }
+    
+    .notification-preview-title {
+      font-weight: 600;
+      color: white;
+      margin: 0;
+      font-size: 16px;
+      white-space: nowrap;
+      text-align: center;
+    }
+    
+    .notification-preview-content {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0;
+      text-align: center;
+    }
+    
+    .notification-preview-close {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      cursor: pointer;
+      font-size: 20px;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      transition: background-color 0.2s ease;
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    
+    .notification-preview-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+    
+    /* Notification type styling for preview */
+    .notification-preview.notification-info {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+    
+    .notification-preview.notification-warning {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: white;
+    }
+    
+    .notification-preview.notification-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+    
+    .notification-preview.notification-error {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: white;
+    }
+    
+    /* Priority indicators for preview */
+    .notification-preview.notification-urgent {
+      border-width: 2px;
+      animation: pulse 2s infinite;
+    }
+    
+    .notification-preview.notification-high {
+      border-width: 2px;
+    }
+    
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .page-options {
+        grid-template-columns: 1fr;
+      }
+      
+      .actions {
+        flex-direction: column;
+      }
+      
+      .table-container {
+        font-size: 12px;
+      }
+      
+      .table th,
+      .table td {
+        padding: 12px 8px;
+      }
+      
+      /* Preview mobile responsive */
+      .notification-preview {
+        padding: 10px 16px;
+      }
+      
+      .notification-preview-content-wrapper {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      
+      .notification-preview-text {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+      }
+      
+      .notification-preview-title {
+        font-size: 14px;
+        white-space: normal;
+        text-align: center;
+        color: white;
+      }
+      
+      .notification-preview-content {
+        font-size: 13px;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.9);
+      }
+      
+      .notification-preview-close {
+        align-self: flex-end;
+        position: absolute;
+        top: 10px;
+        right: 16px;
+      }
+    }
+    
+    /* Loading states */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      border-top-color: var(--primary);
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <%- include('partials/_main_header') %>
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <div class="page-title-section">
+          <h1 class="page-title">Notifications Management</h1>
+          <p class="page-subtitle">Create and manage user notifications</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Create Notification Form -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Create New Notification</h2>
+      </div>
+      
+      <form id="notificationForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="title">Title *</label>
+            <input type="text" id="title" name="title" class="form-input" placeholder="Notification title" required>
+            <div class="form-help">Short, descriptive title for the notification</div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="type">Type *</label>
+            <select id="type" name="type" class="form-select" required>
+              <option value="">Select notification type</option>
+              <option value="info">Info</option>
+              <option value="warning">Warning</option>
+              <option value="success">Success</option>
+              <option value="error">Error</option>
+            </select>
+            <div class="form-help">Visual style of the notification</div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="content">Content *</label>
+          <textarea id="content" name="content" class="form-textarea" placeholder="Notification message content" required></textarea>
+          <div class="form-help">Main message content (supports basic HTML)</div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="startDate">Start Date</label>
+            <input type="datetime-local" id="startDate" name="startDate" class="form-input">
+            <div class="form-help">When to start showing this notification (optional)</div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="endDate">End Date</label>
+            <input type="datetime-local" id="endDate" name="endDate" class="form-input">
+            <div class="form-help">When to stop showing this notification (optional)</div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Visible Pages *</label>
+          <div class="page-options">
+            <label class="page-option">
+              <input type="checkbox" name="pages" value="all">
+              <span>All Pages</span>
+            </label>
+            <label class="page-option">
+              <input type="checkbox" name="pages" value="keywords">
+              <span>Keywords</span>
+            </label>
+            <label class="page-option">
+              <input type="checkbox" name="pages" value="logs">
+              <span>Logs</span>
+            </label>
+            <label class="page-option">
+              <input type="checkbox" name="pages" value="user-profile">
+              <span>User Profile</span>
+            </label>
+            <label class="page-option">
+              <input type="checkbox" name="pages" value="telegram-config">
+              <span>Telegram Config</span>
+            </label>
+            <label class="page-option">
+              <input type="checkbox" name="pages" value="cron-editor">
+              <span>Cron Editor</span>
+            </label>
+            <label class="page-option">
+              <input type="checkbox" name="pages" value="redeem">
+              <span>Redeem</span>
+            </label>
+            <label class="page-option">
+              <input type="checkbox" name="pages" value="admin">
+              <span>Admin Dashboard</span>
+            </label>
+          </div>
+          <div class="form-help">Select which pages this notification should appear on</div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="priority">Priority</label>
+            <select id="priority" name="priority" class="form-select">
+              <option value="normal">Normal</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+            <div class="form-help">Higher priority notifications appear first</div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="dismissible">Dismissible</label>
+            <select id="dismissible" name="dismissible" class="form-select">
+              <option value="true">Yes</option>
+              <option value="false">No</option>
+            </select>
+            <div class="form-help">Whether users can dismiss this notification</div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary">
+            <span class="spinner" id="submitSpinner" style="display: none;"></span>
+            Create Notification
+          </button>
+          <button type="button" class="btn btn-outline" onclick="previewNotification()">
+            Preview
+          </button>
+        </div>
+      </form>
+      
+      <!-- Notification Preview -->
+      <div id="notificationPreview" class="notification-preview" style="display: none;">
+        <div class="notification-preview-content-wrapper">
+          <div class="notification-preview-text">
+            <h3 class="notification-preview-title" id="previewTitle">Preview Title</h3>
+            <div class="notification-preview-content" id="previewContent">Preview content will appear here</div>
+          </div>
+          <button class="notification-preview-close" onclick="hidePreview()">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Notifications -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Active Notifications</h2>
+      </div>
+      
+      <div class="table-container">
+        <table class="table" id="notificationsTable">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Pages</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="notificationsTableBody">
+            <!-- Notifications will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    // Page options functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const pageOptions = document.querySelectorAll('.page-option');
+      const allPagesCheckbox = document.querySelector('input[value="all"]');
+      
+      // Handle "All Pages" checkbox
+      allPagesCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+          // Uncheck all other options
+          pageOptions.forEach(option => {
+            if (option.querySelector('input').value !== 'all') {
+              option.querySelector('input').checked = false;
+              option.classList.remove('selected');
+            }
+          });
+        }
+        updatePageOptionStyles();
+      });
+      
+      // Handle individual page options
+      pageOptions.forEach(option => {
+        const checkbox = option.querySelector('input');
+        checkbox.addEventListener('change', function() {
+          if (this.value !== 'all' && this.checked) {
+            // Uncheck "All Pages" if individual page is selected
+            allPagesCheckbox.checked = false;
+          }
+          updatePageOptionStyles();
+        });
+      });
+      
+      function updatePageOptionStyles() {
+        pageOptions.forEach(option => {
+          const checkbox = option.querySelector('input');
+          if (checkbox.checked) {
+            option.classList.add('selected');
+          } else {
+            option.classList.remove('selected');
+          }
+        });
+      }
+    });
+
+    // Form submission
+    document.getElementById('notificationForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const spinner = document.getElementById('submitSpinner');
+      
+      // Show loading state
+      submitBtn.disabled = true;
+      spinner.style.display = 'inline-block';
+      
+      try {
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData.entries());
+        
+        // Get selected pages
+        const selectedPages = Array.from(document.querySelectorAll('input[name="pages"]:checked'))
+          .map(input => input.value);
+        
+        if (selectedPages.length === 0) {
+          alert('Please select at least one page for the notification to appear on.');
+          return;
+        }
+        
+        data.pages = selectedPages;
+        
+        const response = await fetch('/admin/notifications', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('Notification created successfully!');
+          this.reset();
+          loadNotifications();
+        } else {
+          alert('Error creating notification: ' + (result.error || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error creating notification. Please try again.');
+      } finally {
+        // Hide loading state
+        submitBtn.disabled = false;
+        spinner.style.display = 'none';
+      }
+    });
+
+    // Preview notification
+    function previewNotification() {
+      const title = document.getElementById('title').value;
+      const content = document.getElementById('content').value;
+      const type = document.getElementById('type').value;
+      const priority = document.getElementById('priority').value;
+      
+      if (!title || !content || !type) {
+        alert('Please fill in title, content, and type to preview.');
+        return;
+      }
+      
+      document.getElementById('previewTitle').textContent = title;
+      document.getElementById('previewContent').innerHTML = content;
+      
+      const preview = document.getElementById('notificationPreview');
+      preview.style.display = 'block';
+      
+      // Apply type and priority classes to match live notification styling
+      preview.className = `notification-preview notification-${type} notification-${priority}`;
+    }
+
+    function hidePreview() {
+      document.getElementById('notificationPreview').style.display = 'none';
+    }
+
+    // Load notifications
+    async function loadNotifications() {
+      try {
+        const response = await fetch('/admin/notifications.json');
+        const result = await response.json();
+        
+        if (result.success) {
+          displayNotifications(result.notifications);
+        } else {
+          console.error('Error loading notifications:', result.error);
+        }
+      } catch (error) {
+        console.error('Error loading notifications:', error);
+      }
+    }
+
+    // Display notifications in table
+    function displayNotifications(notifications) {
+      const tbody = document.getElementById('notificationsTableBody');
+      tbody.innerHTML = '';
+      
+      notifications.forEach(notification => {
+        const row = document.createElement('tr');
+        
+        const pagesText = notification.pages.includes('all') ? 'All Pages' : notification.pages.join(', ');
+        const statusClass = notification.is_active ? 'status-active' : 'status-inactive';
+        const statusText = notification.is_active ? 'Active' : 'Inactive';
+        
+        row.innerHTML = `
+          <td>${notification.title}</td>
+          <td><span class="status-badge status-${notification.type}">${notification.type}</span></td>
+          <td>${pagesText}</td>
+          <td>${notification.priority}</td>
+          <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+          <td>${new Date(notification.created_at).toLocaleDateString()}</td>
+          <td>
+            <div class="actions">
+              <button class="btn btn-sm ${notification.is_active ? 'btn-warning' : 'btn-success'}" 
+                      onclick="toggleNotification(${notification.id}, ${!notification.is_active})">
+                ${notification.is_active ? 'Deactivate' : 'Activate'}
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="deleteNotification(${notification.id})">
+                Delete
+              </button>
+            </div>
+          </td>
+        `;
+        
+        tbody.appendChild(row);
+      });
+    }
+
+    // Toggle notification status
+    async function toggleNotification(id, isActive) {
+      try {
+        const response = await fetch(`/admin/notifications/${id}/toggle`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ is_active: isActive })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          loadNotifications();
+        } else {
+          alert('Error updating notification: ' + (result.error || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error updating notification. Please try again.');
+      }
+    }
+
+    // Delete notification
+    async function deleteNotification(id) {
+      if (!confirm('Are you sure you want to delete this notification?')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/admin/notifications/${id}`, {
+          method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          loadNotifications();
+        } else {
+          alert('Error deleting notification: ' + (result.error || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error deleting notification. Please try again.');
+      }
+    }
+
+    // Load notifications on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      loadNotifications();
+    });
+  </script>
+</body>
+</html>

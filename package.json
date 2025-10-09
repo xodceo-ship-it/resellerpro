@@ -1,6 +1,6 @@
 {
   "name": "ebay-alerts",
-  "version": "1.2.1",
+  "version": "1.1.7",
   "type": "module",
   "scripts": {
     "dev": "tsx src/server.ts",
@@ -28,12 +28,6 @@
     "backup:download": "node scripts/live-backup-manager.mjs download-json",
     "backup:list": "node scripts/live-backup-manager.mjs list",
     "backup:cleanup": "node scripts/live-backup-manager.mjs cleanup",
-    "backup:git-setup": "./scripts/setup-git-backup.sh",
-    "backup:git-create": "node scripts/git-backup-manager.mjs backup",
-    "backup:git-list": "node scripts/git-backup-manager.mjs list",
-    "backup:git-restore": "node scripts/git-restore-manager.mjs interactive",
-    "backup:git-init": "node scripts/git-backup-manager.mjs init",
-    "backup:status": "./scripts/backup-manager.sh status",
     "code:setup": "./setup-code-downloader.sh",
     "code:deploy": "./deploy-code-downloader.sh",
     "code:download": "node scripts/live-code-downloader.mjs download-code",

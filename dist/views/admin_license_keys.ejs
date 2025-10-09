@@ -62,6 +62,13 @@
             gap: 20px;
         }
         
+        .page-title-section {
+            display: flex;
+            flex-direction: row;
+            align-items: baseline;
+            gap: 12px;
+        }
+        
         .header-left {
             display: flex;
             align-items: center;
@@ -261,6 +268,47 @@
             padding: 12px 0;
             border-top: 1px solid var(--border);
             margin-top: 20px;
+        }
+        
+        .back-navigation .quick-access-btn {
+            display: inline-flex;
+            width: auto;
+        }
+        
+        /* Quick Access Button Styles for Back Navigation */
+        .quick-access-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            text-decoration: none;
+            color: var(--txt);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        
+        .quick-access-btn:hover {
+            background: var(--surface);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .btn-title {
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.2;
         }
         
         .btn {
@@ -650,103 +698,28 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="container">
-            <div class="header-content">
-                <div class="header-left">
-                    <div class="header-info">
-                        <div class="logo-container">
-                            <img src="/logo.svg" alt="WATCHER" class="logo" />
-                        </div>
-                        <h1>License Keys Management</h1>
-                        <p class="subtitle">Generate and manage premium license keys</p>
-                    </div>
-                </div>
-                
-                <!-- User Profile Section -->
-                <div class="user-profile" onclick="toggleUserDropdown()">
-                    <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
-                        <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
-                    </div>
-                    
-                    <div class="user-info">
-                        <h3 class="user-name"><%= (user && user.username) || 'User' %></h3>
-                        <p class="user-role">
-                            <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
-                                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
-                            </span>
-                            <%- include('partials/_premium_timer', { user }) %>
-                        </p>
-                    </div>
-                    
-                    <!-- User Dropdown -->
-                    <div class="user-dropdown" id="userDropdown">
-                        <div class="dropdown-header">
-                            <div class="user-name"><%= (user && user.username) || 'User' %></div>
-                            <div class="user-email"><%= (user && user.email) || '—' %></div>
-                        </div>
-                        
-                        <div class="dropdown-menu">
-                            <a href="/keywords" class="dropdown-item">
-                                <span>🏠</span>
-                                Home
-                            </a>
-                            
-                            <a href="/user-profile" class="dropdown-item">
-                                <span>👤</span>
-                                Profile Settings
-                            </a>
-                            
-                            <% if (user && user.role === 'admin') { %>
-                                <a href="/admin" class="dropdown-item">
-                                    <span>⚙️</span>
-                                    Admin Panel
-                                </a>
-                            <% } %>
-                            
-                            <% if (user && user.role === 'standard') { %>
-                                <a href="/redeem" class="dropdown-item">
-                                    <span>🎁</span>
-                                    Redeem License
-                                </a>
-                            <% } %>
-                            
-                            <div class="dropdown-separator"></div>
-                            
-                            <a href="/cron-editor" class="dropdown-item">
-                                <span>🎯</span>
-                                Sniper Configuration
-                            </a>
-                            
-                            <a href="/telegram-config" class="dropdown-item">
-                                <span>📱</span>
-                                Telegram Setup
-                            </a>
-                            
-                            <a href="/logs" class="dropdown-item">
-                                <span>📜</span>
-                                View Logs
-                            </a>
-                            
-                            <div class="dropdown-separator"></div>
-                            
-                            <form method="post" action="/logout" style="margin: 0;">
-                                <button type="submit" class="dropdown-item logout" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer;">
-                                    <span>🚪</span>
-                                    Logout
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <%- include('partials/_main_header') %>
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <div class="page-title-section">
+          <h1 class="page-title">License Keys Management</h1>
+          <p class="page-subtitle">Manage user license keys and premium access</p>
         </div>
+      </div>
     </div>
+  </div>
+  
 
     <div class="container">
         <!-- Back Navigation -->
         <div class="back-navigation">
-            <a href="/admin" class="btn btn-outline btn-thin">← Back to Admin Dashboard</a>
+            <a href="/admin" class="quick-access-btn">
+                <div class="btn-icon">🏠</div>
+                <span class="btn-title">Back to Admin Dashboard</span>
+            </a>
         </div>
 
         <!-- Action Buttons -->
@@ -763,9 +736,13 @@
                 <i class="fas fa-download"></i>
                 Export Keys
             </button>
-            <button class="btn btn-outline" onclick="cleanupExpired()">
+            <button class="btn btn-outline" onclick="openCleanupModal()">
                 <i class="fas fa-broom"></i>
-                Cleanup Expired
+                Cleanup Expired Subscriptions
+            </button>
+            <button class="btn btn-outline" onclick="openCleanupExpiredKeysModal()" style="border-color: var(--danger); color: var(--danger);">
+                <i class="fas fa-trash"></i>
+                Delete Expired License Keys
             </button>
         </div>
 
@@ -1146,6 +1123,61 @@
         </div>
     </div>
 
+    <!-- Cleanup Confirmation Modal -->
+    <div class="modal" id="cleanupModal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--warning); color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Confirm Cleanup
+                </h5>
+                <button type="button" class="btn-close" onclick="closeCleanupModal()" style="color: white;"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert" style="background: rgba(245, 158, 11, 0.1); border: 1px solid var(--warning); color: var(--warning);">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Warning:</strong> This action will mark all expired premium subscriptions as inactive.
+                </div>
+                <p>Are you sure you want to cleanup expired subscriptions? This will mark expired subscriptions as inactive and cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeCleanupModal()">Cancel</button>
+                <button type="button" class="btn btn-warning" onclick="confirmCleanup()">
+                    <i class="fas fa-broom"></i>
+                    Cleanup Expired Subscriptions
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Expired License Keys Modal -->
+    <div class="modal" id="cleanupExpiredKeysModal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--danger); color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Delete Expired License Keys
+                </h5>
+                <button type="button" class="btn-close" onclick="closeCleanupExpiredKeysModal()" style="color: white;"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert" style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); color: var(--danger);">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Warning:</strong> This action will permanently delete all expired license keys from the database.
+                </div>
+                <p>Are you sure you want to permanently delete all expired license keys? This action cannot be undone and will remove all license keys that have passed their expiration date.</p>
+                <p><strong>This is different from cleaning up subscriptions - it will actually delete the license key records.</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeCleanupExpiredKeysModal()">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDeleteExpiredKeys()">
+                    <i class="fas fa-trash"></i>
+                    Delete Expired License Keys
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Export Modal -->
     <div class="modal" id="exportModal">
         <div class="modal-content">
@@ -1225,6 +1257,72 @@
         </div>
     </div>
 
+    <!-- Cleanup Success Modal -->
+    <div class="modal" id="cleanupSuccessModal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--success); color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle"></i>
+                    Cleanup Complete
+                </h5>
+                <button type="button" class="btn-close" onclick="closeCleanupSuccessModal()" style="color: white;"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Success!</strong> <span id="cleanupSuccessMessage"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="closeCleanupSuccessModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal" id="errorModal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--danger); color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="errorModalTitle">Error</span>
+                </h5>
+                <button type="button" class="btn-close" onclick="closeErrorModal()" style="color: white;"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert" style="background: rgba(239, 68, 68, 0.1); border: 1px solid var(--danger); color: var(--danger);">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="errorModalMessage"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="closeErrorModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Success Modal -->
+    <div class="modal" id="genericSuccessModal">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--success); color: white;">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="genericSuccessModalTitle">Success</span>
+                </h5>
+                <button type="button" class="btn-close" onclick="closeGenericSuccessModal()" style="color: white;"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="genericSuccessModalMessage"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="closeGenericSuccessModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         let currentGeneratedKey = '';
 
@@ -1291,11 +1389,11 @@
                     e.target.reset();
                     loadLicenseKeys(); // Refresh the table
                 } else {
-                    alert('Error: ' + result.error);
+                    showErrorModal('License Key Generation Error', result.error);
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('An error occurred while generating the license key');
+                showErrorModal('License Key Generation Error', 'An error occurred while generating the license key');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i class="fas fa-key"></i> Generate Key';
@@ -1383,10 +1481,48 @@
             });
         }
 
-        async function cleanupExpired() {
-            if (!confirm('Are you sure you want to cleanup expired subscriptions? This will mark expired subscriptions as inactive.')) {
-                return;
-            }
+        // Error modal functions
+        function showErrorModal(title, message) {
+            document.getElementById('errorModalTitle').textContent = title;
+            document.getElementById('errorModalMessage').textContent = message;
+            document.getElementById('errorModal').classList.add('show');
+        }
+
+        function closeErrorModal() {
+            document.getElementById('errorModal').classList.remove('show');
+        }
+
+        // Generic success modal functions
+        function showGenericSuccessModal(title, message) {
+            document.getElementById('genericSuccessModalTitle').textContent = title;
+            document.getElementById('genericSuccessModalMessage').textContent = message;
+            document.getElementById('genericSuccessModal').classList.add('show');
+        }
+
+        function closeGenericSuccessModal() {
+            document.getElementById('genericSuccessModal').classList.remove('show');
+        }
+
+        // Cleanup modal functions
+        function openCleanupModal() {
+            document.getElementById('cleanupModal').classList.add('show');
+        }
+
+        function closeCleanupModal() {
+            document.getElementById('cleanupModal').classList.remove('show');
+        }
+
+        function closeCleanupSuccessModal() {
+            document.getElementById('cleanupSuccessModal').classList.remove('show');
+        }
+
+        async function confirmCleanup() {
+            const cleanupBtn = document.querySelector('#cleanupModal .btn-warning');
+            const originalText = cleanupBtn.innerHTML;
+            
+            // Show loading state
+            cleanupBtn.disabled = true;
+            cleanupBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cleaning up...';
             
             try {
                 const response = await fetch('/admin/license-keys/cleanup', {
@@ -1396,17 +1532,67 @@
                 const result = await response.json();
                 
                 if (result.success) {
-                    alert(`Successfully cleaned up ${result.cleanedCount} expired subscriptions`);
+                    closeCleanupModal();
+                    document.getElementById('cleanupSuccessMessage').textContent = 
+                        `Successfully cleaned up ${result.cleanedCount} expired subscriptions`;
+                    document.getElementById('cleanupSuccessModal').classList.add('show');
                     loadLicenseKeys(); // Refresh the table
                 } else {
-                    alert('Error: ' + result.error);
+                    showErrorModal('Cleanup Error', result.error || 'Failed to cleanup expired subscriptions');
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('An error occurred while cleaning up expired subscriptions');
+                showErrorModal('Cleanup Error', 'An error occurred while cleaning up expired subscriptions');
+            } finally {
+                // Reset button state
+                cleanupBtn.disabled = false;
+                cleanupBtn.innerHTML = originalText;
             }
         }
-        
+
+        // Delete expired license keys modal functions
+        function openCleanupExpiredKeysModal() {
+            document.getElementById('cleanupExpiredKeysModal').classList.add('show');
+        }
+
+        function closeCleanupExpiredKeysModal() {
+            document.getElementById('cleanupExpiredKeysModal').classList.remove('show');
+        }
+
+        async function confirmDeleteExpiredKeys() {
+            const deleteBtn = document.querySelector('#cleanupExpiredKeysModal .btn-danger');
+            const originalText = deleteBtn.innerHTML;
+            
+            // Show loading state
+            deleteBtn.disabled = true;
+            deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+            
+            try {
+                const response = await fetch('/admin/license-keys/cleanup-expired-keys', {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    closeCleanupExpiredKeysModal();
+                    document.getElementById('cleanupSuccessMessage').textContent = 
+                        `Successfully deleted ${result.cleanedCount} expired license keys`;
+                    document.getElementById('cleanupSuccessModal').classList.add('show');
+                    loadLicenseKeys(); // Refresh the table
+                } else {
+                    showErrorModal('Delete Error', result.error || 'Failed to delete expired license keys');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showErrorModal('Delete Error', 'An error occurred while deleting expired license keys');
+            } finally {
+                // Reset button state
+                deleteBtn.disabled = false;
+                deleteBtn.innerHTML = originalText;
+            }
+        }
+
         // User dropdown functionality
         function toggleUserDropdown() {
             const dropdown = document.getElementById('userDropdown');
@@ -1452,7 +1638,7 @@
             const notes = document.getElementById('bulkNotes').value.trim();
             
             if (!quantity || quantity < 1 || quantity > 100) {
-                alert('Please enter a valid quantity between 1 and 100');
+                showErrorModal('Invalid Quantity', 'Please enter a valid quantity between 1 and 100');
                 return;
             }
             
@@ -1483,11 +1669,11 @@
                     showBulkSuccess(result.licenseKeys, duration, notes);
                     closeBulkGeneratorModal();
                 } else {
-                    alert(result.error || 'Failed to generate bulk license keys');
+                    showErrorModal('Bulk Generation Error', result.error || 'Failed to generate bulk license keys');
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('An error occurred while generating bulk license keys');
+                showErrorModal('Bulk Generation Error', 'An error occurred while generating bulk license keys');
             } finally {
                 // Reset button
                 generateBtn.disabled = false;
@@ -1538,7 +1724,7 @@
                 }, 2000);
             }).catch(err => {
                 console.error('Failed to copy keys:', err);
-                alert('Failed to copy keys to clipboard');
+                showErrorModal('Copy Error', 'Failed to copy keys to clipboard');
             });
         }
         
@@ -1953,11 +2139,11 @@
                     document.body.removeChild(a);
                     
                     // Show success message
-                    alert('✅ License keys exported successfully!');
+                    showGenericSuccessModal('Export Complete', 'License keys exported successfully!');
                     closeExportModal();
                 } else {
                     const errorData = await response.json();
-                    alert('❌ Export failed: ' + (errorData.error || 'Unknown error'));
+                    showErrorModal('Export Error', errorData.error || 'Unknown error');
                 }
                 
                 // Reset button state
@@ -1966,7 +2152,7 @@
                 
             } catch (error) {
                 console.error('Export error:', error);
-                alert('❌ Export failed: ' + error.message);
+                showErrorModal('Export Error', 'Export failed: ' + error.message);
                 
                 // Reset button state
                 const exportBtn = document.querySelector('#exportModal .btn-success');

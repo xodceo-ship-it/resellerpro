@@ -114,7 +114,6 @@ CREATE TABLE IF NOT EXISTS user_telegram_config (
   UNIQUE(user_id)
 );
 
-
 -- Sniper searches table for the new active system
 CREATE TABLE IF NOT EXISTS sniper_searches (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -238,6 +237,21 @@ CREATE TABLE IF NOT EXISTS user_premium_subscriptions (
   FOREIGN KEY (license_key_id) REFERENCES license_keys(id) ON DELETE SET NULL
 );
 
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  content TEXT NOT NULL,
+  type TEXT NOT NULL DEFAULT 'info', -- 'info', 'warning', 'success', 'error'
+  pages TEXT NOT NULL, -- JSON array of page names or 'all'
+  priority TEXT NOT NULL DEFAULT 'normal', -- 'normal', 'high', 'urgent'
+  is_active INTEGER DEFAULT 1,
+  is_dismissible INTEGER DEFAULT 1,
+  start_date DATETIME,
+  end_date DATETIME,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- License keys indexes
 CREATE INDEX IF NOT EXISTS idx_license_keys_code ON license_keys(key_code);
 CREATE INDEX IF NOT EXISTS idx_license_keys_used ON license_keys(is_used);
@@ -245,6 +259,11 @@ CREATE INDEX IF NOT EXISTS idx_license_keys_expires ON license_keys(expires_at);
 CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_user ON user_premium_subscriptions(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_active ON user_premium_subscriptions(is_active);
 CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_expires ON user_premium_subscriptions(expires_at);
+
+-- Notifications indexes
+CREATE INDEX IF NOT EXISTS idx_notifications_active ON notifications(is_active);
+CREATE INDEX IF NOT EXISTS idx_notifications_priority ON notifications(priority);
+CREATE INDEX IF NOT EXISTS idx_notifications_dates ON notifications(start_date, end_date);
 `);
 // --- Migrations / backfills for older databases ----------------------------
 const safeExec = (sql) => { try {

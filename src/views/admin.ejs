@@ -47,36 +47,169 @@
       padding: 0 20px;
     }
     
-    /* Header */
-    .header {
+    /* Page Header */
+    .page-header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 20px 0;
       margin-bottom: 24px;
     }
     
-    .header-content {
+    .page-header-content {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
     }
     
-    .logo-container {
-      margin-bottom: 8px;
+    .page-title-section {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
     }
     
-    .logo {
-      height: 32px;
-      width: auto;
-      filter: brightness(0) invert(1); /* Make logo white */
-    }
-    
-    .header h1 {
+    .page-title {
       margin: 0;
       font-size: 24px;
       font-weight: 600;
       color: var(--txt);
+    }
+    
+    .page-subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--txt-secondary);
+    }
+    
+    /* Combined Admin Dashboard Header */
+    .admin-dashboard-header {
+      background: linear-gradient(135deg, var(--surface-elevated) 0%, var(--surface) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      margin-bottom: 16px;
+    }
+    
+    .dashboard-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    
+    /* Quick Access Section */
+    .quick-access-section {
+      flex-shrink: 0;
+    }
+    
+    .quick-access-buttons {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .quick-access-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: var(--txt);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    
+    .quick-access-btn:hover {
+      background: var(--surface-elevated);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    
+    .btn-title {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    
+    /* Stats Section */
+    .stats-section {
+      flex: 1;
+      display: flex;
+      justify-content: flex-end;
+    }
+    
+    .stats-grid {
+      display: flex;
+      gap: 24px;
+    }
+    
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: all 0.2s ease;
+    }
+    
+    .stat-item:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-icon {
+      font-size: 20px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--txt);
+      transition: all 0.2s ease;
+    }
+    
+    .stat-icon:hover {
+      background: var(--surface);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    
+    .stat-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    
+    .stat-number {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--txt);
+      line-height: 1;
+    }
+    
+    .stat-label {
+      font-size: 11px;
+      color: var(--txt-secondary);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     
     /* Back Navigation */
@@ -92,185 +225,6 @@
       border-width: 1px;
     }
     
-    .header-stats {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-    }
-    
-    .stat {
-      background: var(--surface-elevated);
-      padding: 8px 12px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--txt-secondary);
-    }
-    
-    .stat strong {
-      color: var(--txt);
-      font-weight: 600;
-    }
-    
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-    
-    /* User Profile Section */
-    .user-profile {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      position: relative;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    
-    .user-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--success));
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 18px;
-      cursor: pointer;
-      transition: all 0.2s;
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-    }
-    
-    .user-avatar:hover {
-      transform: scale(1.05);
-      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
-    }
-    
-    .user-info h3 {
-      margin: 0 0 4px 0;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--txt);
-    }
-    
-    .user-info p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--txt-secondary);
-    }
-    
-    .role-badge {
-      display: inline-block;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    
-    .role-badge.admin {
-      background: rgba(245, 158, 11, 0.1);
-      color: var(--warning);
-      border: 1px solid rgba(245, 158, 11, 0.2);
-    }
-    
-    .role-badge.premium {
-      background: rgba(16, 185, 129, 0.1);
-      color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.2);
-    }
-    
-    .role-badge.standard {
-      background: rgba(156, 163, 175, 0.1);
-      color: var(--txt-secondary);
-      border: 1px solid rgba(156, 163, 175, 0.2);
-    }
-    
-    /* User Dropdown */
-    .user-dropdown {
-      display: none;
-      position: absolute;
-      top: 100%;
-      right: 0;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-      min-width: 240px;
-      z-index: 1000;
-      margin-top: 8px;
-    }
-    
-    .user-dropdown.show {
-      display: block;
-    }
-    
-    .dropdown-header {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    
-    .user-name {
-      font-weight: 600;
-      color: var(--txt);
-      margin-bottom: 4px;
-    }
-    
-    .user-email {
-      font-size: 13px;
-      color: var(--txt-secondary);
-    }
-    
-    .dropdown-menu {
-      padding: 8px 0;
-    }
-    
-    .dropdown-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      color: var(--txt);
-      text-decoration: none;
-      font-size: 14px;
-      transition: background-color 0.2s;
-    }
-    
-    .dropdown-item:hover {
-      background: var(--surface);
-    }
-    
-    .dropdown-item.admin {
-      color: var(--danger);
-    }
-    
-    .dropdown-item.logout {
-      color: var(--txt-secondary);
-    }
-    
-    .dropdown-separator {
-      height: 1px;
-      background: var(--border);
-      margin: 8px 0;
-    }
-    
-    .dropdown-item.logout {
-      color: var(--txt-secondary);
-    }
-    
-    .dropdown-separator {
-      height: 1px;
-      background: var(--border);
-      margin: 2px 0;
-    }
     
     /* Toolbar */
     .toolbar {
@@ -1143,66 +1097,6 @@
       grid-column: 1 / -1;
     }
     
-    /* Mobile Misc Menu */
-    .mobile-misc-menu {
-      display: none;
-      position: relative;
-      width: 100%;
-    }
-    
-    .misc-menu-toggle {
-      width: 100%;
-      justify-content: center;
-    }
-    
-    .misc-dropdown {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
-      width: 100%;
-      z-index: 1000;
-      margin-top: 8px;
-    }
-    
-    .misc-dropdown.show {
-      display: block;
-    }
-    
-    .misc-dropdown-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      color: var(--txt);
-      text-decoration: none;
-      font-size: 14px;
-      transition: background-color 0.2s;
-      border: none;
-      background: none;
-      width: 100%;
-      text-align: left;
-      cursor: pointer;
-    }
-    
-    .misc-dropdown-item:hover {
-      background: var(--surface);
-    }
-    
-    .misc-dropdown-item:first-child {
-      border-top-left-radius: var(--radius-lg);
-      border-top-right-radius: var(--radius-lg);
-    }
-    
-    .misc-dropdown-item:last-child {
-      border-bottom-left-radius: var(--radius-lg);
-      border-bottom-right-radius: var(--radius-lg);
-    }
 
     /* Responsive */
     @media (max-width: 768px) {
@@ -1210,57 +1104,50 @@
         padding: 0 16px;
       }
       
-      .header-content {
+      .page-header-content {
         flex-direction: column;
         align-items: flex-start;
         gap: 16px;
       }
       
-      .header-right {
-        width: 100%;
-        justify-content: space-between;
+      .admin-dashboard-header {
+        padding: 12px 0;
+        margin-bottom: 12px;
       }
       
-      .header-stats {
-        flex-wrap: wrap;
-        gap: 8px;
+      .dashboard-content {
+        flex-direction: column;
+        gap: 16px;
+        align-items: stretch;
       }
       
-      .stat {
-        font-size: 11px;
-        padding: 6px 10px;
-      }
-      
-      .admin-actions {
-        display: none; /* Hide desktop buttons on mobile */
-      }
-      
-      .mobile-misc-menu {
-        display: block; /* Show mobile menu on mobile */
-        width: 100%;
-        margin-top: 12px;
-      }
-      
-      .misc-menu-toggle {
-        width: 100%;
+      .stats-section {
         justify-content: center;
-        padding: 12px 16px;
-        font-size: 14px;
-        min-height: 44px;
       }
       
-      .user-profile {
-        width: 100%;
-        justify-content: space-between;
+      .stats-grid {
+        gap: 16px;
       }
       
-      .user-dropdown {
-        left: 0;
-        right: 0;
-        min-width: auto;
-        width: 100%;
-        transform: translateX(0);
+      .stat-item {
+        padding: 10px 12px;
+        gap: 10px;
       }
+      
+      .stat-icon {
+        font-size: 18px;
+        width: 28px;
+        height: 28px;
+      }
+      
+      .stat-number {
+        font-size: 16px;
+      }
+      
+      .stat-label {
+        font-size: 10px;
+      }
+      
       
       .toolbar {
         flex-direction: column;
@@ -1631,25 +1518,33 @@
         font-size: 20px;
       }
       
-      .header-stats {
-        display: none; /* Hide stats on very small screens */
+      .admin-stats-section {
+        padding: 12px 0;
+        margin-bottom: 12px;
       }
       
-      .admin-actions {
-        flex-direction: column;
-        width: 100%;
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
       }
       
-      .admin-actions .btn {
-        width: 100%;
-        justify-content: center;
-        padding: 12px 16px;
-        font-size: 14px;
-        min-height: 44px;
+      .stat-card {
+        padding: 12px;
+        gap: 10px;
       }
       
-      .user-profile {
-        padding: 16px;
+      .stat-icon {
+        font-size: 20px;
+        width: 36px;
+        height: 36px;
+      }
+      
+      .stat-number {
+        font-size: 18px;
+      }
+      
+      .stat-label {
+        font-size: 10px;
       }
       
       .modal-header-redesigned .user-avatar {
@@ -1835,87 +1730,6 @@
       .setup-description {
         font-size: 13px;
         margin-bottom: 16px;
-      }
-
-      /* Premium Tab Mobile Styles */
-      #modalLicenseKey {
-        font-size: 14px !important;
-        padding: 12px !important;
-        min-height: 48px !important;
-        text-align: center !important;
-        word-break: break-all !important;
-        line-height: 1.2 !important;
-      }
-
-
-      .extend-options {
-        flex-direction: column !important;
-        gap: 0.75rem !important;
-      }
-
-      .extend-options .form-select {
-        width: 100% !important;
-        min-height: 48px !important;
-        font-size: 16px !important;
-      }
-
-      .extend-options #customExtendDays {
-        width: 100% !important;
-        margin-left: 0 !important;
-        min-height: 48px !important;
-        font-size: 16px !important;
-      }
-
-      /* Modal Tabs Mobile Responsive */
-      .modal-tabs {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 4px !important;
-        margin-bottom: 1.5rem !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
-        padding-bottom: 4px !important;
-      }
-
-      .modal-tabs .tab-btn {
-        flex: 1 1 auto !important;
-        min-width: 80px !important;
-        max-width: none !important;
-        padding: 8px 6px !important;
-        font-size: 12px !important;
-        white-space: nowrap !important;
-        border-radius: 6px !important;
-        min-height: 44px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 2px !important;
-      }
-
-      .modal-tabs .tab-btn .tab-icon {
-        font-size: 16px !important;
-        line-height: 1 !important;
-      }
-
-      .modal-tabs .tab-btn.active {
-        background: var(--primary) !important;
-        color: white !important;
-        font-weight: 600 !important;
-      }
-
-      /* For very small screens, make tabs even more compact */
-      @media (max-width: 480px) {
-        .modal-tabs .tab-btn {
-          flex: 1 1 60px !important;
-          min-width: 60px !important;
-          padding: 6px 4px !important;
-          font-size: 10px !important;
-        }
-
-        .modal-tabs .tab-btn .tab-icon {
-          font-size: 14px !important;
-        }
       }
     }
     
@@ -2125,257 +1939,74 @@
       border: 1px solid var(--border);
     }
 
-    /* Premium Tab Styles */
-    .premium-status-overview {
-      margin-bottom: 2rem;
-    }
-
-    .premium-status-card {
-      background: linear-gradient(135deg, var(--surface-elevated), var(--surface));
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .premium-status-icon {
-      font-size: 2.5rem;
-      width: 60px;
-      height: 60px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #FFD700, #FFA500);
-      border-radius: 50%;
-      color: #000;
-      font-weight: bold;
-    }
-
-    .premium-status-info {
-      flex: 1;
-    }
-
-    .premium-status-title {
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: var(--txt);
-      margin-bottom: 0.25rem;
-    }
-
-    .premium-status-details {
-      color: var(--txt-muted);
-      font-size: 0.9rem;
-    }
-
-    .premium-status-badge .status-badge.status-premium {
-      background: linear-gradient(135deg, #FFD700, #FFA500);
-      color: #000;
-      font-weight: bold;
-    }
-
-    #modalLicenseKey {
-      font-family: 'Courier New', monospace;
-      font-size: 0.9rem;
-    }
-
-
-    .license-action-group {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .license-action-group.license-danger {
-      border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.05);
-    }
-
-    .action-header h5 {
-      margin: 0 0 0.5rem 0;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--txt);
-    }
-
-    .action-description {
-      color: var(--txt-muted);
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    .extend-options {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .extend-options .form-select {
-      flex: 1;
-    }
-
-    .revoke-warning {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      background: rgba(239, 68, 68, 0.1);
-      border: 1px solid var(--danger);
-      border-radius: 6px;
-      padding: 1rem;
-      margin: 1rem 0;
-    }
-
-    .warning-icon {
-      font-size: 1.25rem;
-      color: var(--warning);
-    }
-
-    .warning-text {
-      color: var(--txt);
-      font-size: 0.9rem;
-      line-height: 1.4;
-    }
-
-    .premium-history {
-      max-height: 300px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 1rem;
-      padding: 1rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .history-item:last-child {
-      border-bottom: none;
-    }
-
-    .history-icon {
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--surface-elevated);
-      border-radius: 50%;
-      font-size: 0.9rem;
-      flex-shrink: 0;
-    }
-
-    .history-content {
-      flex: 1;
-    }
-
-    .history-title {
-      font-weight: 600;
-      color: var(--txt);
-      margin-bottom: 0.25rem;
-    }
-
-    .history-details {
-      color: var(--txt-muted);
-      font-size: 0.9rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .history-date {
-      color: var(--txt-muted);
-      font-size: 0.8rem;
-    }
-
   </style>
 </head>
 <body>
-  <div class="header">
+  <%- include('partials/_main_header') %>
+  
+  <!-- TEST BUTTON - Remove after debugging -->
+  <div style="position: fixed; top: 10px; right: 10px; z-index: 9999;">
+    <button onclick="adminDashboard.testFunction()" style="background: red; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
+      🧪 TEST JS
+    </button>
+  </div>
+  
+  <!-- Combined Admin Dashboard Header -->
+  <div class="admin-dashboard-header">
     <div class="container">
-      <div class="header-content">
-        <div class="header-left">
-          <div class="header-info">
-            <div class="logo-container">
-              <img src="/logo.svg" alt="WATCHER" class="logo" />
-            </div>
-            <h1>Admin Dashboard</h1>
-            <p class="subtitle">System administration and management</p>
+      <div class="dashboard-content">
+        <!-- Quick Access Buttons -->
+        <div class="quick-access-section">
+          <div class="quick-access-buttons">
+            <a href="/admin/api-keys" class="quick-access-btn">
+              <div class="btn-icon">🔑</div>
+              <span class="btn-title">API Keys</span>
+            </a>
+            
+            <a href="/admin/license-keys" class="quick-access-btn">
+              <div class="btn-icon">🎫</div>
+              <span class="btn-title">Licenses</span>
+            </a>
+            
+            <a href="/admin/backup" class="quick-access-btn">
+              <div class="btn-icon">🗄️</div>
+              <span class="btn-title">Backup</span>
+            </a>
+            
+            <a href="/admin/notifications" class="quick-access-btn">
+              <div class="btn-icon">📢</div>
+              <span class="btn-title">Notifications</span>
+            </a>
           </div>
         </div>
         
-        <div class="header-right">
-          <div class="header-stats">
-            <div class="stat">
-              <strong id="totalUsers">0</strong> Users
+        <!-- Stats Section -->
+        <div class="stats-section">
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-icon">👥</div>
+              <div class="stat-info">
+                <div class="stat-number" id="totalUsers">0</div>
+                <div class="stat-label">Users</div>
+              </div>
             </div>
-            <div class="stat">
-              <strong id="activeUsers">0</strong> Active
+            <div class="stat-item">
+              <div class="stat-icon">✅</div>
+              <div class="stat-info">
+                <div class="stat-number" id="activeUsers">0</div>
+                <div class="stat-label">Active</div>
+              </div>
             </div>
-            <div class="stat">
-              <strong id="totalKeywords">0</strong> Keywords
+            <div class="stat-item">
+              <div class="stat-icon">🔍</div>
+              <div class="stat-info">
+                <div class="stat-number" id="totalKeywords">0</div>
+                <div class="stat-label">Keywords</div>
+              </div>
             </div>
-          </div>
-          
-          <div class="admin-actions">
-            <a href="/admin/api-keys" class="btn btn-outline btn-sm">
-              🔑 API Keys
-            </a>
-            <a href="/admin/license-keys" class="btn btn-outline btn-sm">
-              🎫 License Keys
-            </a>
-            <a href="/admin/backup" class="btn btn-outline btn-sm">
-              🗄️ Backup Manager
-            </a>
-            <button class="btn btn-outline btn-sm" id="fixTelegramConfigs" onclick="adminDashboard.fixTelegramConfigs()">
-              🔧 Fix Telegram Configs
-            </button>
-          </div>
-          
-          <!-- Mobile Misc Menu -->
-          <div class="mobile-misc-menu">
-            <button class="btn btn-outline btn-sm misc-menu-toggle" id="miscMenuToggle">
-              📋 Misc
-            </button>
-            <div class="misc-dropdown" id="miscDropdown">
-              <a href="/admin/api-keys" class="misc-dropdown-item">
-                🔑 API Keys
-              </a>
-              <a href="/admin/license-keys" class="misc-dropdown-item">
-                🎫 License Keys
-              </a>
-              <a href="/admin/backup" class="misc-dropdown-item">
-                🗄️ Backup Manager
-              </a>
-              <button class="misc-dropdown-item" id="mobileFixTelegramConfigs" onclick="adminDashboard.fixTelegramConfigs()">
-                🔧 Fix Telegram Configs
-              </button>
-            </div>
-          </div>
-          </div>
-          
-          <div class="user-profile">
-            <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
-              <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
-            </div>
-            
-                      <div class="user-info">
-            <h3><%= (user && user.username) || 'User' %></h3>
-            <p class="user-role">
-              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
-                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
-              </span>
-              <%- include('partials/_premium_timer', { user }) %>
-            </p>
-          </div>
-            
-            <%- include('partials/_user_dropdown', { user }) %>
           </div>
         </div>
       </div>
-      
-
     </div>
   </div>
 
@@ -2470,10 +2101,6 @@
           <button class="tab-btn" data-tab="settings" onclick="adminDashboard.switchTab('settings')">
             <span class="tab-icon">⚙️</span>
             Settings
-          </button>
-          <button class="tab-btn" data-tab="premium" onclick="adminDashboard.switchTab('premium')" id="premiumTab" style="display: none;">
-            <span class="tab-icon">⭐</span>
-            Premium
           </button>
           <button class="tab-btn" data-tab="notifications" onclick="adminDashboard.switchTab('notifications')">
             <span class="tab-icon">📱</span>
@@ -2606,160 +2233,6 @@
                 </div>
                 <div class="form-help">
                   Cron schedule for sniper scanning (e.g., */5 * * * * = every 5 minutes)
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Premium Tab -->
-          <div class="tab-panel" id="premium-tab">
-            <div class="section">
-              <div class="section-header">
-                <h3 class="section-title">Premium Subscription</h3>
-                <p class="section-description">Manage user's premium license and subscription details</p>
-              </div>
-              
-              <!-- Premium Status Overview -->
-              <div id="premiumStatusOverview" class="premium-status-overview">
-                <div class="premium-status-card">
-                  <div class="premium-status-icon" id="premiumStatusIcon">⭐</div>
-                  <div class="premium-status-info">
-                    <div class="premium-status-title" id="premiumStatusTitle">Premium Active</div>
-                    <div class="premium-status-details" id="premiumStatusDetails">Subscription expires in 15 days</div>
-                  </div>
-                  <div class="premium-status-badge" id="premiumStatusBadge">
-                    <span class="status-badge status-premium">PREMIUM</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- License Details -->
-              <div class="section">
-                <div class="section-header">
-                  <h4 class="section-title">License Information</h4>
-                  <p class="section-description">Details about the redeemed license key</p>
-                </div>
-                <div class="form-grid-2">
-                  <div class="form-group">
-                    <label class="form-label">License Key</label>
-                    <input type="text" id="modalLicenseKey" class="form-input" readonly>
-                    <div class="form-help">The license key that was redeemed by this user</div>
-                  </div>
-                  
-                  <div class="form-group">
-                    <label class="form-label">Redeemed Date</label>
-                    <input type="text" id="modalRedeemedDate" class="form-input" readonly>
-                    <div class="form-help">When the license was activated</div>
-                  </div>
-                </div>
-
-                <div class="form-grid-2">
-                  <div class="form-group">
-                    <label class="form-label">Expires Date</label>
-                    <input type="text" id="modalExpiresDate" class="form-input" readonly>
-                    <div class="form-help">When the premium subscription expires</div>
-                  </div>
-                  
-                  <div class="form-group">
-                    <label class="form-label">Days Remaining</label>
-                    <input type="text" id="modalDaysRemaining" class="form-input" readonly>
-                    <div class="form-help">Time left on current subscription</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- License Management Actions -->
-              <div class="section">
-                <div class="section-header">
-                  <h4 class="section-title">License Management</h4>
-                  <p class="section-description">Extend or revoke the user's premium subscription</p>
-                </div>
-                
-                <!-- Extend License -->
-                <div class="license-action-group">
-                  <div class="action-header">
-                    <h5>Extend Subscription</h5>
-                    <p class="action-description">Add additional time to the user's premium subscription</p>
-                  </div>
-                  <div class="extend-license-controls">
-                    <div class="form-group">
-                      <label class="form-label">Extend by</label>
-                      <div class="extend-options">
-                        <select id="extendDuration" class="form-select">
-                          <option value="7">7 days</option>
-                          <option value="14">14 days</option>
-                          <option value="30" selected>30 days</option>
-                          <option value="60">60 days</option>
-                          <option value="90">90 days</option>
-                          <option value="365">1 year</option>
-                          <option value="custom">Custom...</option>
-                        </select>
-                        <input type="number" id="customExtendDays" class="form-input" placeholder="Days" style="display: none; width: 100px; margin-left: 10px;">
-                      </div>
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label">Reason (optional)</label>
-                      <input type="text" id="extendReason" class="form-input" placeholder="e.g., Customer service credit, promotional extension">
-                      <div class="form-help">Optional note for the extension</div>
-                    </div>
-                    <button type="button" class="btn btn-success" onclick="adminDashboard.extendPremium()">
-                      ⏰ Extend Subscription
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Revoke License -->
-                <div class="license-action-group license-danger">
-                  <div class="action-header">
-                    <h5>Revoke Premium Access</h5>
-                    <p class="action-description">Remove premium access and revert user to standard account</p>
-                  </div>
-                  <div class="revoke-license-controls">
-                    <div class="form-group">
-                      <label class="form-label">Revocation Reason</label>
-                      <select id="revokeReason" class="form-select">
-                        <option value="">Select reason...</option>
-                        <option value="violation">Terms of Service Violation</option>
-                        <option value="refund">Refund Request</option>
-                        <option value="abuse">System Abuse</option>
-                        <option value="expired">Manual Expiration</option>
-                        <option value="other">Other</option>
-                      </select>
-                    </div>
-                    <div class="form-group">
-                      <label class="form-label">Additional Notes</label>
-                      <textarea id="revokeNotes" class="form-textarea" rows="3" placeholder="Optional notes about the revocation..."></textarea>
-                    </div>
-                    <div class="revoke-warning">
-                      <div class="warning-icon">⚠️</div>
-                      <div class="warning-text">
-                        <strong>Warning:</strong> This action will immediately remove premium access and cannot be undone. 
-                        The user will be notified and their account will be downgraded to standard.
-                      </div>
-                    </div>
-                    <button type="button" class="btn btn-danger" onclick="adminDashboard.revokePremium()">
-                      🚫 Revoke Premium Access
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Premium History -->
-              <div class="section">
-                <div class="section-header">
-                  <h4 class="section-title">Premium History</h4>
-                  <p class="section-description">History of premium subscriptions and license changes</p>
-                </div>
-                <div id="premiumHistory" class="premium-history">
-                  <div class="history-item">
-                    <div class="history-icon">⭐</div>
-                    <div class="history-content">
-                      <div class="history-title">Premium Activated</div>
-                      <div class="history-details">License key: ABCD-EFGH-IJKL-MNOP redeemed</div>
-                      <div class="history-date">January 1, 2025</div>
-                    </div>
-                  </div>
-                  <!-- More history items will be loaded dynamically -->
                 </div>
               </div>
             </div>
@@ -3099,10 +2572,6 @@
         
         // Update Telegram status
         this.updateTelegramStatus(user.telegram_config);
-        
-        // Update Premium tab visibility and data
-        this.updatePremiumTabVisibility(user);
-        this.populatePremiumTab(user);
       }
       
       showModal() {
@@ -3659,19 +3128,37 @@
         return password.split('').sort(() => Math.random() - 0.5).join('');
       }
       
+      // Test function to verify JavaScript is working
+      testFunction() {
+        console.log('🧪 TEST FUNCTION CALLED - JavaScript is working!');
+        alert('JavaScript is working! Check console for logs.');
+      }
+      
       // Reset user password
       async resetPassword() {
-        if (!this.currentUser) return;
+        console.log('🔄 resetPassword() called, currentUser:', this.currentUser);
+        console.log('🔄 AdminDashboard instance:', this);
+        console.log('🔄 Document ready state:', document.readyState);
+        if (!this.currentUser) {
+          console.log('❌ No current user, returning');
+          return;
+        }
         
         const newPassword = document.getElementById('modalNewPassword').value;
+        console.log('🔑 Password from input:', newPassword ? newPassword.substring(0, 3) + '...' : 'empty');
+        
         if (!newPassword) {
+          console.log('❌ No password in input field');
           this.showNotification('❌ Please generate a password first', 'error');
           return;
         }
         
         if (!confirm(`Are you sure you want to reset the password for ${this.currentUser.username}?`)) {
+          console.log('❌ User cancelled password reset');
           return;
         }
+        
+        console.log('🚀 Making password reset request to:', `/admin/users/${this.currentUser.id}/reset-password`);
         
         try {
           const response = await fetch(`/admin/users/${this.currentUser.id}/reset-password`, {
@@ -3679,6 +3166,8 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ newPassword })
           });
+          
+          console.log('📡 Response received:', response.status, response.statusText);
           
           const data = await response.json();
           
@@ -4114,17 +3603,16 @@
           if (totalAlertsEl) totalAlertsEl.textContent = data.stats.totalAlerts.toLocaleString();
           if (runningCountEl) runningCountEl.textContent = data.stats.runningCount;
 
-          // Update searches table (with null checks)
+          // Update searches table
           const searchesList = document.getElementById('sniperSearchesList');
           const emptyState = document.getElementById('sniperEmptyState');
           
-          if (searchesList) {
-            if (data.activeSearches.length === 0) {
-              searchesList.innerHTML = '';
-              if (emptyState) emptyState.style.display = 'block';
-            } else {
-              if (emptyState) emptyState.style.display = 'none';
-              searchesList.innerHTML = data.activeSearches.map(search => `
+          if (data.activeSearches.length === 0) {
+            if (searchesList) searchesList.innerHTML = '';
+            if (emptyState) emptyState.style.display = 'block';
+          } else {
+            if (emptyState) emptyState.style.display = 'none';
+            if (searchesList) searchesList.innerHTML = data.activeSearches.map(search => `
               <tr data-search-id="${search.id}">
                 <td>
                   <div class="user-info">
@@ -4151,23 +3639,18 @@
                 </td>
               </tr>
             `).join('');
-            }
           }
 
-          // Update last updated time (with null check)
-          const lastUpdatedEl = document.getElementById('lastUpdated');
-          if (lastUpdatedEl) lastUpdatedEl.textContent = new Date().toLocaleString();
+          // Update last updated time
+          document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
 
         } catch (error) {
           console.error('Error loading sniper data:', error);
-          const searchesList = document.getElementById('sniperSearchesList');
-          if (searchesList) {
-            searchesList.innerHTML = `
-              <tr><td colspan="8" class="text-center" style="color: var(--danger); padding: 2rem;">
-                Error loading sniper data: ${error.message}
-              </td></tr>
-            `;
-          }
+          document.getElementById('sniperSearchesList').innerHTML = `
+            <tr><td colspan="8" class="text-center" style="color: var(--danger); padding: 2rem;">
+              Error loading sniper data: ${error.message}
+            </td></tr>
+          `;
         }
       }
 
@@ -4234,178 +3717,6 @@
 
       refreshSniperData() {
         this.loadSniperData();
-      }
-
-      // Premium Tab Methods
-
-      async extendPremium() {
-        if (!this.currentUserId) {
-          alert('❌ No user selected');
-          return;
-        }
-
-        const extendDuration = document.getElementById('extendDuration').value;
-        const customDays = document.getElementById('customExtendDays').value;
-        const reason = document.getElementById('extendReason').value.trim();
-
-        let days;
-        if (extendDuration === 'custom') {
-          days = parseInt(customDays);
-          if (!days || days <= 0) {
-            alert('❌ Please enter a valid number of days');
-            return;
-          }
-        } else {
-          days = parseInt(extendDuration);
-        }
-
-        const confirmMessage = `Extend premium subscription by ${days} days?${reason ? `\nReason: ${reason}` : ''}`;
-        if (!confirm(confirmMessage)) {
-          return;
-        }
-
-        try {
-          const response = await fetch(`/admin/users/${this.currentUserId}/extend-premium`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ days, reason })
-          });
-
-          const data = await response.json();
-
-          if (data.success) {
-            this.showNotification(`✅ Premium subscription extended by ${days} days`, 'success');
-            // Reload user data and refresh modal
-            await this.loadUsers();
-            const user = this.users.find(u => u.id === this.currentUserId);
-            if (user) {
-              this.populateModal(user);
-            }
-            // Clear form
-            document.getElementById('extendReason').value = '';
-          } else {
-            alert(`❌ Failed to extend premium: ${data.error || 'Unknown error'}`);
-          }
-        } catch (error) {
-          console.error('Extend premium error:', error);
-          alert('❌ Failed to extend premium - check console for details');
-        }
-      }
-
-      async revokePremium() {
-        if (!this.currentUserId) {
-          alert('❌ No user selected');
-          return;
-        }
-
-        const reason = document.getElementById('revokeReason').value;
-        const notes = document.getElementById('revokeNotes').value.trim();
-
-        if (!reason) {
-          alert('❌ Please select a revocation reason');
-          return;
-        }
-
-        const confirmMessage = `⚠️ WARNING: This will immediately revoke premium access for this user.\n\nReason: ${reason}\n${notes ? `Notes: ${notes}\n` : ''}\nThis action cannot be undone. Continue?`;
-        if (!confirm(confirmMessage)) {
-          return;
-        }
-
-        try {
-          const response = await fetch(`/admin/users/${this.currentUserId}/revoke-premium`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ reason, notes })
-          });
-
-          const data = await response.json();
-
-          if (data.success) {
-            this.showNotification('✅ Premium access revoked successfully', 'success');
-            // Reload user data and refresh modal
-            await this.loadUsers();
-            const user = this.users.find(u => u.id === this.currentUserId);
-            if (user) {
-              this.populateModal(user);
-            }
-            // Clear form
-            document.getElementById('revokeReason').value = '';
-            document.getElementById('revokeNotes').value = '';
-          } else {
-            alert(`❌ Failed to revoke premium: ${data.error || 'Unknown error'}`);
-          }
-        } catch (error) {
-          console.error('Revoke premium error:', error);
-          alert('❌ Failed to revoke premium - check console for details');
-        }
-      }
-
-      updatePremiumTabVisibility(user) {
-        console.log('updatePremiumTabVisibility called with user:', user);
-        console.log('User role:', user.role);
-        console.log('User premium_subscription:', user.premium_subscription);
-        
-        const premiumTab = document.getElementById('premiumTab');
-        const hasPremium = user.role === 'premium' || user.role === 'admin' || 
-                          (user.premium_subscription && user.premium_subscription.is_active);
-        
-        console.log('hasPremium:', hasPremium);
-        console.log('premiumTab element:', premiumTab);
-        
-        if (premiumTab) {
-          premiumTab.style.display = hasPremium ? 'block' : 'none';
-        }
-      }
-
-      populatePremiumTab(user) {
-        // Debug: Log the user object to see what data we have
-        console.log('populatePremiumTab called with user:', user);
-        console.log('User premium_subscription:', user.premium_subscription);
-        
-        // Update premium status overview
-        const statusIcon = document.getElementById('premiumStatusIcon');
-        const statusTitle = document.getElementById('premiumStatusTitle');
-        const statusDetails = document.getElementById('premiumStatusDetails');
-        const statusBadge = document.getElementById('premiumStatusBadge');
-
-        if (user.premium_subscription && user.premium_subscription.is_active) {
-          const expiresAt = new Date(user.premium_subscription.expires_at);
-          const now = new Date();
-          const daysRemaining = Math.ceil((expiresAt - now) / (1000 * 60 * 60 * 24));
-
-          if (statusIcon) statusIcon.textContent = '⭐';
-          if (statusTitle) statusTitle.textContent = 'Premium Active';
-          if (statusDetails) {
-            if (daysRemaining > 0) {
-              statusDetails.textContent = `Expires in ${daysRemaining} day${daysRemaining !== 1 ? 's' : ''}`;
-            } else {
-              statusDetails.textContent = 'Expired';
-            }
-          }
-          if (statusBadge) statusBadge.innerHTML = '<span class="status-badge status-premium">PREMIUM</span>';
-
-          // Populate license details
-          document.getElementById('modalLicenseKey').value = user.premium_subscription.license_key || 'N/A';
-          document.getElementById('modalRedeemedDate').value = user.premium_subscription.started_at ? 
-            new Date(user.premium_subscription.started_at).toLocaleDateString() : 'N/A';
-          document.getElementById('modalExpiresDate').value = expiresAt.toLocaleDateString();
-          document.getElementById('modalDaysRemaining').value = daysRemaining > 0 ? daysRemaining : '0 (Expired)';
-        } else {
-          if (statusIcon) statusIcon.textContent = '❌';
-          if (statusTitle) statusTitle.textContent = 'No Premium Subscription';
-          if (statusDetails) statusDetails.textContent = 'User does not have an active premium subscription';
-          if (statusBadge) statusBadge.innerHTML = '<span class="status-badge">STANDARD</span>';
-        }
-
-        // Handle extend duration dropdown
-        const extendDuration = document.getElementById('extendDuration');
-        const customExtendDays = document.getElementById('customExtendDays');
-        
-        if (extendDuration && customExtendDays) {
-          extendDuration.addEventListener('change', function() {
-            customExtendDays.style.display = this.value === 'custom' ? 'block' : 'none';
-          });
-        }
       }
     }
     

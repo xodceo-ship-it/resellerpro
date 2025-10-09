@@ -540,10 +540,10 @@ class SniperService {
                             }
                             if (telegramResult.ok) {
                                 alertsSent++;
-                                console.log(`✅ Telegram alert sent for item: ${item.title}`);
+                                console.log(`✅ Alert sent for item: ${item.title}`);
                             }
                             else {
-                                console.error(`❌ Failed to send Telegram alert: ${telegramResult.description}`);
+                                console.error(`❌ Failed to send alert: ${telegramResult.description}`);
                             }
                             // Log the alert with user_id
                             db.prepare(`

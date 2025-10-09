@@ -61,6 +61,13 @@
       gap: 20px;
     }
     
+    .page-title-section {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
+    }
+    
     .header-left {
       display: flex;
       align-items: center;
@@ -552,6 +559,20 @@
 </head>
 
 <body>
+  <%- include('partials/_main_header') %>
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <div class="page-title-section">
+          <h1 class="page-title">User Keywords</h1>
+          <p class="page-subtitle">Manage user keyword data and monitoring</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
   <div class="container">
     <!-- Back Navigation -->
     <div class="back-navigation">

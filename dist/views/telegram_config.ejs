@@ -5,8 +5,6 @@
   <title>WATCHER — Telegram Configuration</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  
-  
   <style>
     :root { 
       --bg:#0a0a0a; 
@@ -62,6 +60,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 20px;
+    }
+    
+    .page-title-section {
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 12px;
     }
     
     .header-left {
@@ -774,44 +779,16 @@
   </style>
 </head>
 <body>
-  <!-- Header -->
-  <div class="header">
+  <%- include('partials/_main_header') %>
+  
+  <!-- Page Header -->
+  <div class="page-header">
     <div class="container">
-      <div class="header-content">
-        <div class="header-left">
-          <div class="header-info">
-            <div class="logo-container">
-              <img src="/logo.svg" alt="WATCHER" class="logo" />
-            </div>
-            <h1>Telegram Configuration</h1>
-            <p class="subtitle">Set up your personal Telegram bot for alerts</p>
-          </div>
+      <div class="page-header-content">
+        <div class="page-title-section">
+          <h1 class="page-title">Telegram Configuration</h1>
+          <p class="page-subtitle">Set up your personal Telegram bot for alerts</p>
         </div>
-        
-        <div class="user-profile">
-          <div class="user-avatar" id="userAvatar" title="<%= (user && user.username) || 'User' %>">
-            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
-          </div>
-          
-          <div class="user-info">
-            <h3><%= (user && user.username) || 'User' %></h3>
-            <p class="user-role">
-              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
-                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
-              </span>
-              <%- include('partials/_premium_timer', { user }) %>
-            </p>
-          </div>
-          
-          <%- include('partials/_user_dropdown', { user }) %>
-        </div>
-      </div>
-      
-      <!-- Back Navigation -->
-      <div class="back-navigation">
-        <a href="/keywords" class="btn btn-outline btn-thin">
-          ← Back to Keywords
-        </a>
       </div>
     </div>
   </div>
@@ -1001,7 +978,6 @@
         </div>
       </form>
     </div>
-
 
     <!-- Test Results -->
     <div id="testResults" style="display: none;"></div>
@@ -1199,25 +1175,6 @@
       
       // Initialize API link if bot token is already filled
       updateApiLink();
-    }
-
-    // Show notification helper
-    function showNotification(message, type = 'info') {
-      const testResults = document.getElementById('testResults');
-      testResults.innerHTML = `
-        <div class="alert alert-${type}">
-          <div class="alert-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</div>
-          <div>
-            <p>${message}</p>
-          </div>
-        </div>
-      `;
-      testResults.style.display = 'block';
-      
-      // Auto-hide after 5 seconds
-      setTimeout(() => {
-        testResults.style.display = 'none';
-      }, 5000);
     }
   </script>
 
