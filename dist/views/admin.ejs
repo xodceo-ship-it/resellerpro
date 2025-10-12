@@ -2181,21 +2181,28 @@
           <div class="tab-panel" id="security-tab">
             <div class="section">
               <div class="section-header">
-                <h3 class="section-title">Password Management</h3>
-                <p class="section-description">Reset or generate new passwords for this user</p>
+                <h3 class="section-title">Security Keyword</h3>
+                <p class="section-description">Password recovery keyword for this user</p>
               </div>
               <div class="form-group">
-                <label class="form-label">Password Reset</label>
+                <label class="form-label">Security Keyword</label>
                 <div class="form-input-with-button">
-                  <input type="text" id="modalNewPassword" class="form-input" placeholder="New password will be generated" readonly>
-                  <button type="button" id="generatePasswordBtn" class="btn btn-warning btn-sm inline-btn" onclick="adminDashboard.generatePassword()">
-                    🔑 Generate
+                  <input type="text" id="securityKeywordDisplay" class="form-input" placeholder="Loading..." readonly style="font-family: monospace; letter-spacing: 1px;">
+                  <button type="button" id="copyKeywordBtn" class="btn btn-primary btn-sm inline-btn" onclick="adminDashboard.copyKeyword()" style="display: none;">
+                    Copy
                   </button>
-                  <button type="button" id="resetPasswordBtn" class="btn btn-danger btn-sm inline-btn" onclick="adminDashboard.resetPassword()" style="display: none;">
-                    🔄 Reset
+                  <button type="button" id="revealKeywordBtn" class="btn btn-warning btn-sm inline-btn" onclick="adminDashboard.toggleKeywordVisibility()">
+                    Show
                   </button>
                 </div>
-                <div class="form-help">Generate a new secure password for this user</div>
+                <div class="form-help">This keyword allows the user to reset their password. Provide it to them if they forget it.</div>
+              </div>
+              
+              <div class="info-box" style="background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--warning); padding: 12px; border-radius: 6px; margin-top: 16px;">
+                <p style="margin: 0; color: var(--txt-secondary); font-size: 13px;">
+                  <strong style="color: var(--warning);">⚠️ Admin Use Only:</strong><br>
+                  Only share this keyword with the account owner to help them reset their password.
+                </p>
               </div>
             </div>
 
@@ -2619,6 +2626,74 @@
         // Add active class to selected tab and panel
         document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
         document.getElementById(`${tabName}-tab`).classList.add('active');
+        
+        // Load security keyword when switching to security tab
+        if (tabName === 'security' && this.currentUser) {
+          this.loadSecurityKeyword();
+        }
+      }
+      
+      async loadSecurityKeyword() {
+        if (!this.currentUser) return;
+        
+        try {
+          const response = await fetch(`/admin/users/${this.currentUser.id}/security-keyword`);
+          const data = await response.json();
+          
+          const keywordDisplay = document.getElementById('securityKeywordDisplay');
+          const revealBtn = document.getElementById('revealKeywordBtn');
+          const copyBtn = document.getElementById('copyKeywordBtn');
+          
+          if (data.ok && data.hasKeyword) {
+            this.securityKeyword = data.keyword;
+            keywordDisplay.value = '••••••••••';
+            keywordDisplay.dataset.revealed = 'false';
+            revealBtn.style.display = 'inline-flex';
+            copyBtn.style.display = 'none';
+          } else {
+            keywordDisplay.value = 'No security keyword set';
+            revealBtn.style.display = 'none';
+            copyBtn.style.display = 'none';
+          }
+        } catch (error) {
+          console.error('Error loading security keyword:', error);
+          document.getElementById('securityKeywordDisplay').value = 'Error loading keyword';
+        }
+      }
+      
+      toggleKeywordVisibility() {
+        const keywordDisplay = document.getElementById('securityKeywordDisplay');
+        const revealBtn = document.getElementById('revealKeywordBtn');
+        const copyBtn = document.getElementById('copyKeywordBtn');
+        
+        if (keywordDisplay.dataset.revealed === 'true') {
+          keywordDisplay.value = '••••••••••';
+          keywordDisplay.dataset.revealed = 'false';
+          revealBtn.textContent = 'Show';
+          revealBtn.classList.remove('btn-danger');
+          revealBtn.classList.add('btn-warning');
+          copyBtn.style.display = 'none';
+        } else {
+          keywordDisplay.value = this.securityKeyword || 'No keyword';
+          keywordDisplay.dataset.revealed = 'true';
+          revealBtn.textContent = 'Hide';
+          revealBtn.classList.remove('btn-warning');
+          revealBtn.classList.add('btn-danger');
+          copyBtn.style.display = 'inline-flex';
+        }
+      }
+      
+      copyKeyword() {
+        const keywordDisplay = document.getElementById('securityKeywordDisplay');
+        keywordDisplay.select();
+        document.execCommand('copy');
+        
+        const copyBtn = document.getElementById('copyKeywordBtn');
+        const originalText = copyBtn.textContent;
+        copyBtn.textContent = '✓ Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = originalText;
+        }, 2000);
       }
       
       async saveUser() {
@@ -3091,107 +3166,6 @@
       }
       
       // Generate a new password
-      generatePassword() {
-        const password = this.generateSecurePassword();
-        const input = document.getElementById('modalNewPassword');
-        const generateBtn = document.getElementById('generatePasswordBtn');
-        const resetBtn = document.getElementById('resetPasswordBtn');
-        
-        input.value = password;
-        input.readOnly = false;
-        generateBtn.style.display = 'none';
-        resetBtn.style.display = 'inline-flex';
-        
-        // Copy to clipboard
-        input.select();
-        document.execCommand('copy');
-        this.showNotification('🔑 Password generated and copied to clipboard', 'success');
-      }
-      
-      // Generate secure password
-      generateSecurePassword() {
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
-        let password = '';
-        
-        // Ensure at least one of each type
-        password += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(Math.random() * 26)]; // Uppercase
-        password += 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]; // Lowercase
-        password += '0123456789'[Math.floor(Math.random() * 10)]; // Number
-        password += '!@#$%^&*'[Math.floor(Math.random() * 8)]; // Special char
-        
-        // Fill the rest randomly
-        for (let i = 4; i < 12; i++) {
-          password += chars[Math.floor(Math.random() * chars.length)];
-        }
-        
-        // Shuffle the password
-        return password.split('').sort(() => Math.random() - 0.5).join('');
-      }
-      
-      // Test function to verify JavaScript is working
-      testFunction() {
-        console.log('🧪 TEST FUNCTION CALLED - JavaScript is working!');
-        alert('JavaScript is working! Check console for logs.');
-      }
-      
-      // Reset user password
-      async resetPassword() {
-        console.log('🔄 resetPassword() called, currentUser:', this.currentUser);
-        console.log('🔄 AdminDashboard instance:', this);
-        console.log('🔄 Document ready state:', document.readyState);
-        if (!this.currentUser) {
-          console.log('❌ No current user, returning');
-          return;
-        }
-        
-        const newPassword = document.getElementById('modalNewPassword').value;
-        console.log('🔑 Password from input:', newPassword ? newPassword.substring(0, 3) + '...' : 'empty');
-        
-        if (!newPassword) {
-          console.log('❌ No password in input field');
-          this.showNotification('❌ Please generate a password first', 'error');
-          return;
-        }
-        
-        if (!confirm(`Are you sure you want to reset the password for ${this.currentUser.username}?`)) {
-          console.log('❌ User cancelled password reset');
-          return;
-        }
-        
-        console.log('🚀 Making password reset request to:', `/admin/users/${this.currentUser.id}/reset-password`);
-        
-        try {
-          const response = await fetch(`/admin/users/${this.currentUser.id}/reset-password`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ newPassword })
-          });
-          
-          console.log('📡 Response received:', response.status, response.statusText);
-          
-          const data = await response.json();
-          
-          if (data.success) {
-            this.showNotification(`✅ Password reset successfully for ${this.currentUser.username}`, 'success');
-            
-            // Reset the form
-            const input = document.getElementById('modalNewPassword');
-            const generateBtn = document.getElementById('generatePasswordBtn');
-            const resetBtn = document.getElementById('resetPasswordBtn');
-            
-            input.value = '';
-            input.readOnly = true;
-            generateBtn.style.display = 'inline-flex';
-            resetBtn.style.display = 'none';
-          } else {
-            throw new Error(data.error || 'Failed to reset password');
-          }
-        } catch (error) {
-          console.error('Error resetting password:', error);
-          this.showNotification(`❌ Failed to reset password: ${error.message}`, 'error');
-        }
-      }
-      
       // Delete user account with slide confirmation
       async deleteUser() {
         console.log('deleteUser called, currentUser:', this.currentUser);

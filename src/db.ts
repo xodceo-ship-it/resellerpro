@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS users (
   username TEXT UNIQUE NOT NULL,
   email TEXT UNIQUE NOT NULL,
   password_hash TEXT NOT NULL,
+  password_reset_keyword TEXT, -- Security keyword for password reset
   role TEXT NOT NULL DEFAULT 'standard', -- 'standard' | 'premium' | 'admin'
   is_active INTEGER NOT NULL DEFAULT 1,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -264,6 +265,16 @@ CREATE TABLE IF NOT EXISTS notifications (
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  token TEXT UNIQUE NOT NULL,
+  expires_at DATETIME NOT NULL,
+  used INTEGER DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 -- License keys indexes
 CREATE INDEX IF NOT EXISTS idx_license_keys_code ON license_keys(key_code);
 CREATE INDEX IF NOT EXISTS idx_license_keys_used ON license_keys(is_used);
@@ -276,6 +287,11 @@ CREATE INDEX IF NOT EXISTS idx_user_premium_subscriptions_expires ON user_premiu
 CREATE INDEX IF NOT EXISTS idx_notifications_active ON notifications(is_active);
 CREATE INDEX IF NOT EXISTS idx_notifications_priority ON notifications(priority);
 CREATE INDEX IF NOT EXISTS idx_notifications_dates ON notifications(start_date, end_date);
+
+-- Password reset tokens indexes
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_token ON password_reset_tokens(token);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user_id ON password_reset_tokens(user_id);
+CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_expires ON password_reset_tokens(expires_at);
 `);
 
 // --- Migrations / backfills for older databases ----------------------------
@@ -528,6 +544,7 @@ try {
   const columns = db.prepare("PRAGMA table_info(users)").all();
   const hasLastUsernameChange = columns.some((col: any) => col.name === 'last_username_change');
   const hasUsernameChangeCount = columns.some((col: any) => col.name === 'username_change_count');
+  const hasPasswordResetKeyword = columns.some((col: any) => col.name === 'password_reset_keyword');
   
   if (!hasLastUsernameChange) {
     db.exec(`ALTER TABLE users ADD COLUMN last_username_change DATETIME DEFAULT NULL`);
@@ -535,6 +552,11 @@ try {
   
   if (!hasUsernameChangeCount) {
     db.exec(`ALTER TABLE users ADD COLUMN username_change_count INTEGER DEFAULT 0`);
+  }
+  
+  if (!hasPasswordResetKeyword) {
+    db.exec(`ALTER TABLE users ADD COLUMN password_reset_keyword TEXT`);
+    console.log('✅ Added password_reset_keyword column to users table');
   }
 } catch { /* ignore if migration fails */ }
 

@@ -8,6 +8,7 @@ import { getAppToken, searchNewlyListed, getItemDetails, buyingOptionsToFormat, 
 import { getAllApiKeys, getApiKeyById, createApiKey, updateApiKey, deleteApiKey, testApiKey, getApiKeyStats, getRecentApiCallLogs } from "./apiKeyManager.js";
 import { sendTelegram } from "./notifier.js";
 import { aiKeywordHelper } from "./aiKeywordHelper.js";
+import { encryptKeyword, decryptKeyword, verifyKeyword } from "./keywordEncryption.js";
 import cron from "node-cron";
 import { fileURLToPath } from "url";
 import multer from "multer";
@@ -581,29 +582,73 @@ app.use(attachUser);
 /* ============================================================================
    Auth Routes (public)
    ========================================================================== */
+// Unified auth page
+app.get("/auth", (req, res) => {
+    if (req.user)
+        return res.redirect("/");
+    const tab = req.query.tab || 'login';
+    res.render("auth", {
+        activeTab: tab,
+        loginError: null,
+        loginValues: { identifier: "" },
+        registerError: null,
+        registerValues: { username: "", email: "" },
+        resetError: null,
+        resetSuccess: false,
+        resetValues: { username: "", email: "" },
+        showPasswordFields: false
+    });
+});
 app.get("/register", (req, res) => {
     if (req.user)
         return res.redirect("/");
-    res.render("register", { error: null, values: { username: "", email: "" } });
+    res.redirect("/auth?tab=register");
 });
 app.post("/register", async (req, res) => {
-    const { username, email, password } = req.body;
-    if (!username || !email || !password) {
-        return res.status(400).render("register", {
-            error: "Please fill all fields.",
-            values: { username: username || "", email: email || "" },
+    const { username, email, password, resetKeyword } = req.body;
+    if (!username || !email || !password || !resetKeyword) {
+        return res.status(400).render("auth", {
+            activeTab: 'register',
+            loginError: null,
+            loginValues: { identifier: "" },
+            registerError: "Please fill all fields including the security keyword.",
+            registerValues: { username: username || "", email: email || "" },
+            resetError: null,
+            resetSuccess: false,
+            resetValues: { username: "", email: "" },
+            showPasswordFields: false
         });
     }
     if (password.length < 6) {
-        return res.status(400).render("register", {
-            error: "Password must be at least 6 characters.",
-            values: { username, email },
+        return res.status(400).render("auth", {
+            activeTab: 'register',
+            loginError: null,
+            loginValues: { identifier: "" },
+            registerError: "Password must be at least 6 characters.",
+            registerValues: { username, email },
+            resetError: null,
+            resetSuccess: false,
+            resetValues: { username: "", email: "" },
+            showPasswordFields: false
+        });
+    }
+    if (resetKeyword.length < 3) {
+        return res.status(400).render("auth", {
+            activeTab: 'register',
+            loginError: null,
+            loginValues: { identifier: "" },
+            registerError: "Security keyword must be at least 3 characters.",
+            registerValues: { username, email },
+            resetError: null,
+            resetSuccess: false,
+            resetValues: { username: "", email: "" },
+            showPasswordFields: false
         });
     }
     try {
         const hash = await bcrypt.hash(String(password), 10);
-        const info = db.prepare("INSERT INTO users (username, email, password_hash) VALUES (?,?,?)")
-            .run(String(username).trim(), String(email).trim(), hash);
+        const encryptedKeyword = encryptKeyword(String(resetKeyword));
+        const info = db.prepare("INSERT INTO users (username, email, password_hash, password_reset_keyword) VALUES (?,?,?,?)").run(String(username).trim(), String(email).trim(), hash, encryptedKeyword);
         // Optional: First user becomes admin automatically
         const adminExists = db.prepare("SELECT 1 FROM users WHERE lower(role)='admin' LIMIT 1").get();
         if (!adminExists)
@@ -615,13 +660,23 @@ app.post("/register", async (req, res) => {
         const msg = (typeof e?.message === "string" && e.message.includes("UNIQUE"))
             ? "Username or email already in use."
             : "Could not create account.";
-        return res.status(400).render("register", { error: msg, values: { username, email } });
+        return res.status(400).render("auth", {
+            activeTab: 'register',
+            loginError: null,
+            loginValues: { identifier: "" },
+            registerError: msg,
+            registerValues: { username, email },
+            resetError: null,
+            resetSuccess: false,
+            resetValues: { username: "", email: "" },
+            showPasswordFields: false
+        });
     }
 });
 app.get("/login", (req, res) => {
     if (req.user)
         return res.redirect("/");
-    res.render("login", { error: null, values: { identifier: "" }, next: req.query.next || "/" });
+    res.redirect("/auth?tab=login");
 });
 app.post("/login", async (req, res) => {
     const { identifier, password, next } = req.body;
@@ -632,10 +687,16 @@ app.post("/login", async (req, res) => {
     });
     if (!identifier || !password) {
         console.log('❌ Missing credentials');
-        return res.status(400).render("login", {
-            error: "Enter your username/email and password.",
-            values: { identifier: identifier || "" },
-            next: next || "/",
+        return res.status(400).render("auth", {
+            activeTab: 'login',
+            loginError: "Enter your username/email and password.",
+            loginValues: { identifier: identifier || "" },
+            registerError: null,
+            registerValues: { username: "", email: "" },
+            resetError: null,
+            resetSuccess: false,
+            resetValues: { username: "", email: "" },
+            showPasswordFields: false
         });
     }
     const user = getUserByIdentifier(String(identifier).trim());
@@ -647,7 +708,17 @@ app.post("/login", async (req, res) => {
     });
     if (!user || !user.password_hash) {
         console.log('❌ User not found or no password hash');
-        return res.status(401).render("login", { error: "Invalid credentials.", values: { identifier }, next: next || "/" });
+        return res.status(401).render("auth", {
+            activeTab: 'login',
+            loginError: "Invalid credentials.",
+            loginValues: { identifier },
+            registerError: null,
+            registerValues: { username: "", email: "" },
+            resetError: null,
+            resetSuccess: false,
+            resetValues: { username: "", email: "" },
+            showPasswordFields: false
+        });
     }
     const ok = await bcrypt.compare(String(password), user.password_hash);
     console.log('🔍 Password comparison result:', {
@@ -659,11 +730,31 @@ app.post("/login", async (req, res) => {
     });
     if (!ok) {
         console.log('❌ Password comparison failed');
-        return res.status(401).render("login", { error: "Invalid credentials.", values: { identifier }, next: next || "/" });
+        return res.status(401).render("auth", {
+            activeTab: 'login',
+            loginError: "Invalid credentials.",
+            loginValues: { identifier },
+            registerError: null,
+            registerValues: { username: "", email: "" },
+            resetError: null,
+            resetSuccess: false,
+            resetValues: { username: "", email: "" },
+            showPasswordFields: false
+        });
     }
     if (user.is_active === 0) {
         console.log('❌ Account disabled');
-        return res.status(403).render("login", { error: "Your account is disabled.", values: { identifier }, next: next || "/" });
+        return res.status(403).render("auth", {
+            activeTab: 'login',
+            loginError: "Your account is disabled.",
+            loginValues: { identifier },
+            registerError: null,
+            registerValues: { username: "", email: "" },
+            resetError: null,
+            resetSuccess: false,
+            resetValues: { username: "", email: "" },
+            showPasswordFields: false
+        });
     }
     console.log('✅ Login successful for user:', user.username);
     // record IP and last_login
@@ -679,6 +770,154 @@ app.post("/login", async (req, res) => {
 app.post("/logout", (req, res) => {
     req.session = null;
     res.redirect("/login");
+});
+/* ============================================================================
+   Password Reset Routes (public) - Keyword-Based
+   ========================================================================== */
+// Forgot password page
+app.get("/forgot-password", (req, res) => {
+    if (req.user)
+        return res.redirect("/");
+    res.redirect("/auth?tab=reset");
+});
+// Handle password reset form submission
+app.post("/reset-password", async (req, res) => {
+    const { username, email, resetKeyword, newPassword, confirmPassword } = req.body;
+    // Validate required fields
+    if (!username || !email || !resetKeyword) {
+        return res.render("auth", {
+            activeTab: 'reset',
+            loginError: null,
+            loginValues: { identifier: "" },
+            registerError: null,
+            registerValues: { username: "", email: "" },
+            resetError: "Please fill in all fields",
+            resetSuccess: false,
+            resetValues: { username: username || '', email: email || '' },
+            showPasswordFields: false
+        });
+    }
+    try {
+        // Find user by username and email
+        const user = db.prepare(`
+      SELECT id, username, email, password_reset_keyword 
+      FROM users 
+      WHERE LOWER(username) = LOWER(?) AND LOWER(email) = LOWER(?)
+    `).get(username.trim(), email.trim());
+        if (!user) {
+            return res.render("auth", {
+                activeTab: 'reset',
+                loginError: null,
+                loginValues: { identifier: "" },
+                registerError: null,
+                registerValues: { username: "", email: "" },
+                resetError: "Invalid username or email. Please check your information and try again.",
+                resetSuccess: false,
+                resetValues: { username, email },
+                showPasswordFields: false
+            });
+        }
+        // Check if user has a security keyword set
+        if (!user.password_reset_keyword) {
+            return res.render("auth", {
+                activeTab: 'reset',
+                loginError: null,
+                loginValues: { identifier: "" },
+                registerError: null,
+                registerValues: { username: "", email: "" },
+                resetError: "Your account doesn't have a security keyword set. Please contact administrator.",
+                resetSuccess: false,
+                resetValues: { username, email },
+                showPasswordFields: false
+            });
+        }
+        // Verify the security keyword
+        const keywordMatch = verifyKeyword(resetKeyword, user.password_reset_keyword);
+        if (!keywordMatch) {
+            return res.render("auth", {
+                activeTab: 'reset',
+                loginError: null,
+                loginValues: { identifier: "" },
+                registerError: null,
+                registerValues: { username: "", email: "" },
+                resetError: "Incorrect security keyword. Please try again.",
+                resetSuccess: false,
+                resetValues: { username, email },
+                showPasswordFields: false
+            });
+        }
+        // If we don't have new password yet, show password fields
+        if (!newPassword) {
+            return res.render("auth", {
+                activeTab: 'reset',
+                loginError: null,
+                loginValues: { identifier: "" },
+                registerError: null,
+                registerValues: { username: "", email: "" },
+                resetError: null,
+                resetSuccess: false,
+                resetValues: { username, email },
+                showPasswordFields: true
+            });
+        }
+        // Validate new password
+        if (newPassword.length < 6) {
+            return res.render("auth", {
+                activeTab: 'reset',
+                loginError: null,
+                loginValues: { identifier: "" },
+                registerError: null,
+                registerValues: { username: "", email: "" },
+                resetError: "Password must be at least 6 characters long",
+                resetSuccess: false,
+                resetValues: { username, email },
+                showPasswordFields: true
+            });
+        }
+        if (newPassword !== confirmPassword) {
+            return res.render("auth", {
+                activeTab: 'reset',
+                loginError: null,
+                loginValues: { identifier: "" },
+                registerError: null,
+                registerValues: { username: "", email: "" },
+                resetError: "Passwords do not match",
+                resetSuccess: false,
+                resetValues: { username, email },
+                showPasswordFields: true
+            });
+        }
+        // Hash new password and update
+        const hash = await bcrypt.hash(newPassword, 10);
+        db.prepare("UPDATE users SET password_hash = ? WHERE id = ?")
+            .run(hash, user.id);
+        console.log(`✅ Password reset successful for user: ${user.username} (${user.email})`);
+        res.render("auth", {
+            activeTab: 'reset',
+            loginError: null,
+            loginValues: { identifier: "" },
+            registerError: null,
+            registerValues: { username: "", email: "" },
+            resetError: null,
+            resetSuccess: true,
+            resetValues: { username: '', email: '' },
+            showPasswordFields: false
+        });
+    }
+    catch (error) {
+        console.error('Error in password reset:', error);
+        res.render("auth", {
+            activeTab: 'reset',
+            loginError: null,
+            loginValues: { identifier: "" },
+            registerError: null,
+            registerValues: { username: "", email: "" },
+            resetError: "An error occurred. Please try again later.",
+            resetSuccess: false,
+            resetValues: { username: username || '', email: email || '' },
+            showPasswordFields: false
+        });
+    }
 });
 /* ============================================================================
    UI Routes (protected)
@@ -4777,6 +5016,74 @@ app.post("/user-profile/update-username", requireAuth, (req, res) => {
         res.status(500).json({ success: false, error: "Failed to update username" });
     }
 });
+// Get user's own security keyword
+app.get("/user/security-keyword", requireAuth, (req, res) => {
+    try {
+        const userId = req.user.id;
+        const user = db.prepare("SELECT id, username, email, password_reset_keyword FROM users WHERE id = ?").get(userId);
+        if (!user) {
+            return res.status(404).json({ ok: false, error: "User not found" });
+        }
+        let keyword = null;
+        let hasKeyword = false;
+        if (user.password_reset_keyword) {
+            try {
+                keyword = decryptKeyword(user.password_reset_keyword);
+                hasKeyword = true;
+            }
+            catch (error) {
+                console.error('Error decrypting security keyword:', error);
+                keyword = null;
+                hasKeyword = false;
+            }
+        }
+        res.json({
+            ok: true,
+            hasKeyword,
+            keyword
+        });
+    }
+    catch (error) {
+        console.error('Error getting security keyword:', error);
+        res.status(500).json({ ok: false, error: "Failed to get security keyword" });
+    }
+});
+// Update security keyword
+app.post("/user/profile/security-keyword", requireAuth, async (req, res) => {
+    try {
+        const { currentPassword, newResetKeyword, confirmResetKeyword } = req.body;
+        const userId = req.user.id;
+        if (!currentPassword || !newResetKeyword || !confirmResetKeyword) {
+            return res.redirect("/user-profile?error=" + encodeURIComponent("All fields are required"));
+        }
+        if (newResetKeyword.length < 3) {
+            return res.redirect("/user-profile?error=" + encodeURIComponent("Security keyword must be at least 3 characters"));
+        }
+        if (newResetKeyword !== confirmResetKeyword) {
+            return res.redirect("/user-profile?error=" + encodeURIComponent("Security keywords do not match"));
+        }
+        // Verify current password
+        const user = getUserById(userId);
+        if (!user || !user.password_hash) {
+            return res.redirect("/user-profile?error=" + encodeURIComponent("User not found"));
+        }
+        const passwordMatch = await bcrypt.compare(currentPassword, user.password_hash);
+        if (!passwordMatch) {
+            return res.redirect("/user-profile?error=" + encodeURIComponent("Current password is incorrect"));
+        }
+        // Encrypt the new security keyword
+        const encryptedKeyword = encryptKeyword(newResetKeyword);
+        // Update security keyword
+        db.prepare("UPDATE users SET password_reset_keyword = ? WHERE id = ?")
+            .run(encryptedKeyword, userId);
+        console.log(`✅ Security keyword updated for user: ${user.username}`);
+        res.redirect("/user-profile?success=" + encodeURIComponent("Security keyword updated successfully"));
+    }
+    catch (error) {
+        console.error('Error updating security keyword:', error);
+        res.redirect("/user-profile?error=" + encodeURIComponent("Failed to update security keyword"));
+    }
+});
 // Update email
 app.post("/user-profile/update-email", requireAuth, (req, res) => {
     try {
@@ -5045,6 +5352,35 @@ app.get("/admin/debug/user/:id", requireAdmin, (req, res) => {
     catch (error) {
         res.status(500).json({ error: "Failed to get user info" });
     }
+});
+// Get user's security keyword (admin only)
+app.get("/admin/users/:id/security-keyword", requireAdmin, (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id))
+        return res.status(400).json({ ok: false, error: "Invalid id" });
+    const user = db.prepare("SELECT id, username, email, password_reset_keyword FROM users WHERE id = ?").get(id);
+    if (!user)
+        return res.status(404).json({ ok: false, error: "User not found" });
+    let keyword = null;
+    let hasKeyword = false;
+    if (user.password_reset_keyword) {
+        try {
+            keyword = decryptKeyword(user.password_reset_keyword);
+            hasKeyword = true;
+        }
+        catch (error) {
+            console.error('Error decrypting security keyword:', error);
+            keyword = null;
+            hasKeyword = false;
+        }
+    }
+    res.json({
+        ok: true,
+        hasKeyword,
+        keyword,
+        username: user.username,
+        email: user.email
+    });
 });
 // Delete user account (admin)
 app.delete("/admin/users/:id", requireAdmin, (req, res) => {

@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Welcome — WATCHER</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root {
+      --bg-primary: #0e0f12;
+      --bg-secondary: #151a22;
+      --bg-elevated: #1a1f2a;
+      --border: #273042;
+      --border-hover: #3a4a5c;
+      --text-primary: #e8e8e8;
+      --text-secondary: #9aa4b2;
+      --text-muted: #6b7280;
+      --accent: #2a6bf3;
+      --accent-hover: #1d5bd8;
+      --error: #ff6b6b;
+      --error-bg: #331a1a;
+      --success: #10b981;
+      --success-bg: #1a3a2e;
+      --info: #3b82f6;
+      --info-bg: #1a2332;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .auth-card {
+      background: linear-gradient(135deg, var(--bg-secondary), var(--bg-elevated));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #2a6bf3, #10b981, #8fb1ff);
+    }
+
+    .logo-section {
+      text-align: center;
+      padding: 32px 32px 24px;
+    }
+
+    .logo {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+    }
+
+    .brand-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      background: linear-gradient(135deg, #2a6bf3, #8fb1ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand-subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    /* Tab Navigation */
+    .tab-nav {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 16px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .tab-button:hover {
+      color: var(--text-primary);
+      background: rgba(42, 107, 243, 0.05);
+    }
+
+    .tab-button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Tab Content */
+    .tab-content {
+      display: none;
+      padding: 32px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-header {
+      margin-bottom: 24px;
+    }
+
+    .form-title {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+      color: var(--text-primary);
+    }
+
+    .form-subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .info-box {
+      background: var(--info-bg);
+      border-left: 4px solid var(--info);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .info-box strong {
+      color: var(--text-primary);
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .alert-success strong {
+      color: var(--success);
+    }
+
+    .alert-error {
+      background: var(--error-bg);
+      color: var(--error);
+      border: 1px solid rgba(255, 107, 107, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(42, 107, 243, 0.1);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+
+    .toggle-password:hover {
+      color: var(--accent);
+    }
+
+    .form-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #8fb1ff);
+      color: white;
+      box-shadow: 0 4px 12px rgba(42, 107, 243, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--accent-hover), #7a9eff);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(42, 107, 243, 0.4);
+    }
+
+    .btn-primary:disabled {
+      background: #4b5563;
+      cursor: not-allowed;
+      transform: none;
+      opacity: 0.6;
+    }
+
+    .password-requirements {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .password-requirements strong {
+      color: var(--text-primary);
+    }
+
+    .password-requirements ul {
+      list-style: none;
+      margin: 8px 0 0 0;
+    }
+
+    .password-requirements li {
+      padding: 4px 0;
+      color: var(--text-muted);
+    }
+
+    .password-requirements li.valid {
+      color: var(--success);
+    }
+
+    .password-requirements li.valid::before {
+      content: '✓ ';
+      font-weight: bold;
+    }
+
+    .password-requirements li::before {
+      content: '○ ';
+    }
+
+    .link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s ease;
+      font-size: 14px;
+    }
+
+    .link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    /* Two-column layout for forms */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .auth-card {
+        margin: 10px 0;
+      }
+
+      .logo-section {
+        padding: 24px 24px 16px;
+      }
+      
+      .brand-title {
+        font-size: 24px;
+      }
+      
+      .tab-content {
+        padding: 24px;
+      }
+
+      .tab-nav {
+        padding: 0 16px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="auth-card">
+      <div class="logo-section">
+        <img src="/logo.svg" alt="WATCHER" class="logo" />
+        <h1 class="brand-title">WATCHER</h1>
+        <p class="brand-subtitle">eBay Alert System</p>
+      </div>
+
+      <!-- Tab Navigation -->
+      <div class="tab-nav">
+        <button class="tab-button <%= activeTab === 'login' ? 'active' : '' %>" onclick="switchTab('login')">
+          Sign In
+        </button>
+        <button class="tab-button <%= activeTab === 'register' ? 'active' : '' %>" onclick="switchTab('register')">
+          Register
+        </button>
+        <button class="tab-button <%= activeTab === 'reset' ? 'active' : '' %>" onclick="switchTab('reset')">
+          Reset Password
+        </button>
+      </div>
+
+      <!-- Login Tab -->
+      <div id="login-tab" class="tab-content <%= activeTab === 'login' ? 'active' : '' %>">
+        <div class="form-header">
+          <h2 class="form-title">Welcome Back</h2>
+          <p class="form-subtitle">Sign in to your account to continue</p>
+        </div>
+
+        <% if (loginError) { %>
+          <div class="alert alert-error">
+            <%= loginError %>
+          </div>
+        <% } %>
+
+        <form method="post" action="/login">
+          <div class="form-group">
+            <label class="form-label" for="login-identifier">Username or Email</label>
+            <input 
+              type="text" 
+              id="login-identifier"
+              name="identifier" 
+              class="form-input"
+              placeholder="Enter your username or email" 
+              value="<%= loginValues.identifier %>" 
+              required 
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <div class="input-wrapper">
+              <input 
+                type="password" 
+                id="login-password"
+                name="password" 
+                class="form-input"
+                placeholder="Enter your password" 
+                required 
+              />
+              <button type="button" class="toggle-password" onclick="togglePassword('login-password')">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            Sign In
+          </button>
+        </form>
+      </div>
+
+      <!-- Register Tab -->
+      <div id="register-tab" class="tab-content <%= activeTab === 'register' ? 'active' : '' %>">
+        <div class="form-header">
+          <h2 class="form-title">Create Account</h2>
+          <p class="form-subtitle">Join WATCHER to start monitoring eBay</p>
+        </div>
+
+        <% if (registerError) { %>
+          <div class="alert alert-error">
+            <%= registerError %>
+          </div>
+        <% } %>
+
+        <form method="post" action="/register">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="register-username">Username</label>
+              <input 
+                type="text" 
+                id="register-username"
+                name="username" 
+                class="form-input"
+                placeholder="Choose a username" 
+                value="<%= registerValues.username %>" 
+                required 
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="register-email">Email</label>
+              <input 
+                type="email" 
+                id="register-email"
+                name="email" 
+                class="form-input"
+                placeholder="your.email@example.com" 
+                value="<%= registerValues.email %>" 
+                required 
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="register-password">Password</label>
+            <div class="input-wrapper">
+              <input 
+                type="password" 
+                id="register-password"
+                name="password" 
+                class="form-input"
+                placeholder="Create a password (min 6 characters)" 
+                required 
+              />
+              <button type="button" class="toggle-password" onclick="togglePassword('register-password')">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="register-keyword">Security Keyword</label>
+            <input 
+              type="text" 
+              id="register-keyword"
+              name="resetKeyword" 
+              class="form-input"
+              placeholder="A word only you know" 
+              required 
+              minlength="3"
+            />
+            <div class="form-text">
+              <strong>🔒 Important:</strong> This keyword is needed to reset your password later
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            Create Account
+          </button>
+        </form>
+      </div>
+
+      <!-- Reset Password Tab -->
+      <div id="reset-tab" class="tab-content <%= activeTab === 'reset' ? 'active' : '' %>">
+        <div class="form-header">
+          <h2 class="form-title">Reset Password</h2>
+          <p class="form-subtitle">Verify your identity to continue</p>
+        </div>
+
+        <% if (resetSuccess) { %>
+          <div class="alert alert-success">
+            <strong>✅ Password Reset Successful!</strong><br>
+            Your password has been changed. Switch to the Sign In tab to login.
+          </div>
+          <button type="button" class="btn btn-primary" onclick="switchTab('login')">
+            Go to Sign In
+          </button>
+        <% } else { %>
+          <div class="info-box">
+            <strong>ℹ️ Verify Your Identity</strong><br>
+            Enter your username, email, and security keyword to reset your password.
+          </div>
+
+          <% if (resetError) { %>
+            <div class="alert alert-error">
+              <%= resetError %>
+            </div>
+          <% } %>
+
+          <form method="POST" action="/reset-password" id="resetForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="reset-username">Username</label>
+                <input 
+                  type="text" 
+                  id="reset-username"
+                  name="username" 
+                  class="form-input"
+                  placeholder="Your username"
+                  value="<%= resetValues.username %>"
+                  required 
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reset-email">Email</label>
+                <input 
+                  type="email" 
+                  id="reset-email"
+                  name="email" 
+                  class="form-input"
+                  placeholder="your.email@example.com"
+                  value="<%= resetValues.email %>"
+                  required 
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reset-keyword">Security Keyword</label>
+              <input 
+                type="text" 
+                id="reset-keyword"
+                name="resetKeyword" 
+                class="form-input"
+                placeholder="Enter your security keyword"
+                required 
+              />
+              <div class="form-text">
+                The keyword you set when you created your account
+              </div>
+            </div>
+
+            <% if (showPasswordFields) { %>
+              <div class="form-group">
+                <label class="form-label" for="reset-new-password">New Password</label>
+                <div class="input-wrapper">
+                  <input 
+                    type="password" 
+                    id="reset-new-password"
+                    name="newPassword" 
+                    class="form-input"
+                    placeholder="Enter new password"
+                    required 
+                    minlength="6"
+                  />
+                  <button type="button" class="toggle-password" onclick="togglePassword('reset-new-password')">
+                    👁️
+                  </button>
+                </div>
+                <div class="password-requirements">
+                  <strong>Password requirements:</strong>
+                  <ul id="requirements">
+                    <li id="req-length">At least 6 characters</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="reset-confirm-password">Confirm Password</label>
+                <div class="input-wrapper">
+                  <input 
+                    type="password" 
+                    id="reset-confirm-password"
+                    name="confirmPassword" 
+                    class="form-input"
+                    placeholder="Confirm new password"
+                    required 
+                    minlength="6"
+                  />
+                  <button type="button" class="toggle-password" onclick="togglePassword('reset-confirm-password')">
+                    👁️
+                  </button>
+                </div>
+              </div>
+            <% } %>
+
+            <button type="submit" class="btn btn-primary" id="resetSubmitBtn">
+              <% if (showPasswordFields) { %>
+                Reset Password
+              <% } else { %>
+                Verify & Continue
+              <% } %>
+            </button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching
+    function switchTab(tabName) {
+      // Update URL without reload
+      const url = new URL(window.location);
+      url.searchParams.set('tab', tabName);
+      window.history.pushState({}, '', url);
+
+      // Update tab buttons
+      document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.classList.add('active');
+
+      // Update tab content
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(tabName + '-tab').classList.add('active');
+    }
+
+    // Password toggle
+    function togglePassword(inputId) {
+      const input = document.getElementById(inputId);
+      if (input) {
+        input.type = input.type === 'password' ? 'text' : 'password';
+      }
+    }
+
+    // Reset form validation
+    const resetForm = document.getElementById('resetForm');
+    const resetSubmitBtn = document.getElementById('resetSubmitBtn');
+    const newPasswordInput = document.getElementById('reset-new-password');
+    const confirmPasswordInput = document.getElementById('reset-confirm-password');
+
+    if (resetForm) {
+      resetForm.addEventListener('submit', function(e) {
+        if (newPasswordInput && confirmPasswordInput) {
+          if (newPasswordInput.value !== confirmPasswordInput.value) {
+            e.preventDefault();
+            alert('Passwords do not match!');
+            return false;
+          }
+        }
+        
+        if (resetSubmitBtn) {
+          resetSubmitBtn.disabled = true;
+          resetSubmitBtn.textContent = 'Processing...';
+        }
+      });
+    }
+
+    // Password validation
+    if (newPasswordInput && confirmPasswordInput) {
+      function validatePassword() {
+        const password = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        const reqLength = document.getElementById('req-length');
+
+        // Check length
+        const lengthValid = password.length >= 6;
+        if (reqLength) {
+          if (lengthValid) {
+            reqLength.classList.add('valid');
+          } else {
+            reqLength.classList.remove('valid');
+          }
+        }
+
+        // Validate passwords match
+        if (confirmPassword.length > 0 && password !== confirmPassword) {
+          confirmPasswordInput.setCustomValidity('Passwords do not match');
+        } else {
+          confirmPasswordInput.setCustomValidity('');
+        }
+      }
+
+      newPasswordInput.addEventListener('input', validatePassword);
+      confirmPasswordInput.addEventListener('input', validatePassword);
+    }
+  </script>
+
+</body>
+</html>
+

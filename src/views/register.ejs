@@ -307,6 +307,22 @@
           />
         </div>
 
+        <div class="form-group">
+          <label class="form-label" for="resetKeyword">Security Keyword</label>
+          <input 
+            type="text" 
+            id="resetKeyword"
+            name="resetKeyword" 
+            class="form-input"
+            placeholder="A word only you know (for password recovery)" 
+            required 
+            minlength="3"
+          />
+          <div class="info-message" style="margin-top: 8px; font-size: 13px;">
+            <strong>🔒 Important:</strong> This keyword is required to reset your password if you forget it. Choose something memorable but unique to you.
+          </div>
+        </div>
+
         <button type="submit" class="btn btn-primary">
           Create Account
         </button>
