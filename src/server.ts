@@ -357,6 +357,7 @@ try {
   `);
 } catch {}
 try { db.exec?.(`ALTER TABLE users ADD COLUMN last_ip TEXT`); } catch {} // may already exist
+try { db.exec?.(`ALTER TABLE users ADD COLUMN password_reset_keyword TEXT`); } catch {} // may already exist
 try { db.exec?.(`ALTER TABLE users ADD COLUMN cron_schedule TEXT`); } catch {} // user-specific cron schedule
 try { db.exec?.(`UPDATE users SET role='standard' WHERE role IS NULL OR role='' OR lower(role) NOT IN ('standard','premium','admin')`); } catch {}
 try { db.exec?.(`UPDATE users SET is_active=1 WHERE is_active IS NULL`); } catch {}
