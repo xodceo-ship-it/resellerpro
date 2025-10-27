@@ -1121,7 +1121,7 @@ app.get("/api/alerts/feed", requireAuth, (req: any, res) => {
 });
 
 // API endpoint for updating keywords (for advanced search)
-app.put("/api/keywords/:id", requireAuth, (req: any, res) => {
+app.put("/api/keywords/:id", requireAuth, async (req: any, res) => {
   const id = Number(req.params.id);
   
   // Check if user owns the keyword or is an admin
@@ -1781,7 +1781,7 @@ app.get("/user/sniper-status.json", requireAuth, async (req: any, res) => {
   }
 });
 
-app.post("/keywords", requireAuth, (req: any, res) => {
+app.post("/keywords", requireAuth, async (req: any, res) => {
   const term = (req.body.term || "").trim();
   
   // Debug logging to see what data we're receiving
@@ -1882,7 +1882,7 @@ app.post("/keywords", requireAuth, (req: any, res) => {
   res.redirect("/keywords");
 });
 
-app.post("/keywords/:id/update", requireAuth, (req: any, res) => {
+app.post("/keywords/:id/update", requireAuth, async (req: any, res) => {
   const id = Number(req.params.id);
   
   // Check if user owns the keyword or is an admin
