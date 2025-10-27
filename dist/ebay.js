@@ -144,6 +144,7 @@ export async function searchNewlyListed(env, bearerToken, query, opts, logCallba
         sort: "newlyListed",
         limit: (opts && opts.limit) || 20,
         marketplace_id: "3", // eBay UK marketplace
+        fieldgroups: "EXTENDED", // Include additional fields like images
     };
     const filter = buildFilter(opts);
     if (filter)
@@ -176,24 +177,31 @@ export async function searchNewlyListed(env, bearerToken, query, opts, logCallba
         }
         throw error;
     }
-    const items = (data?.itemSummaries || []).map((s) => ({
-        itemId: s.itemId,
-        title: s.title,
-        price: s.price ? { value: s.price.value, currency: s.price.currency } : null,
-        buyingOptions: s.buyingOptions || [],
-        itemWebUrl: s.itemWebUrl || (s.legacyItemId ? `https://www.ebay.co.uk/itm/${s.legacyItemId}` : ""),
-        // Include image URLs for Telegram alerts
-        imageUrl: s.image?.imageUrl || null,
-        thumbnailUrl: s.thumbnailImages?.[0]?.imageUrl || null,
-        condition: s.condition || null,
-        seller: s.seller || null,
-        itemLocation: s.itemLocation || null,
-        // IMPORTANT: keep the date fields so server.ts can log/display them
-        itemCreationDate: s.itemCreationDate || null,
-        itemOriginDate: s.itemOriginDate || null,
-        // optional raw for debugging
-        // _raw: s,
-    }));
+    const itemSummaries = data?.itemSummaries || [];
+    const items = itemSummaries.map((s, index) => {
+        // Debug: Log the raw item structure for first item
+        if (index === 0) {
+            console.log('🔍 Raw eBay API item structure:', JSON.stringify(s, null, 2));
+        }
+        return {
+            itemId: s.itemId,
+            title: s.title,
+            price: s.price ? { value: s.price.value, currency: s.price.currency } : null,
+            buyingOptions: s.buyingOptions || [],
+            itemWebUrl: s.itemWebUrl || (s.legacyItemId ? `https://www.ebay.co.uk/itm/${s.legacyItemId}` : ""),
+            // Include image URLs for Telegram alerts - try multiple possible fields
+            imageUrl: s.image?.imageUrl || s.thumbnailImages?.[0]?.imageUrl || s.pictureDetails?.pictureURL?.[0] || null,
+            thumbnailUrl: s.thumbnailImages?.[0]?.imageUrl || s.image?.imageUrl || s.pictureDetails?.pictureURL?.[0] || null,
+            condition: s.condition || null,
+            seller: s.seller || null,
+            itemLocation: s.itemLocation || null,
+            // IMPORTANT: keep the date fields so server.ts can log/display them
+            itemCreationDate: s.itemCreationDate || null,
+            itemOriginDate: s.itemOriginDate || null,
+            // optional raw for debugging
+            // _raw: s,
+        };
+    });
     return items;
 }
 /* ---------- details (description + pass-through dates if present) ---------- */

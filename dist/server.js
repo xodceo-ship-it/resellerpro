@@ -348,6 +348,18 @@ try {
     db.exec?.(`CREATE INDEX IF NOT EXISTS idx_alerts_user ON alerts_log(user_id)`);
 }
 catch { }
+try {
+    db.exec?.(`ALTER TABLE alerts_log ADD COLUMN feed_cleared INTEGER DEFAULT 0`);
+}
+catch { }
+try {
+    db.exec?.(`ALTER TABLE alerts_log ADD COLUMN image_url TEXT`);
+}
+catch { }
+try {
+    db.exec?.(`CREATE INDEX IF NOT EXISTS idx_alerts_feed_cleared ON alerts_log(user_id, feed_cleared)`);
+}
+catch { }
 // users table (minimal) + columns
 try {
     db.exec?.(`
@@ -457,7 +469,18 @@ const qUserLogsPage = db.prepare(`
   ORDER BY l.sent_at DESC
   LIMIT ? OFFSET ?
 `);
+// Alert feed queries (excludes feed_cleared alerts)
+const qUserAlertsFeed = db.prepare(`
+  SELECT l.id, l.sent_at, k.term AS keyword, l.title, l.description, l.price_value, l.price_currency,
+         l.listing_format, l.url, l.item_start_utc, l.item_created_utc, l.image_url
+  FROM alerts_log l
+  LEFT JOIN keywords k ON k.user_id = l.user_id AND k.id = l.keyword_id
+  WHERE l.user_id = ? AND (l.feed_cleared IS NULL OR l.feed_cleared = 0)
+  ORDER BY l.sent_at DESC
+  LIMIT ? OFFSET ?
+`);
 const qUserLogsCount = db.prepare(`SELECT COUNT(*) AS c FROM alerts_log WHERE user_id = ?`);
+const qUserAlertsFeedCount = db.prepare(`SELECT COUNT(*) AS c FROM alerts_log WHERE user_id = ? AND (feed_cleared IS NULL OR feed_cleared = 0)`);
 // API call logging prepared statements
 const insertApiCall = db.prepare(`
   INSERT INTO api_calls (endpoint, method, status_code, response_time_ms, user_id, keyword_id, error_message)
@@ -1009,6 +1032,290 @@ app.get("/api/categories", requireAuth, (req, res) => {
     catch (error) {
         console.error('Error getting categories:', error);
         res.status(500).json({ success: false, error: 'Failed to get categories' });
+    }
+});
+// API endpoint for user's alert feed
+app.get("/api/alerts/feed", requireAuth, (req, res) => {
+    try {
+        const userId = req.user.id;
+        const limit = parseInt(req.query.limit) || 20;
+        const offset = parseInt(req.query.offset) || 0;
+        // Get user's alerts with keyword information (only non-cleared alerts)
+        const alerts = qUserAlertsFeed.all(userId, limit, offset);
+        // Get total count for pagination (only non-cleared alerts)
+        const totalCount = qUserAlertsFeedCount.get(userId);
+        res.json({
+            success: true,
+            alerts: alerts.map(alert => ({
+                id: alert.id,
+                itemId: alert.item_id,
+                title: alert.title,
+                description: alert.description,
+                price: {
+                    value: alert.price_value,
+                    currency: alert.price_currency
+                },
+                listingFormat: alert.listing_format,
+                url: alert.url,
+                sentAt: alert.sent_at,
+                keyword: alert.keyword_term,
+                imageUrl: alert.image_url
+            })),
+            pagination: {
+                total: totalCount.c,
+                limit,
+                offset,
+                hasMore: offset + limit < totalCount.c
+            }
+        });
+    }
+    catch (error) {
+        console.error('Error getting alert feed:', error);
+        res.status(500).json({ success: false, error: 'Failed to get alert feed' });
+    }
+});
+// API endpoint for updating keywords (for advanced search)
+app.put("/api/keywords/:id", requireAuth, (req, res) => {
+    const id = Number(req.params.id);
+    // Check if user owns the keyword or is an admin
+    const user = getUserById(req.user.id);
+    const ownsKeyword = qUserOwnsKeyword.get(id, req.user.id);
+    if (!ownsKeyword && (!user || user.role !== 'admin')) {
+        return res.status(404).json({ success: false, error: "Keyword not found" });
+    }
+    console.log("API: Updating keyword", id, "with body:", req.body);
+    const min = parseNullableNumber(req.body.min_price);
+    const max = parseNullableNumber(req.body.max_price);
+    const fmt = normalizeFormat(req.body.listing_format);
+    // Validate price range
+    if (min !== null && max !== null && min > max) {
+        return res.status(400).json({
+            success: false,
+            error: "Minimum price cannot be greater than maximum price"
+        });
+    }
+    // Validate individual prices
+    if (min !== null && min < 0) {
+        return res.status(400).json({
+            success: false,
+            error: "Minimum price must be a positive number"
+        });
+    }
+    if (max !== null && max < 0) {
+        return res.status(400).json({
+            success: false,
+            error: "Maximum price must be a positive number"
+        });
+    }
+    // Advanced filters
+    const categoryId = String(req.body.category_id || "").trim() || null;
+    const categoryName = String(req.body.category_name || "").trim() || null;
+    const sellerUsername = String(req.body.seller_username || "").trim() || null;
+    const sellerInclude = req.body.seller_include === "1" ? 1 : 0;
+    const condition = String(req.body.condition_filter || "").trim() || null;
+    const location = String(req.body.location_filter || "").trim() || null;
+    const shipping = String(req.body.shipping_filter || "").trim() || null;
+    // Handle exclude sellers - parse JSON array or create from comma-separated string
+    let excludeSellers = '[]';
+    if (req.body.exclude_sellers) {
+        try {
+            // Try to parse as JSON first
+            const parsed = JSON.parse(req.body.exclude_sellers);
+            if (Array.isArray(parsed)) {
+                excludeSellers = JSON.stringify(parsed.filter(s => s && typeof s === 'string').map(s => s.trim()).filter(s => s));
+            }
+        }
+        catch {
+            // If not JSON, treat as comma-separated string
+            const sellers = String(req.body.exclude_sellers).split(',').map(s => s.trim()).filter(s => s);
+            excludeSellers = JSON.stringify(sellers);
+        }
+    }
+    // Handle include/exclude terms
+    const includeTerms = String(req.body.include_terms || "").trim() || null;
+    const excludeTerms = String(req.body.exclude_terms || "").trim() || null;
+    const matchMode = String(req.body.match_mode || "ALL").trim();
+    // Check if user is trying to set advanced filters
+    const hasAdvancedFilters = categoryId || sellerUsername || condition || location || shipping || excludeSellers !== '[]' || includeTerms || excludeTerms;
+    if (hasAdvancedFilters) {
+        // Check if user has premium or admin access
+        const user = getUserById(req.user.id);
+        if (!user || (user.role !== 'premium' && user.role !== 'admin')) {
+            console.log("Non-premium user attempted to set advanced filters:", req.user.id);
+            return res.status(403).json({
+                success: false,
+                error: "Advanced filters are only available for Premium and Admin users",
+                upgradeRequired: true
+            });
+        }
+    }
+    console.log("API: Advanced filters:", {
+        categoryId, categoryName, sellerUsername, sellerInclude, condition, location, shipping, excludeSellers, includeTerms, excludeTerms, matchMode
+    });
+    try {
+        const updates = [];
+        const values = [];
+        // Basic fields
+        updates.push('term = ?');
+        values.push(String(req.body.term || "").trim());
+        updates.push('min_price = ?');
+        values.push(min);
+        updates.push('max_price = ?');
+        values.push(max);
+        updates.push('listing_format = ?');
+        values.push(fmt);
+        // Check which columns exist in the keywords table for dynamic updates
+        const tableInfo = db.prepare("PRAGMA table_info(keywords)").all();
+        const existingColumns = tableInfo.map(col => col.name);
+        // Advanced filter fields
+        if (existingColumns.includes('category_id')) {
+            updates.push('category_id = ?');
+            values.push(categoryId);
+        }
+        if (existingColumns.includes('category_name')) {
+            updates.push('category_name = ?');
+            values.push(categoryName);
+        }
+        if (existingColumns.includes('seller_username')) {
+            updates.push('seller_username = ?');
+            values.push(sellerUsername);
+        }
+        if (existingColumns.includes('seller_include')) {
+            updates.push('seller_include = ?');
+            values.push(sellerInclude);
+        }
+        if (existingColumns.includes('condition_filter')) {
+            updates.push('condition_filter = ?');
+            values.push(condition);
+        }
+        if (existingColumns.includes('location_filter')) {
+            updates.push('location_filter = ?');
+            values.push(location);
+        }
+        if (existingColumns.includes('shipping_filter')) {
+            updates.push('shipping_filter = ?');
+            values.push(shipping);
+        }
+        if (existingColumns.includes('exclude_sellers')) {
+            updates.push('exclude_sellers = ?');
+            values.push(excludeSellers);
+        }
+        if (existingColumns.includes('include_terms')) {
+            updates.push('include_terms = ?');
+            values.push(includeTerms);
+        }
+        if (existingColumns.includes('exclude_terms')) {
+            updates.push('exclude_terms = ?');
+            values.push(excludeTerms);
+        }
+        if (existingColumns.includes('match_mode')) {
+            updates.push('match_mode = ?');
+            values.push(matchMode);
+        }
+        if (existingColumns.includes('updated_at')) {
+            updates.push('updated_at = datetime(\'now\')');
+        }
+        if (updates.length === 0) {
+            throw new Error('No columns available to update');
+        }
+        // Use different WHERE clause for admin users vs regular users
+        if (user && user.role === 'admin') {
+            // Admin can update any keyword
+            values.push(id);
+            db.prepare(`UPDATE keywords SET ${updates.join(', ')} WHERE id = ?`).run(...values);
+        }
+        else {
+            // Regular users can only update their own keywords
+            values.push(id, req.user.id);
+            db.prepare(`UPDATE keywords SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`).run(...values);
+        }
+        console.log("API: Keyword updated successfully");
+        res.json({ success: true, message: "Keyword updated successfully" });
+    }
+    catch (e) {
+        console.error("API: Update keyword failed:", e.message);
+        return res.status(500).json({ success: false, error: "Failed to update keyword" });
+    }
+});
+// Server-Sent Events for live alert updates
+const alertSubscribers = new Map();
+// Add new alert subscriber
+function addAlertSubscriber(userId, res) {
+    if (!alertSubscribers.has(userId)) {
+        alertSubscribers.set(userId, new Set());
+    }
+    alertSubscribers.get(userId).add(res);
+    // Remove subscriber when connection closes
+    res.on('close', () => {
+        const subscribers = alertSubscribers.get(userId);
+        if (subscribers) {
+            subscribers.delete(res);
+            if (subscribers.size === 0) {
+                alertSubscribers.delete(userId);
+            }
+        }
+    });
+}
+// Broadcast new alert to subscribers
+export function broadcastNewAlert(userId, alert) {
+    const subscribers = alertSubscribers.get(userId);
+    if (subscribers) {
+        const message = `data: ${JSON.stringify(alert)}\n\n`;
+        subscribers.forEach(res => {
+            try {
+                res.write(message);
+            }
+            catch (error) {
+                // Remove broken connections
+                subscribers.delete(res);
+            }
+        });
+    }
+}
+// SSE endpoint for live alert updates
+app.get('/api/alerts/live', requireAuth, (req, res) => {
+    const userId = req.user.id;
+    // Set SSE headers
+    res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'Cache-Control'
+    });
+    // Send initial connection message
+    res.write('data: {"type": "connected"}\n\n');
+    // Add to subscribers
+    addAlertSubscriber(userId, res);
+    // Keep connection alive with periodic ping
+    const pingInterval = setInterval(() => {
+        try {
+            res.write('data: {"type": "ping"}\n\n');
+        }
+        catch (error) {
+            clearInterval(pingInterval);
+        }
+    }, 30000); // Ping every 30 seconds
+    // Clean up on close
+    res.on('close', () => {
+        clearInterval(pingInterval);
+    });
+});
+// API endpoint to clear user's alerts
+app.delete("/api/alerts/clear", requireAuth, (req, res) => {
+    try {
+        const userId = req.user.id;
+        // Mark user's alerts as cleared from feed (but keep them in logs)
+        const result = db.prepare("UPDATE alerts_log SET feed_cleared = 1 WHERE user_id = ? AND (feed_cleared IS NULL OR feed_cleared = 0)").run(userId);
+        res.json({
+            success: true,
+            message: `Cleared ${result.changes} alerts from feed`,
+            clearedCount: result.changes
+        });
+    }
+    catch (error) {
+        console.error('Error clearing alerts:', error);
+        res.status(500).json({ success: false, error: 'Failed to clear alerts' });
     }
 });
 // User's active sniper searches - NEW REDESIGNED SYSTEM

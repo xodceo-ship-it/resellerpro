@@ -3449,6 +3449,394 @@
       color: var(--txt);
       font-weight: 600;
     }
+    
+    /* Alert Feed Section */
+    .alert-feed-section {
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .alert-feed-header {
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background-color 0.2s;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .alert-feed-header:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .alert-feed-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .alert-feed-icon {
+      font-size: 18px;
+    }
+    
+    .alert-feed-title h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .alert-count {
+      background: var(--primary);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 20px;
+      text-align: center;
+    }
+    
+    .alert-feed-toggle {
+      color: var(--txt-secondary);
+      transition: transform 0.2s;
+    }
+    
+    .alert-feed-content {
+      padding: 0;
+    }
+    
+    .alert-feed-loading {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--txt-secondary);
+    }
+    
+    .loading-spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top: 2px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .alert-feed-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .alert-item {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.2s;
+    }
+    
+    .alert-item:hover {
+      background: var(--surface-elevated);
+    }
+    
+    .alert-item:last-child {
+      border-bottom: none;
+    }
+    
+    .alert-item-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    
+    .alert-item-title {
+      font-weight: 600;
+      color: var(--txt);
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+      flex: 1;
+      margin-right: 12px;
+    }
+    
+    .alert-item-price {
+      background: var(--success);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    
+    .alert-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--txt-secondary);
+    }
+    
+    .alert-item-keyword {
+      background: var(--surface-elevated);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--txt-secondary);
+    }
+    
+    .alert-item-time {
+      font-size: 11px;
+      color: var(--txt-muted);
+    }
+    
+    .alert-item-description {
+      font-size: 13px;
+      color: var(--txt-secondary);
+      line-height: 1.4;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .alert-item-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .alert-item-link {
+      background: var(--primary);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+    
+    .alert-item-link:hover {
+      background: var(--primary-hover);
+      color: white;
+    }
+    
+    .alert-feed-empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--txt-secondary);
+    }
+    
+    .alert-feed-empty .empty-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+    
+    .alert-feed-empty p {
+      margin: 0;
+      font-size: 14px;
+    }
+    
+    .alert-feed-actions {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    
+    /* Mobile responsive for alert feed */
+    @media (max-width: 768px) {
+      .alert-feed-header {
+        padding: 16px;
+      }
+      
+      .alert-item {
+        padding: 16px;
+      }
+      
+      .alert-item-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      
+      .alert-item-title {
+        margin-right: 0;
+      }
+      
+      .alert-item-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      
+      .alert-item-actions {
+        flex-direction: column;
+      }
+      
+      .alert-item-link {
+        text-align: center;
+      }
+      
+      .alert-feed-actions {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .alert-feed-actions .btn {
+        width: 100%;
+      }
+    }
+    
+    /* Clear Feed Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    
+    .modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 400px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: scale(0.9);
+      transition: transform 0.3s ease;
+    }
+    
+    .modal.show .modal-content {
+      transform: scale(1);
+    }
+    
+    .modal-header {
+      padding: 20px 20px 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+    
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--txt);
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--txt-secondary);
+      cursor: pointer;
+      font-size: 24px;
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    
+    .modal-close:hover {
+      background: var(--border);
+      color: var(--txt);
+    }
+    
+    .modal-body {
+      padding: 20px;
+      text-align: center;
+    }
+    
+    .modal-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+    
+    .modal-message {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt);
+      margin: 0 0 12px 0;
+      line-height: 1.4;
+    }
+    
+    .modal-detail {
+      font-size: 14px;
+      color: var(--txt-secondary);
+      margin: 0;
+      line-height: 1.5;
+    }
+    
+    .modal-footer {
+      padding: 0 20px 20px 20px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-footer .btn {
+      min-width: 100px;
+    }
+    
+    /* Mobile responsive for modal */
+    @media (max-width: 768px) {
+      .modal-content {
+        width: 95%;
+        margin: 20px;
+      }
+      
+      .modal-header {
+        padding: 16px 16px 0 16px;
+        padding-bottom: 12px;
+      }
+      
+      .modal-body {
+        padding: 16px;
+      }
+      
+      .modal-footer {
+        padding: 0 16px 16px 16px;
+        flex-direction: column;
+      }
+      
+      .modal-footer .btn {
+        width: 100%;
+        min-width: auto;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3531,6 +3919,41 @@
             <input type="hidden" name="category_name" id="selectedCategoryName" />
           </div>
         </form>
+      </div>
+
+      <!-- Alert Feed Section -->
+      <div class="alert-feed-section">
+        <div class="alert-feed-header" onclick="toggleAlertFeed()">
+          <div class="alert-feed-title">
+            <span class="alert-feed-icon">🔔</span>
+            <h3>Recent Alerts</h3>
+            <span class="alert-count" id="alertCount">0</span>
+          </div>
+          <div class="alert-feed-toggle">
+            <span class="toggle-icon" id="alertFeedToggle">▼</span>
+          </div>
+        </div>
+        <div class="alert-feed-content" id="alertFeedContent" style="display: none;">
+          <div class="alert-feed-loading" id="alertFeedLoading" style="display: none;">
+            <div class="loading-spinner"></div>
+            <span>Loading alerts...</span>
+          </div>
+          <div class="alert-feed-list" id="alertFeedList">
+            <!-- Alerts will be populated by JavaScript -->
+          </div>
+          <div class="alert-feed-empty" id="alertFeedEmpty" style="display: none;">
+            <div class="empty-icon">📭</div>
+            <p>No alerts yet. Start adding keywords to see alerts here!</p>
+          </div>
+          <div class="alert-feed-actions">
+            <button class="btn btn-secondary" onclick="loadMoreAlerts()" id="loadMoreBtn" style="display: none;">
+              Load More
+            </button>
+            <button class="btn btn-danger" onclick="clearAllAlerts()" id="clearAlertsBtn" style="display: none;">
+              🗑️ Clear Feed
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Keywords Table -->
@@ -6037,6 +6460,324 @@
     // Initialize category suggestions
     keywordsManager.initializeCategorySuggestions();
     
+    // Alert Feed functionality
+    class AlertFeedManager {
+      constructor() {
+        this.alerts = [];
+        this.currentOffset = 0;
+        this.limit = 20;
+        this.isLoading = false;
+        this.isExpanded = false;
+        this.init();
+      }
+      
+      init() {
+        this.loadAlertCount();
+        this.setupEventListeners();
+      }
+      
+      setupEventListeners() {
+        // Auto-load alerts when page loads
+        this.loadAlerts();
+      }
+      
+      async loadAlertCount() {
+        try {
+          const response = await fetch('/api/alerts/feed?limit=1');
+          const data = await response.json();
+          
+          if (data.success) {
+            const countElement = document.getElementById('alertCount');
+            if (countElement) {
+              countElement.textContent = data.pagination.total;
+            }
+          }
+        } catch (error) {
+          console.error('Error loading alert count:', error);
+        }
+      }
+      
+      async loadAlerts(loadMore = false) {
+        if (this.isLoading) return;
+        
+        this.isLoading = true;
+        const loadingElement = document.getElementById('alertFeedLoading');
+        const listElement = document.getElementById('alertFeedList');
+        const emptyElement = document.getElementById('alertFeedEmpty');
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        const clearBtn = document.getElementById('clearAlertsBtn');
+        
+        if (!loadMore) {
+          this.currentOffset = 0;
+          this.alerts = [];
+          if (loadingElement) loadingElement.style.display = 'flex';
+          if (listElement) listElement.innerHTML = '';
+          if (emptyElement) emptyElement.style.display = 'none';
+          if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+          if (clearBtn) clearBtn.style.display = 'none';
+        }
+        
+        try {
+          const response = await fetch(`/api/alerts/feed?limit=${this.limit}&offset=${this.currentOffset}`);
+          const data = await response.json();
+          
+          if (data.success) {
+            if (!loadMore) {
+              this.alerts = data.alerts;
+            } else {
+              this.alerts = [...this.alerts, ...data.alerts];
+            }
+            
+            this.currentOffset += data.alerts.length;
+            
+            this.renderAlerts();
+            
+            // Show/hide load more button
+            if (loadMoreBtn) {
+              loadMoreBtn.style.display = data.pagination.hasMore ? 'block' : 'none';
+            }
+            
+            // Show/hide clear button
+            if (clearBtn) {
+              clearBtn.style.display = this.alerts.length > 0 ? 'block' : 'none';
+            }
+            
+            // Show empty state if no alerts
+            if (this.alerts.length === 0 && emptyElement) {
+              emptyElement.style.display = 'block';
+            }
+          }
+        } catch (error) {
+          console.error('Error loading alerts:', error);
+        } finally {
+          this.isLoading = false;
+          if (loadingElement) loadingElement.style.display = 'none';
+        }
+      }
+      
+      async clearAllAlerts() {
+        // Show modal instead of browser confirm
+        showClearFeedModal();
+      }
+      
+      showClearFeedModal() {
+        const modal = document.getElementById('clearFeedModal');
+        if (modal) {
+          modal.style.display = 'flex';
+          // Trigger animation
+          setTimeout(() => modal.classList.add('show'), 10);
+          
+          // Add keyboard listener for ESC key
+          document.addEventListener('keydown', this.handleModalKeydown);
+        }
+      }
+      
+      hideClearFeedModal() {
+        const modal = document.getElementById('clearFeedModal');
+        if (modal) {
+          modal.classList.remove('show');
+          // Hide after animation
+          setTimeout(() => modal.style.display = 'none', 300);
+          
+          // Remove keyboard listener
+          document.removeEventListener('keydown', this.handleModalKeydown);
+        }
+      }
+      
+      handleModalKeydown = (event) => {
+        if (event.key === 'Escape') {
+          this.hideClearFeedModal();
+        }
+      }
+      
+      async confirmClearFeed() {
+        // Hide modal first
+        this.hideClearFeedModal();
+        
+        try {
+          const response = await fetch('/api/alerts/clear', {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+          
+          const data = await response.json();
+          
+          if (data.success) {
+            // Clear the alerts array and reset UI
+            this.alerts = [];
+            this.currentOffset = 0;
+            
+            // Update UI
+            const listElement = document.getElementById('alertFeedList');
+            const emptyElement = document.getElementById('alertFeedEmpty');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            const clearBtn = document.getElementById('clearAlertsBtn');
+            const countElement = document.getElementById('alertCount');
+            
+            if (listElement) listElement.innerHTML = '';
+            if (emptyElement) emptyElement.style.display = 'block';
+            if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+            if (clearBtn) clearBtn.style.display = 'none';
+            if (countElement) countElement.textContent = '0';
+            
+            // Show success message
+            this.showNotification(`Successfully cleared ${data.clearedCount} alerts from feed`, 'success');
+          } else {
+            this.showNotification('Failed to clear alerts: ' + (data.error || 'Unknown error'), 'error');
+          }
+        } catch (error) {
+          console.error('Error clearing alerts:', error);
+          this.showNotification('Failed to clear alerts: ' + error.message, 'error');
+        }
+      }
+      
+      showNotification(message, type = 'info') {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+          <div class="notification-header">
+            <h4 class="notification-title">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'} ${message}</h4>
+            <button class="notification-close" onclick="this.parentElement.parentElement.remove()">×</button>
+          </div>
+        `;
+        
+        // Add to notification container
+        let container = document.querySelector('.notification-container');
+        if (!container) {
+          container = document.createElement('div');
+          container.className = 'notification-container';
+          document.body.appendChild(container);
+        }
+        
+        container.appendChild(notification);
+        
+        // Show notification
+        setTimeout(() => notification.classList.add('show'), 100);
+        
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+          if (notification.parentElement) {
+            notification.remove();
+          }
+        }, 5000);
+      }
+      
+      renderAlerts() {
+        const listElement = document.getElementById('alertFeedList');
+        if (!listElement) return;
+        
+        if (this.alerts.length === 0) {
+          listElement.innerHTML = '';
+          return;
+        }
+        
+        listElement.innerHTML = this.alerts.map(alert => `
+          <div class="alert-item">
+            <div class="alert-item-header">
+              <h4 class="alert-item-title">${this.escapeHtml(alert.title)}</h4>
+              ${alert.price.value ? `<div class="alert-item-price">${alert.price.currency} ${alert.price.value}</div>` : ''}
+            </div>
+            <div class="alert-item-meta">
+              <span class="alert-item-keyword">${this.escapeHtml(alert.keyword)}</span>
+              <span class="alert-item-time">${this.formatTime(alert.sentAt)}</span>
+            </div>
+            ${alert.description ? `<div class="alert-item-description">${this.escapeHtml(alert.description)}</div>` : ''}
+            <div class="alert-item-actions">
+              <a href="${alert.url}" target="_blank" class="alert-item-link">View on eBay</a>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+      
+      formatTime(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        const diffDays = Math.floor(diffMs / 86400000);
+        
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins}m ago`;
+        if (diffHours < 24) return `${diffHours}h ago`;
+        if (diffDays < 7) return `${diffDays}d ago`;
+        
+        return date.toLocaleDateString();
+      }
+    }
+    
+    // Global functions for alert feed
+    function toggleAlertFeed() {
+      const content = document.getElementById('alertFeedContent');
+      const toggle = document.getElementById('alertFeedToggle');
+      
+      if (!content || !toggle) return;
+      
+      const isExpanded = content.style.display !== 'none';
+      
+      if (isExpanded) {
+        content.style.display = 'none';
+        toggle.textContent = '▼';
+      } else {
+        content.style.display = 'block';
+        toggle.textContent = '▲';
+        
+        // Load alerts if not already loaded
+        if (alertFeedManager && alertFeedManager.alerts.length === 0) {
+          alertFeedManager.loadAlerts();
+        }
+      }
+    }
+    
+    function loadMoreAlerts() {
+      if (alertFeedManager) {
+        alertFeedManager.loadAlerts(true);
+      }
+    }
+    
+    function clearAllAlerts() {
+      if (alertFeedManager) {
+        alertFeedManager.clearAllAlerts();
+      }
+    }
+    
+    function showClearFeedModal() {
+      if (alertFeedManager) {
+        alertFeedManager.showClearFeedModal();
+      }
+    }
+    
+    function closeClearFeedModal() {
+      if (alertFeedManager) {
+        alertFeedManager.hideClearFeedModal();
+      }
+    }
+    
+    function confirmClearFeed() {
+      if (alertFeedManager) {
+        alertFeedManager.confirmClearFeed();
+      }
+    }
+    
+    function handleModalBackdropClick(event) {
+      // Only close if clicking on the backdrop (not the modal content)
+      if (event.target === event.currentTarget) {
+        closeClearFeedModal();
+      }
+    }
+    
+    // Initialize alert feed manager
+    const alertFeedManager = new AlertFeedManager();
+    
     // Add form submission debugging
     const addKeywordForm = document.getElementById('addKeywordForm');
     if (addKeywordForm) {
@@ -6109,5 +6850,28 @@
     updateStatus();
     setInterval(updateStatus, 30000);
   </script>
+
+  <!-- Clear Feed Confirmation Modal -->
+  <div id="clearFeedModal" class="modal" style="display: none;" onclick="handleModalBackdropClick(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">🗑️ Clear Alert Feed</h3>
+        <button class="modal-close" onclick="closeClearFeedModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-icon">⚠️</div>
+        <p class="modal-message">
+          Are you sure you want to clear all alerts from the feed?
+        </p>
+        <p class="modal-detail">
+          This will hide them from the feed but keep them in the logs page for your records.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeClearFeedModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmClearFeed()">Clear Feed</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

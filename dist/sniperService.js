@@ -1,5 +1,5 @@
 import cron from 'node-cron';
-import { searchNewlyListedWithRotation } from './ebayClientWithRotation.js';
+import { searchNewlyListedWithRotation, getItemDetailsWithRotation } from './ebayClientWithRotation.js';
 import { sendTelegram, sendTelegramPhoto } from './notifier.js';
 import db from './db.js';
 import * as premiumFeatures from './premiumFeatures.js';
@@ -518,9 +518,39 @@ class SniperService {
                 VALUES (?, ?, datetime('now'))
               `).run(search.userId, item.itemId);
                             console.log(`🚨 NEW LISTING FOUND: ${item.title} - ${item.price?.value} ${item.price?.currency}`);
+                            // Debug: Log available image fields
+                            console.log(`🔍 Image fields - imageUrl: ${item.imageUrl}, thumbnailUrl: ${item.thumbnailUrl}`);
+                            console.log(`🔍 Full item object keys:`, Object.keys(item));
+                            console.log(`🔍 Raw item data:`, JSON.stringify(item, null, 2));
+                            // Try to get item details with images if not available in search results
+                            let imageUrl = item.imageUrl || item.thumbnailUrl;
+                            if (!imageUrl) {
+                                try {
+                                    console.log(`🔍 No image in search results, fetching item details for ${item.itemId}`);
+                                    const itemDetails = await getItemDetailsWithRotation(item.itemId, {
+                                        environment: process.env.EBAY_ENV || 'PROD',
+                                        user_id: search.userId,
+                                        keyword_term: keyword.term
+                                    });
+                                    // Check if item details has image information
+                                    if (itemDetails.image?.imageUrl) {
+                                        imageUrl = itemDetails.image.imageUrl;
+                                        console.log(`✅ Found image in item details: ${imageUrl}`);
+                                    }
+                                    else if (itemDetails.thumbnailImages?.[0]?.imageUrl) {
+                                        imageUrl = itemDetails.thumbnailImages[0].imageUrl;
+                                        console.log(`✅ Found thumbnail in item details: ${imageUrl}`);
+                                    }
+                                    else {
+                                        console.log(`❌ No image found in item details either`);
+                                    }
+                                }
+                                catch (detailError) {
+                                    console.log(`❌ Failed to fetch item details: ${detailError.message}`);
+                                }
+                            }
                             // Send Telegram alert with image if available
                             const alertMessage = this.formatAlertMessage(item, keyword);
-                            const imageUrl = item.imageUrl || item.thumbnailUrl;
                             await this.sleep(config.telegramDelay);
                             // Check again after telegram delay
                             if (!this.activeSearches.has(searchId)) {
@@ -545,13 +575,40 @@ class SniperService {
                             else {
                                 console.error(`❌ Failed to send alert: ${telegramResult.description}`);
                             }
-                            // Log the alert with user_id
-                            db.prepare(`
+                            // Log the alert with user_id and image_url
+                            const alertResult = db.prepare(`
                 INSERT INTO alerts_log (
                   keyword_id, item_id, title, description, price_value, 
-                  price_currency, listing_format, url, sent_at, user_id
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?)
-              `).run(keyword.id, item.itemId, item.title, item.shortDescription || '', item.price?.value || '', item.price?.currency || '', item.buyingOptions?.[0]?.type || '', item.itemWebUrl || '', keyword.user_id);
+                  price_currency, listing_format, url, sent_at, user_id, image_url
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, ?)
+              `).run(keyword.id, item.itemId, item.title, item.shortDescription || '', item.price?.value || '', item.price?.currency || '', item.buyingOptions?.[0]?.type || '', item.itemWebUrl || '', keyword.user_id, imageUrl || null);
+                            // Broadcast new alert to live subscribers
+                            try {
+                                const newAlert = {
+                                    id: alertResult.lastInsertRowid,
+                                    itemId: item.itemId,
+                                    title: item.title,
+                                    description: item.shortDescription || '',
+                                    price: {
+                                        value: item.price?.value || '',
+                                        currency: item.price?.currency || ''
+                                    },
+                                    listingFormat: item.buyingOptions?.[0]?.type || '',
+                                    url: item.itemWebUrl || '',
+                                    sentAt: new Date().toISOString(),
+                                    keyword: keyword.term,
+                                    imageUrl: imageUrl || null
+                                };
+                                // Import the broadcast function dynamically to avoid circular imports
+                                const { broadcastNewAlert } = await import('./server.js');
+                                broadcastNewAlert(keyword.user_id, {
+                                    type: 'new_alert',
+                                    alert: newAlert
+                                });
+                            }
+                            catch (broadcastError) {
+                                console.log('Failed to broadcast alert:', broadcastError.message);
+                            }
                             // Wait between alerts to avoid spam
                             if (alertsSent < items.length) {
                                 await this.sleep(config.alertDelay);
