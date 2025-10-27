@@ -8,12 +8,21 @@
     </div>
 
     <div class="user-dropdown" id="userDropdown">
-      <!-- Signed in as (dark header) -->
-      <div style="background:#1b1f27; padding:10px; border-bottom:1px solid #2a2f3a; font-size:13px; color:#9aa4b2;">
-        Signed in as<br/>
-        <b style="color:#fff;"><%= (user && user.username) || '—' %></b>
-        <div class="pill <%= (user && user.role === 'admin') ? 'role-admin' : (user && user.role === 'premium') ? 'role-prem' : 'role-std' %>" style="margin-top:6px; display:inline-block;">
-          <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+      <!-- User Info Header -->
+      <div class="user-info-header">
+        <div class="user-info-content">
+          <div class="user-avatar-small">
+            <%= (user && user.username) ? user.username.charAt(0).toUpperCase() : "U" %>
+          </div>
+          <div class="user-details">
+            <div class="user-name"><%= (user && user.username) || 'User' %></div>
+            <div class="user-email"><%= (user && user.email) || '—' %></div>
+            <div class="user-role-badge">
+              <span class="role-badge <%= (user && user.role === 'admin') ? 'admin' : (user && user.role === 'premium') ? 'premium' : 'standard' %>">
+                <%= (user && user.role === 'admin') ? 'Admin' : (user && user.role === 'premium') ? 'Premium' : 'Standard' %>
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -119,6 +128,89 @@
   .dropdown-sep {
     border-top: 1px solid #273042; 
     margin: 8px 0;
+  }
+
+  /* User Info Header Styles */
+  .user-info-header {
+    background: linear-gradient(135deg, #1b1f27, #2a2f3a);
+    padding: 16px;
+    border-bottom: 1px solid #273042;
+  }
+
+  .user-info-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .user-avatar-small {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2a6bf3, #1e40af);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(42, 107, 243, 0.3);
+  }
+
+  .user-details {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .user-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .user-email {
+    font-size: 12px;
+    color: #9aa4b2;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .user-role-badge {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Role badge styles for pill system */
+  .role-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .role-badge.admin {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+  }
+
+  .role-badge.premium {
+    background: linear-gradient(135deg, #feca57, #ff9ff3);
+    color: #333;
+  }
+
+  .role-badge.standard {
+    background: #273042;
+    color: #9aa4b2;
   }
 
   /* Mobile optimizations */
