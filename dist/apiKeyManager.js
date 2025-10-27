@@ -44,7 +44,7 @@ export function createApiKey(data) {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
     const result = stmt.run(data.name, data.client_id, data.client_secret, data.environment, data.priority || 0, data.daily_calls_limit || 5000, data.notes || null, data.is_active !== false ? 1 : 0);
-    return getApiKeyById(result.lastInsertRowid);
+    return getApiKeyById(Number(result.lastInsertRowid));
 }
 /**
  * Update an API key

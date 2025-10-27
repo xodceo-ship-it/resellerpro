@@ -103,7 +103,7 @@ export function createApiKey(data: {
     data.is_active !== false ? 1 : 0
   );
   
-  return getApiKeyById(result.lastInsertRowid as number)!;
+  return getApiKeyById(Number(result.lastInsertRowid))!;
 }
 
 /**
