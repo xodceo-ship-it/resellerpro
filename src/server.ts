@@ -1840,7 +1840,7 @@ app.post("/keywords", requireAuth, async (req: any, res) => {
       try {
         const sniperService = (await import('./sniperService.js')).default;
         const cronSchedule = '*/2 * * * *'; // Default schedule
-        const keywordId = result.lastInsertRowid;
+        const keywordId = Number(result.lastInsertRowid);
         const startResult = await sniperService.startSniperSearch(req.user.id, [keywordId], cronSchedule);
         if (startResult.success) {
           console.log(`🚀 Auto-started keyword "${term}" (ID: ${keywordId}) for user ${req.user.id}`);
@@ -1859,7 +1859,7 @@ app.post("/keywords", requireAuth, async (req: any, res) => {
       try {
         const sniperService = (await import('./sniperService.js')).default;
         const cronSchedule = '*/2 * * * *'; // Default schedule
-        const keywordId = result.lastInsertRowid;
+        const keywordId = Number(result.lastInsertRowid);
         const startResult = await sniperService.startSniperSearch(req.user.id, [keywordId], cronSchedule);
         if (startResult.success) {
           console.log(`🚀 Auto-started keyword "${term}" (ID: ${keywordId}) for user ${req.user.id}`);
@@ -2656,7 +2656,7 @@ app.post("/admin/keywords/:userId", requireAdmin, async (req: any, res) => {
       VALUES (${placeholders})
     `).run(...values);
 
-    res.json({ success: true, message: "Keyword created successfully", id: result.lastInsertRowid });
+    res.json({ success: true, message: "Keyword created successfully", id: Number(result.lastInsertRowid) });
   } catch (error: any) {
     console.error("Error creating keyword:", error);
     console.error("Request body:", req.body);
@@ -5661,7 +5661,7 @@ app.post("/admin/notifications", requireAdmin, (req: any, res) => {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `).run(title, content, type, pagesJson, priority || 'normal', is_dismissible === 'true' ? 1 : 0, start_date || null, end_date || null);
     
-    res.json({ success: true, id: result.lastInsertRowid });
+    res.json({ success: true, id: Number(result.lastInsertRowid) });
   } catch (error) {
     console.error('Error creating notification:', error);
     res.status(500).json({ success: false, error: 'Failed to create notification' });

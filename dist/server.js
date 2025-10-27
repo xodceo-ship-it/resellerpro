@@ -1079,7 +1079,7 @@ app.get("/api/alerts/feed", requireAuth, (req, res) => {
     }
 });
 // API endpoint for updating keywords (for advanced search)
-app.put("/api/keywords/:id", requireAuth, (req, res) => {
+app.put("/api/keywords/:id", requireAuth, async (req, res) => {
     const id = Number(req.params.id);
     // Check if user owns the keyword or is an admin
     const user = getUserById(req.user.id);
@@ -1664,7 +1664,7 @@ app.get("/user/sniper-status.json", requireAuth, async (req, res) => {
         res.status(500).json({ success: false, error: 'Failed to fetch sniper status' });
     }
 });
-app.post("/keywords", requireAuth, (req, res) => {
+app.post("/keywords", requireAuth, async (req, res) => {
     const term = (req.body.term || "").trim();
     // Debug logging to see what data we're receiving
     console.log("Creating keyword with data:", {
@@ -1713,7 +1713,7 @@ app.post("/keywords", requireAuth, (req, res) => {
             try {
                 const sniperService = (await import('./sniperService.js')).default;
                 const cronSchedule = '*/2 * * * *'; // Default schedule
-                const keywordId = result.lastInsertRowid;
+                const keywordId = Number(result.lastInsertRowid);
                 const startResult = await sniperService.startSniperSearch(req.user.id, [keywordId], cronSchedule);
                 if (startResult.success) {
                     console.log(`🚀 Auto-started keyword "${term}" (ID: ${keywordId}) for user ${req.user.id}`);
@@ -1734,7 +1734,7 @@ app.post("/keywords", requireAuth, (req, res) => {
             try {
                 const sniperService = (await import('./sniperService.js')).default;
                 const cronSchedule = '*/2 * * * *'; // Default schedule
-                const keywordId = result.lastInsertRowid;
+                const keywordId = Number(result.lastInsertRowid);
                 const startResult = await sniperService.startSniperSearch(req.user.id, [keywordId], cronSchedule);
                 if (startResult.success) {
                     console.log(`🚀 Auto-started keyword "${term}" (ID: ${keywordId}) for user ${req.user.id}`);
@@ -1757,7 +1757,7 @@ app.post("/keywords", requireAuth, (req, res) => {
     }
     res.redirect("/keywords");
 });
-app.post("/keywords/:id/update", requireAuth, (req, res) => {
+app.post("/keywords/:id/update", requireAuth, async (req, res) => {
     const id = Number(req.params.id);
     // Check if user owns the keyword or is an admin
     const user = getUserById(req.user.id);
@@ -2477,7 +2477,7 @@ app.post("/admin/keywords/:userId", requireAdmin, async (req, res) => {
       INSERT INTO keywords (${columns.join(', ')})
       VALUES (${placeholders})
     `).run(...values);
-        res.json({ success: true, message: "Keyword created successfully", id: result.lastInsertRowid });
+        res.json({ success: true, message: "Keyword created successfully", id: Number(result.lastInsertRowid) });
     }
     catch (error) {
         console.error("Error creating keyword:", error);
@@ -5137,7 +5137,7 @@ app.post("/admin/notifications", requireAdmin, (req, res) => {
       INSERT INTO notifications (title, content, type, pages, priority, is_dismissible, start_date, end_date)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `).run(title, content, type, pagesJson, priority || 'normal', is_dismissible === 'true' ? 1 : 0, start_date || null, end_date || null);
-        res.json({ success: true, id: result.lastInsertRowid });
+        res.json({ success: true, id: Number(result.lastInsertRowid) });
     }
     catch (error) {
         console.error('Error creating notification:', error);

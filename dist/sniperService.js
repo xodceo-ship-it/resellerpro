@@ -585,7 +585,7 @@ class SniperService {
                             // Broadcast new alert to live subscribers
                             try {
                                 const newAlert = {
-                                    id: alertResult.lastInsertRowid,
+                                    id: Number(alertResult.lastInsertRowid),
                                     itemId: item.itemId,
                                     title: item.title,
                                     description: item.shortDescription || '',
