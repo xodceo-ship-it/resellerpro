@@ -1315,7 +1315,7 @@ function addAlertSubscriber(userId: number, res: Response) {
   alertSubscribers.get(userId)!.add(res);
   
   // Remove subscriber when connection closes
-  res.on('close', () => {
+  (res as any).on('close', () => {
     const subscribers = alertSubscribers.get(userId);
     if (subscribers) {
       subscribers.delete(res);
@@ -1333,7 +1333,7 @@ export function broadcastNewAlert(userId: number, alert: any) {
     const message = `data: ${JSON.stringify(alert)}\n\n`;
     subscribers.forEach(res => {
       try {
-        res.write(message);
+        (res as any).write(message);
       } catch (error) {
         // Remove broken connections
         subscribers.delete(res);
@@ -1356,10 +1356,10 @@ app.get('/api/alerts/live', requireAuth, (req: any, res) => {
   });
   
   // Send initial connection message
-  res.write('data: {"type": "connected"}\n\n');
+  (res as any).write('data: {"type": "connected"}\n\n');
   
   // Add to subscribers
-  addAlertSubscriber(userId, res);
+  addAlertSubscriber(userId, res as any);
   
   // Keep connection alive with periodic ping
   const pingInterval = setInterval(() => {

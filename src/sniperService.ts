@@ -681,7 +681,7 @@ class SniperService {
                     console.log(`❌ No image found in item details either`);
                   }
                 } catch (detailError) {
-                  console.log(`❌ Failed to fetch item details: ${detailError.message}`);
+                  console.log(`❌ Failed to fetch item details: ${(detailError as Error).message}`);
                 }
               }
 
@@ -767,7 +767,7 @@ class SniperService {
                   alert: newAlert
                 });
               } catch (broadcastError) {
-                console.log('Failed to broadcast alert:', broadcastError.message);
+                console.log('Failed to broadcast alert:', (broadcastError as Error).message);
               }
 
               // Wait between alerts to avoid spam

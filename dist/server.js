@@ -1117,7 +1117,7 @@ app.put("/api/keywords/:id", requireAuth, (req, res) => {
     const shipping = String(req.body.shipping_filter || "").trim() || null;
     // Handle exclude sellers - parse JSON array or create from comma-separated string
     let excludeSellers = '[]';
-    if (req.body.exclude_sellers) {
+    if (req.body.exclude_sellers && req.body.exclude_sellers.trim()) {
         try {
             // Try to parse as JSON first
             const parsed = JSON.parse(req.body.exclude_sellers);
@@ -1757,7 +1757,7 @@ app.post("/keywords/:id/update", requireAuth, (req, res) => {
     const shipping = String(req.body.shipping_filter || "").trim() || null;
     // Handle exclude sellers - parse JSON array or create from comma-separated string
     let excludeSellers = '[]';
-    if (req.body.exclude_sellers) {
+    if (req.body.exclude_sellers && req.body.exclude_sellers.trim()) {
         try {
             // Try to parse as JSON first
             const parsed = JSON.parse(req.body.exclude_sellers);
