@@ -2421,7 +2421,8 @@ app.get("/admin/users/:id/keywords", requireAdmin, (req, res) => {
     WHERE user_id = ?
     ORDER BY created_at DESC
   `).all(uid);
-    res.render("admin_keywords", { user: req.user, target, keywords });
+    const categories = getAllCategories();
+    res.render("admin_keywords", { user: req.user, target, keywords, categories });
 });
 // Admin: Create new keyword for user
 app.post("/admin/keywords/:userId", requireAdmin, async (req, res) => {

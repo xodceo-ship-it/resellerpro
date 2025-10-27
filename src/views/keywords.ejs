@@ -148,12 +148,35 @@
       padding: 0 20px;
     }
     
+    /* Ensure all content stays within container width */
+    .page-header,
+    .keywords-section,
+    .alert-feed-section,
+    .table-container,
+    .empty-state {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    
+    /* Prevent any child elements from exceeding container width */
+    .page-header *,
+    .keywords-section *,
+    .alert-feed-section *,
+    .table-container *,
+    .empty-state * {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    
     /* Page Header */
     .page-header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 20px 0;
       margin-bottom: 24px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
     }
     
     .page-header-content {
@@ -797,11 +820,16 @@
     /* Table */
     .table-container {
       overflow-x: auto;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
     }
     
     .table {
       width: 100%;
+      max-width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
     }
     
     .table th {

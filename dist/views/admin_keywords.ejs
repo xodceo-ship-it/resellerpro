@@ -41,9 +41,31 @@
     }
     
     .container { 
-      max-width: 1400px; 
+      max-width: 1200px; 
       margin: 0 auto; 
       padding: 0 20px;
+    }
+    
+    /* Ensure all content stays within container width */
+    .toolbar,
+    .table-container,
+    .empty-state,
+    .back-navigation,
+    .cards-container,
+    .view-toggle {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    
+    /* Prevent any child elements from exceeding container width */
+    .toolbar *,
+    .table-container *,
+    .empty-state *,
+    .back-navigation *,
+    .cards-container *,
+    .view-toggle * {
+      max-width: 100%;
+      box-sizing: border-box;
     }
     
     /* Toolbar */
@@ -53,6 +75,9 @@
       border-radius: var(--radius-lg);
       padding: 24px;
       margin-bottom: 24px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
     }
     
     .toolbar-header {
@@ -144,11 +169,11 @@
     
     /* Buttons */
     .btn {
-      padding: 12px 20px;
+      padding: 10px 16px;
       border: none;
       border-radius: var(--radius);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
@@ -178,7 +203,6 @@
     
     .btn-primary:hover {
       background: var(--primary-hover);
-      transform: translateY(-1px);
     }
     
     .btn-secondary {
@@ -216,11 +240,16 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       overflow: hidden;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
     }
     
     .table {
       width: 100%;
+      max-width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
     }
     
     .table th {

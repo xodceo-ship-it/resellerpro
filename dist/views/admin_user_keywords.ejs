@@ -41,9 +41,27 @@
     }
     
     .container { 
-      max-width: 1400px; 
+      max-width: 1200px; 
       margin: 0 auto; 
       padding: 0 20px;
+    }
+    
+    /* Ensure all content stays within container width */
+    .toolbar,
+    .table-container,
+    .empty-state,
+    .back-navigation {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    
+    /* Prevent any child elements from exceeding container width */
+    .toolbar *,
+    .table-container *,
+    .empty-state *,
+    .back-navigation * {
+      max-width: 100%;
+      box-sizing: border-box;
     }
     
     /* Toolbar */
@@ -58,6 +76,9 @@
       justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
     }
     
     .toolbar-header {
@@ -155,12 +176,17 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       overflow: hidden;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
     }
     
     .table {
       width: 100%;
+      max-width: 100%;
       border-collapse: collapse;
       font-size: 14px;
+      table-layout: fixed;
     }
     
     .table th {
