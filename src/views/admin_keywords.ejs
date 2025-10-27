@@ -38,12 +38,21 @@
       margin:0; 
       line-height: 1.6;
       font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    
+    main {
+      flex: 1;
     }
     
     .container { 
       max-width: 1200px; 
       margin: 0 auto; 
       padding: 0 20px;
+      overflow-x: hidden;
     }
     
     /* Ensure all content stays within container width */
@@ -474,10 +483,6 @@
     
 
     /* Responsive */
-    @media (max-width: 768px) {
-      .container {
-        padding: 0 16px;
-      }
       
       .header-content {
         flex-direction: column;
@@ -499,18 +504,7 @@
         width: 100%;
       }
       
-      .user-profile {
-        width: 100%;
-        justify-content: space-between;
-      }
       
-      .user-dropdown {
-        left: 0;
-        right: 0;
-        min-width: auto;
-        width: 100%;
-        transform: translateX(0);
-      }
       
       
       .toolbar {
@@ -616,10 +610,6 @@
       }
     }
     
-    @media (max-width: 480px) {
-      .container {
-        padding: 0 12px;
-      }
       
       .header {
         padding: 16px 0;
@@ -927,11 +917,50 @@
        color: var(--txt-secondary);
        margin-bottom: 24px;
      }
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .page-title-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      
+      .page-title {
+        font-size: 20px;
+        line-height: 1.2;
+      }
+      
+      .page-subtitle {
+        font-size: 13px;
+        line-height: 1.3;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 12px;
+      }
+      
+      .page-title {
+        font-size: 18px;
+        line-height: 1.2;
+      }
+      
+      .page-subtitle {
+        font-size: 12px;
+        line-height: 1.3;
+      }
+    }
   </style>
 </head>
 <body>
   <%- include('partials/_main_header') %>
   
+  <main>
   <div class="container">
     <!-- Back Navigation -->
     <div class="back-navigation">
@@ -1798,37 +1827,24 @@
       }
     }
     
-    // User dropdown functionality
-    const avatar = document.getElementById("userAvatar");
-    const dropdown = document.getElementById("userDropdown");
-
-    if (avatar && dropdown) {
-      avatar.addEventListener("click", (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle("show");
-      });
-      
-      document.addEventListener("click", (e) => {
-        if (!avatar.contains(e.target) && !dropdown.contains(e.target)) {
-          dropdown.classList.remove("show");
-        }
       });
     }
     
     // Initialize keywords manager
     window.keywordsManager = new AdvancedKeywordsManager();
   </script>
+  </main>
 
     <!-- Footer -->
-  <footer style="margin-top: 40px; padding: 20px 0; background: var(--bg-secondary); border-top: 1px solid var(--border);">
-      <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+  <footer style="margin-top: 60px; padding: 20px 0; background: var(--surface); border-top: 1px solid var(--border);">
+      <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
               <div style="color: var(--txt-secondary); font-size: 14px;">
                   © 2025 WATCHER. All rights reserved.
               </div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                  <div id="status-indicator" style="width: 8px; height: 8px; background: var(--success); border-radius: 50%;"></div>
-                  <span id="status-text" style="color: var(--success); font-size: 14px; font-weight: 500;">ONLINE</span>
+                  <div id="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></div>
+                  <span id="status-text" style="color: var(--txt-secondary); font-size: 14px; font-weight: 500;">ONLINE</span>
               </div>
           </div>
       </div>

@@ -6,14 +6,16 @@
   <div class="header-container">
     <div class="header-left">
       <div class="logo-section">
-        <img src="/logo.png" alt="WATCHER" class="logo">
+        <a href="/keywords" style="display: inline-block;">
+          <img src="/logo.png" alt="WATCHER" class="logo">
+        </a>
       </div>
     </div>
     
     <div class="header-right">
       <!-- User Profile Section -->
       <% if (typeof user !== 'undefined' && user) { %>
-      <div class="user-profile">
+      <div class="user-profile" id="userProfile">
         <div class="user-avatar" id="userAvatar" title="<%= user.username || 'User' %>">
           <%= user.username ? user.username.charAt(0).toUpperCase() : "U" %>
         </div>
@@ -28,7 +30,7 @@
         </div>
         
         <!-- User Dropdown -->
-        <div class="user-dropdown" id="userDropdown" style="display: none;">
+        <div class="user-dropdown" id="userDropdown">
           <div class="dropdown-header">
             <div class="user-name"><%= user.username || 'User' %></div>
             <div class="user-email"><%= user.email || '—' %></div>
@@ -109,6 +111,7 @@
     z-index: 1000;
     backdrop-filter: blur(10px);
     background: rgba(17, 17, 17, 0.95);
+    overflow: visible !important;
   }
   
   .header-container {
@@ -142,6 +145,7 @@
   .header-right {
     display: flex;
     align-items: center;
+    overflow: visible !important;
   }
   
   /* Auth Links for non-authenticated users */
@@ -166,7 +170,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    position: relative;
+    position: relative !important;
     cursor: pointer;
     transition: all 0.2s ease;
   }
@@ -242,8 +246,8 @@
     display: none;
     position: absolute;
     right: 0;
-    top: 100%;
-    margin-top: 8px;
+    top: calc(100% + 8px);
+    margin-top: 0;
     background: var(--surface-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -252,6 +256,16 @@
     z-index: 1000;
     backdrop-filter: blur(10px);
     background: rgba(26, 26, 26, 0.95);
+  }
+  
+  .user-dropdown.show {
+    display: block !important;
+    overflow: visible !important;
+  }
+  
+  /* Ensure parent elements don't clip the dropdown */
+  .main-header * {
+    overflow: visible !important;
   }
   
   .dropdown-header {
@@ -310,102 +324,57 @@
     border-top: 1px solid var(--border);
     margin: 8px 0;
   }
-  
-  /* Mobile Responsive */
-  @media (max-width: 768px) {
-    .header-container {
-      padding: 0 16px;
-    }
-    
-    .user-profile {
-      padding: 10px 12px;
-      gap: 10px;
-    }
-    
-    .user-avatar {
-      width: 36px;
-      height: 36px;
-      font-size: 14px;
-    }
-    
-    .user-info h3 {
-      font-size: 13px;
-    }
-    
-    .user-dropdown {
-      right: -10px;
-      min-width: 200px;
-      max-width: calc(100vw - 40px);
-    }
-    
-    .dropdown-item {
-      padding: 14px 16px;
-      font-size: 15px;
-    }
-  }
-  
-  @media (max-width: 480px) {
-    .header-container {
-      padding: 0 12px;
-    }
-    
-    .logo-section {
-      gap: 8px;
-    }
-    
-    .logo {
-      height: 28px;
-    }
-    
-    .user-profile {
-      padding: 8px 10px;
-      gap: 8px;
-    }
-    
-    .user-avatar {
-      width: 32px;
-      height: 32px;
-      font-size: 12px;
-    }
-    
-    .user-info h3 {
-      font-size: 12px;
-    }
-    
-    .user-dropdown {
-      right: -20px;
-      min-width: 180px;
-      max-width: calc(100vw - 20px);
-    }
-  }
 </style>
 
 <script>
   // User dropdown toggle functionality
   document.addEventListener('DOMContentLoaded', function() {
-    const userProfile = document.querySelector('.user-profile');
+    const userProfile = document.getElementById('userProfile');
     const userDropdown = document.getElementById('userDropdown');
     
+    console.log('User Profile:', userProfile);
+    console.log('User Dropdown:', userDropdown);
+    
     if (userProfile && userDropdown) {
+      console.log('Adding click listener to user profile');
+      
       userProfile.addEventListener('click', function(e) {
         e.stopPropagation();
-        const isVisible = userDropdown.style.display === 'block';
-        userDropdown.style.display = isVisible ? 'none' : 'block';
+        console.log('User profile clicked, toggling dropdown');
+        console.log('Before toggle - has show:', userDropdown.classList.contains('show'));
+        userDropdown.classList.toggle('show');
+        console.log('After toggle - has show:', userDropdown.classList.contains('show'));
+        console.log('Dropdown classes:', userDropdown.className);
+        const computedStyle = window.getComputedStyle(userDropdown);
+        console.log('Display:', computedStyle.display);
+        console.log('Visibility:', computedStyle.visibility);
+        console.log('Opacity:', computedStyle.opacity);
+        console.log('Position:', computedStyle.position);
+        console.log('Z-index:', computedStyle.zIndex);
+        console.log('Top:', computedStyle.top);
+        console.log('Right:', computedStyle.right);
+        console.log('Left:', computedStyle.left);
+        console.log('Width:', computedStyle.width);
+        console.log('Height:', computedStyle.height);
+        const rect = userDropdown.getBoundingClientRect();
+        console.log('Bounding rect:', rect);
       });
       
       // Close dropdown when clicking outside
       document.addEventListener('click', function(e) {
-        if (!userProfile.contains(e.target)) {
-          userDropdown.style.display = 'none';
+        if (!userProfile.contains(e.target) && !userDropdown.contains(e.target)) {
+          userDropdown.classList.remove('show');
         }
       });
       
       // Close dropdown on escape key
       document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
-          userDropdown.style.display = 'none';
+          userDropdown.classList.remove('show');
         }
       });
+    } else {
+      console.log('User profile or dropdown not found!');
     }
   });
 </script>

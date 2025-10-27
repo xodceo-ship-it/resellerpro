@@ -39,12 +39,18 @@
             margin:0; 
             line-height: 1.6;
             font-size: 14px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
         }
         
         .container { 
             max-width: 1200px; 
             margin: 0 auto; 
             padding: 0 20px;
+            overflow-x: hidden;
+            width: 100%;
         }
         
         /* Header */
@@ -52,7 +58,7 @@
             background: var(--surface);
             border-bottom: 1px solid var(--border);
             padding: 20px 0;
-            margin-bottom: 24px;
+            margin-bottom: 0;
         }
         
         .header-content {
@@ -64,9 +70,9 @@
         
         .page-title-section {
             display: flex;
-            flex-direction: row;
-            align-items: baseline;
-            gap: 12px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
         }
         
         .header-left {
@@ -105,50 +111,14 @@
         }
         
         /* User Profile Section */
-        .user-profile {
-            background: var(--surface-elevated);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            position: relative;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
         
-        .user-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary), var(--success));
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 18px;
-            cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-        }
         
         .user-avatar:hover {
             transform: scale(1.05);
             box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
         }
         
-        .user-info {
-            flex: 1;
-        }
         
-        .user-name {
-            margin: 0 0 4px 0;
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--txt);
-        }
         
         .user-role {
             margin: 0;
@@ -185,77 +155,7 @@
         }
         
         /* User Dropdown */
-        .user-dropdown {
-            display: none;
-            position: absolute;
-            right: 0;
-            top: 100%;
-            background: var(--surface-elevated);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            min-width: 240px;
-            box-shadow: var(--shadow-lg);
-            z-index: 1000;
-            backdrop-filter: blur(8px);
-            margin-top: 8px;
-        }
         
-        .user-dropdown.show {
-            display: block;
-        }
-        
-        .dropdown-header {
-            padding: 16px;
-            border-bottom: 1px solid var(--border);
-        }
-        
-        .user-name {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--txt);
-            margin: 0 0 4px 0;
-        }
-        
-        .user-email {
-            font-size: 12px;
-            color: var(--txt-secondary);
-            margin: 0;
-        }
-        
-        .dropdown-menu {
-            padding: 8px 0;
-        }
-        
-        .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 16px;
-            color: var(--txt);
-            text-decoration: none;
-            font-size: 14px;
-            transition: all 0.2s ease;
-        }
-        
-        .dropdown-item:hover {
-            background: var(--surface);
-            color: var(--txt);
-        }
-        
-        .dropdown-item span {
-            width: 16px;
-            text-align: center;
-        }
-        
-        .dropdown-separator {
-            height: 1px;
-            background: var(--border);
-            margin: 8px 0;
-        }
-        
-        .dropdown-item.logout {
-            color: var(--danger);
-        }
         
         .header-right {
             display: flex;
@@ -266,8 +166,7 @@
         /* Back Navigation */
         .back-navigation {
             padding: 12px 0;
-            border-top: 1px solid var(--border);
-            margin-top: 20px;
+            margin-top: 0;
         }
         
         .back-navigation .quick-access-btn {
@@ -275,9 +174,18 @@
             width: auto;
         }
         
+        /* Mobile: Full width back navigation button */
+        @media (max-width: 768px) {
+            .back-navigation .quick-access-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
         /* Quick Access Button Styles for Back Navigation */
         .quick-access-btn {
             display: flex;
+            overflow-x: hidden;
             align-items: center;
             gap: 8px;
             padding: 8px 12px;
@@ -353,6 +261,62 @@
             padding: 6px 12px;
             font-size: 13px;
             border-width: 1px;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #d97706;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: var(--danger-hover);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .badge-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .badge-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .badge-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .badge-secondary {
+            background: var(--secondary);
+            color: white;
         }
         
         /* Cards */
@@ -455,7 +419,14 @@
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
-            overflow: hidden;
+            overflow: visible;
+            max-width: 100%;
+        }
+        
+        .table-responsive {
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
         
         .table {
@@ -654,20 +625,20 @@
                 gap: 16px;
             }
             
-            .user-profile {
-                width: 100%;
-                justify-content: flex-end;
+            .page-title-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
             }
             
-            .user-info {
-                text-align: right;
+            .page-title {
+                font-size: 20px;
+                line-height: 1.2;
             }
             
-            .user-dropdown {
-                left: 50%;
-                transform: translateX(-50%);
-                width: calc(100vw - 32px);
-                max-width: none;
+            .page-subtitle {
+                font-size: 13px;
+                line-height: 1.3;
             }
             
             .col-md-3,
@@ -678,11 +649,20 @@
             
             .table-responsive {
                 font-size: 12px;
+                max-width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .table {
+                min-width: 800px;
+                width: auto;
             }
             
             .table th,
             .table td {
                 padding: 8px 12px;
+                white-space: nowrap;
             }
             
             .modal-content {
@@ -691,8 +671,141 @@
             }
             
             .action-buttons {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            
+            .action-buttons .btn {
+                flex: 1;
+                min-width: 120px;
+                justify-content: center;
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+            
+            .btn-icon {
+                font-size: 16px;
+            }
+            
+            .btn-title {
+                font-size: 14px;
+            }
+            
+            .stats-card {
+                padding: 16px;
+            }
+            
+            .stats-card h3 {
+                font-size: 20px;
+            }
+            
+            .stats-card h6 {
+                font-size: 12px;
+            }
+            
+            .card-body {
+                padding: 16px;
+            }
+            
+            .form-control,
+            .form-select {
+                padding: 12px 16px;
+                font-size: 16px;
+            }
+            
+            .pagination-container {
+                flex-direction: column;
+                gap: 16px;
+                align-items: center;
+            }
+            
+            .pagination-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+            }
+            
+            .pagination-size {
                 flex-direction: column;
                 gap: 8px;
+                align-items: center;
+            }
+            
+            .license-key-code {
+                font-size: 12px;
+                padding: 8px 12px;
+                word-break: break-all;
+            }
+            
+            .modal-footer {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .modal-footer .btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 12px;
+            }
+            
+            .page-title {
+                font-size: 18px;
+                line-height: 1.2;
+            }
+            
+            .page-subtitle {
+                font-size: 12px;
+                line-height: 1.3;
+            }
+            
+            .stats-card {
+                padding: 12px;
+            }
+            
+            .stats-card h3 {
+                font-size: 18px;
+            }
+            
+            .table th,
+            .table td {
+                padding: 6px 8px;
+                font-size: 11px;
+                white-space: nowrap;
+            }
+            
+            .table {
+                min-width: 700px;
+                width: auto;
+            }
+            
+            .table-responsive {
+                max-width: 100%;
+            }
+            
+            .modal-content {
+                width: 98%;
+                margin: 10px;
+            }
+            
+            .modal-header,
+            .modal-body,
+            .modal-footer {
+                padding: 16px;
+            }
+            
+            .btn-sm {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+            
+            .badge {
+                font-size: 10px;
+                padding: 2px 6px;
             }
         }
     </style>
@@ -706,7 +819,6 @@
       <div class="page-header-content">
         <div class="page-title-section">
           <h1 class="page-title">License Keys Management</h1>
-          <p class="page-subtitle">Manage user license keys and premium access</p>
         </div>
       </div>
     </div>

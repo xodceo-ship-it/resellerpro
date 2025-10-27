@@ -72,6 +72,7 @@
       padding: 20px;
       margin-bottom: 24px;
       display: flex;
+      overflow-x: hidden;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
@@ -83,6 +84,7 @@
     
     .toolbar-header {
       display: flex;
+      overflow-x: hidden;
       align-items: center;
       justify-content: space-between;
       width: 100%;
@@ -97,6 +99,7 @@
     
     .toolbar-actions {
       display: flex;
+      overflow-x: hidden;
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
@@ -264,6 +267,7 @@
     
     .modal.show {
       display: flex;
+      overflow-x: hidden;
     }
     
     .modal-content {
@@ -279,6 +283,7 @@
     
     .modal-header {
       display: flex;
+      overflow-x: hidden;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 20px;
@@ -301,6 +306,7 @@
       width: 32px;
       height: 32px;
       display: flex;
+      overflow-x: hidden;
       align-items: center;
       justify-content: center;
       border-radius: var(--radius);
@@ -346,16 +352,13 @@
     
     .modal-actions {
       display: flex;
+      overflow-x: hidden;
       gap: 12px;
       justify-content: flex-end;
       margin-top: 24px;
     }
     
     /* Responsive */
-    @media (max-width: 768px) {
-      .container {
-        padding: 0 16px;
-      }
       
       .header-content {
         flex-direction: column;
@@ -463,10 +466,6 @@
       }
     }
     
-    @media (max-width: 480px) {
-      .container {
-        padding: 0 12px;
-      }
       
       .header {
         padding: 16px 0;
@@ -523,6 +522,44 @@
         width: calc(100% - 16px);
       }
     }
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .page-title-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      
+      .page-title {
+        font-size: 20px;
+        line-height: 1.2;
+      }
+      
+      .page-subtitle {
+        font-size: 13px;
+        line-height: 1.3;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 12px;
+      }
+      
+      .page-title {
+        font-size: 18px;
+        line-height: 1.2;
+      }
+      
+      .page-subtitle {
+        font-size: 12px;
+        line-height: 1.3;
+      }
+    }
   </style>
 </head>
 
@@ -535,7 +572,6 @@
       <div class="page-header-content">
         <div class="page-title-section">
           <h1 class="page-title">User Keywords</h1>
-          <p class="page-subtitle">Manage user keyword data and monitoring</p>
         </div>
       </div>
     </div>

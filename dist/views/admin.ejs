@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <title>Admin Dashboard — WATCHER</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     :root { 
@@ -39,12 +39,21 @@
       margin:0; 
       line-height: 1.6;
       font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    
+    main {
+      flex: 1;
     }
     
     .container { 
       max-width: 1200px; 
       margin: 0 auto; 
       padding: 0 20px;
+      overflow-x: hidden;
     }
     
     /* Page Header */
@@ -64,9 +73,9 @@
     
     .page-title-section {
       display: flex;
-      flex-direction: row;
-      align-items: baseline;
-      gap: 12px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
     }
     
     .page-title {
@@ -84,8 +93,8 @@
     
     /* Combined Admin Dashboard Header */
     .admin-dashboard-header {
-      background: linear-gradient(135deg, var(--surface-elevated) 0%, var(--surface) 100%);
-      border-bottom: 1px solid var(--border);
+      background: transparent;
+      border-bottom: none;
       padding: 16px 0;
       margin-bottom: 16px;
     }
@@ -1104,6 +1113,22 @@
         padding: 0 16px;
       }
       
+      .page-title-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+      
+      .page-title {
+        font-size: 20px;
+        line-height: 1.2;
+      }
+      
+      .page-subtitle {
+        font-size: 13px;
+        line-height: 1.3;
+      }
+      
       .page-header-content {
         flex-direction: column;
         align-items: flex-start;
@@ -1121,12 +1146,38 @@
         align-items: stretch;
       }
       
+      .quick-access-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+      }
+      
+      .quick-access-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 12px 8px;
+        font-size: 12px;
+      }
+      
+      .btn-icon {
+        font-size: 14px;
+      }
+      
+      .btn-title {
+        font-size: 11px;
+      }
+      
       .stats-section {
         justify-content: center;
+        width: 100%;
       }
       
       .stats-grid {
-        gap: 16px;
+        gap: 8px;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
       }
       
       .stat-item {
@@ -1507,6 +1558,39 @@
     @media (max-width: 480px) {
       .container {
         padding: 0 12px;
+      }
+      
+      .page-title {
+        font-size: 18px;
+        line-height: 1.2;
+      }
+      
+      .page-subtitle {
+        font-size: 12px;
+        line-height: 1.3;
+      }
+      
+      .quick-access-buttons {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      
+      .quick-access-btn {
+        padding: 14px 12px;
+        font-size: 13px;
+      }
+      
+      .btn-icon {
+        font-size: 16px;
+      }
+      
+      .btn-title {
+        font-size: 13px;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
       }
       
       .header {
@@ -1944,13 +2028,7 @@
 <body>
   <%- include('partials/_main_header') %>
   
-  <!-- TEST BUTTON - Remove after debugging -->
-  <div style="position: fixed; top: 10px; right: 10px; z-index: 9999;">
-    <button onclick="adminDashboard.testFunction()" style="background: red; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer;">
-      🧪 TEST JS
-    </button>
-  </div>
-  
+  <main>
   <!-- Combined Admin Dashboard Header -->
   <div class="admin-dashboard-header">
     <div class="container">
@@ -1984,21 +2062,18 @@
         <div class="stats-section">
           <div class="stats-grid">
             <div class="stat-item">
-              <div class="stat-icon">👥</div>
               <div class="stat-info">
                 <div class="stat-number" id="totalUsers">0</div>
                 <div class="stat-label">Users</div>
               </div>
             </div>
             <div class="stat-item">
-              <div class="stat-icon">✅</div>
               <div class="stat-info">
                 <div class="stat-number" id="activeUsers">0</div>
                 <div class="stat-label">Active</div>
               </div>
             </div>
             <div class="stat-item">
-              <div class="stat-icon">🔍</div>
               <div class="stat-info">
                 <div class="stat-number" id="totalKeywords">0</div>
                 <div class="stat-label">Keywords</div>
@@ -2091,19 +2166,19 @@
         <!-- Navigation Tabs -->
         <div class="modal-tabs">
           <button class="tab-btn active" data-tab="profile" onclick="adminDashboard.switchTab('profile')">
-            <span class="tab-icon">👤</span>
+            <span class="tab-icon"></span>
             Profile
           </button>
           <button class="tab-btn" data-tab="security" onclick="adminDashboard.switchTab('security')">
-            <span class="tab-icon">🔒</span>
+            <span class="tab-icon"></span>
             Security
           </button>
           <button class="tab-btn" data-tab="settings" onclick="adminDashboard.switchTab('settings')">
-            <span class="tab-icon">⚙️</span>
+            <span class="tab-icon"></span>
             Settings
           </button>
           <button class="tab-btn" data-tab="notifications" onclick="adminDashboard.switchTab('notifications')">
-            <span class="tab-icon">📱</span>
+            <span class="tab-icon"></span>
             Notifications
           </button>
         </div>
@@ -2123,7 +2198,7 @@
                   <div class="form-input-with-button">
                     <input type="text" id="modalUsername" class="form-input">
                     <button type="button" id="editUsernameBtn" class="btn btn-outline btn-sm inline-btn" onclick="adminDashboard.toggleEdit('username')">
-                      ✏️ Edit
+                      Edit
                     </button>
                   </div>
                   <div class="form-help">Click Edit to modify the username</div>
@@ -2134,7 +2209,7 @@
                   <div class="form-input-with-button">
                     <input type="email" id="modalEmail" class="form-input">
                     <button type="button" id="editEmailBtn" class="btn btn-outline btn-sm inline-btn" onclick="adminDashboard.toggleEdit('email')">
-                      ✏️ Edit
+                      Edit
                     </button>
                   </div>
                   <div class="form-help">Click Edit to modify the email address</div>
@@ -2553,14 +2628,14 @@
         const emailBtn = document.getElementById('editEmailBtn');
         
         if (usernameBtn) {
-          usernameBtn.textContent = '✏️ Edit';
+          usernameBtn.textContent = 'Edit';
           usernameBtn.classList.remove('btn-primary');
           usernameBtn.classList.add('btn-outline');
           usernameBtn.disabled = false;
         }
         
         if (emailBtn) {
-          emailBtn.textContent = '✏️ Edit';
+          emailBtn.textContent = 'Edit';
           emailBtn.classList.remove('btn-primary');
           emailBtn.classList.add('btn-outline');
           emailBtn.disabled = false;
@@ -2742,13 +2817,13 @@
             this.closeModal();
             
             // Show success notification
-            this.showNotification('✅ User updated successfully', 'success');
+            this.showNotification('User updated successfully', 'success');
           } else {
             throw new Error('Failed to save changes');
           }
         } catch (error) {
           console.error('Save failed:', error);
-          this.showNotification('❌ Failed to save changes: ' + error.message, 'error');
+          this.showNotification('Failed to save changes: ' + error.message, 'error');
         } finally {
           saveBtn.textContent = originalText;
           saveBtn.disabled = false;
@@ -3136,7 +3211,7 @@
           if (data.ok) {
             // Success - disable input and reset button
             input.disabled = true;
-            button.textContent = '✏️ Edit';
+            button.textContent = 'Edit';
             button.classList.remove('btn-primary');
             button.classList.add('btn-outline');
             button.disabled = false;
@@ -3146,7 +3221,7 @@
             input.style.boxShadow = '';
             
             // Show success notification
-            this.showNotification(`✅ ${field.charAt(0).toUpperCase() + field.slice(1)} updated successfully`, 'success');
+            this.showNotification(`${field.charAt(0).toUpperCase() + field.slice(1)} updated successfully`, 'success');
             
             // Update the user data
             this.currentUser[field] = value;
@@ -3157,7 +3232,7 @@
           }
         } catch (error) {
           console.error(`Error updating ${field}:`, error);
-          this.showNotification(`❌ Failed to update ${field}: ${error.message}`, 'error');
+          this.showNotification(`Failed to update ${field}: ${error.message}`, 'error');
           
           // Reset button state
           button.textContent = originalText;
@@ -3500,7 +3575,7 @@
           console.log('Delete response details:', data.details);
           
           if (data.success) {
-            this.showNotification(`✅ ${data.message}`, 'success');
+            this.showNotification(`${data.message}`, 'success');
             
             // Close modal and refresh user list
             this.closeModal();
@@ -3518,7 +3593,7 @@
             stack: error.stack,
             user: user
           });
-          this.showNotification(`❌ Failed to delete account: ${error.message}`, 'error');
+          this.showNotification(`Failed to delete account: ${error.message}`, 'error');
         }
       }
       
@@ -3694,20 +3769,6 @@
       }
     }
     
-    // User dropdown functionality
-    const avatar = document.getElementById("userAvatar");
-    const dropdown = document.getElementById("userDropdown");
-
-    if (avatar && dropdown) {
-      avatar.addEventListener("click", (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle("show");
-      });
-      
-      document.addEventListener("click", (e) => {
-        if (!avatar.contains(e.target) && !dropdown.contains(e.target)) {
-          dropdown.classList.remove("show");
-        }
       });
     }
     
@@ -3731,17 +3792,18 @@
     // Initialize dashboard
     const adminDashboard = new AdminDashboard();
   </script>
+  </main>
 
     <!-- Footer -->
-  <footer style="margin-top: 40px; padding: 20px 0; background: var(--bg-secondary); border-top: 1px solid var(--border);">
-      <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+  <footer style="margin-top: 60px; padding: 20px 0; background: var(--surface); border-top: 1px solid var(--border);">
+      <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
               <div style="color: var(--txt-secondary); font-size: 14px;">
                   © 2025 WATCHER. All rights reserved.
               </div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                  <div id="status-indicator" style="width: 8px; height: 8px; background: var(--success); border-radius: 50%;"></div>
-                  <span id="status-text" style="color: var(--success); font-size: 14px; font-weight: 500;">ONLINE</span>
+                  <div id="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></div>
+                  <span id="status-text" style="color: var(--txt-secondary); font-size: 14px; font-weight: 500;">ONLINE</span>
               </div>
           </div>
       </div>
