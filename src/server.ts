@@ -1297,6 +1297,28 @@ app.put("/api/keywords/:id", requireAuth, (req: any, res) => {
     }
     console.log("API: Keyword updated successfully");
     
+    // Auto-restart the keyword to apply changes
+    try {
+      const sniperService = (await import('./sniperService.js')).default;
+      
+      // First stop any existing search for this keyword
+      const stopResult = await sniperService.stopSniperSearchByKeyword(req.user.id, id);
+      if (stopResult.success) {
+        console.log(`🛑 API: Stopped existing search for keyword ID ${id}`);
+      }
+      
+      // Then start a new search with updated settings
+      const cronSchedule = '*/2 * * * *'; // Default schedule
+      const startResult = await sniperService.startSniperSearch(req.user.id, [id], cronSchedule);
+      if (startResult.success) {
+        console.log(`🚀 API: Auto-restarted keyword ID ${id} for user ${req.user.id}`);
+      } else {
+        console.log(`⚠️ API: Failed to auto-restart keyword ID ${id}: ${startResult.error}`);
+      }
+    } catch (error) {
+      console.log(`⚠️ API: Error auto-restarting keyword ID ${id}:`, error);
+    }
+    
     res.json({ success: true, message: "Keyword updated successfully" });
   }
   catch (e) { 
@@ -1807,16 +1829,46 @@ app.post("/keywords", requireAuth, (req: any, res) => {
       }
       
       // User has premium/admin access, create keyword with category
-      db.prepare(`
+      const result = db.prepare(`
         INSERT INTO keywords (term, user_id, category_id, category_name, created_at) 
         VALUES (?, ?, ?, ?, datetime('now'))
       `).run(term, req.user.id, categoryId, categoryName);
       
       console.log(`✅ Created keyword "${term}" with category "${categoryName}" for user ${req.user.id}`);
+      
+      // Auto-start the keyword
+      try {
+        const sniperService = (await import('./sniperService.js')).default;
+        const cronSchedule = '*/2 * * * *'; // Default schedule
+        const keywordId = result.lastInsertRowid;
+        const startResult = await sniperService.startSniperSearch(req.user.id, [keywordId], cronSchedule);
+        if (startResult.success) {
+          console.log(`🚀 Auto-started keyword "${term}" (ID: ${keywordId}) for user ${req.user.id}`);
+        } else {
+          console.log(`⚠️ Failed to auto-start keyword "${term}": ${startResult.error}`);
+        }
+      } catch (error) {
+        console.log(`⚠️ Error auto-starting keyword "${term}":`, error);
+      }
     } else {
       // No category selected, use simple insert
-      insertKeyword.run(term, req.user.id);
+      const result = insertKeyword.run(term, req.user.id);
       console.log(`✅ Created keyword "${term}" for user ${req.user.id}`);
+      
+      // Auto-start the keyword
+      try {
+        const sniperService = (await import('./sniperService.js')).default;
+        const cronSchedule = '*/2 * * * *'; // Default schedule
+        const keywordId = result.lastInsertRowid;
+        const startResult = await sniperService.startSniperSearch(req.user.id, [keywordId], cronSchedule);
+        if (startResult.success) {
+          console.log(`🚀 Auto-started keyword "${term}" (ID: ${keywordId}) for user ${req.user.id}`);
+        } else {
+          console.log(`⚠️ Failed to auto-start keyword "${term}": ${startResult.error}`);
+        }
+      } catch (error) {
+        console.log(`⚠️ Error auto-starting keyword "${term}":`, error);
+      }
     }
   } catch (error) {
     console.error('Error creating keyword:', error);
@@ -2002,6 +2054,28 @@ app.post("/keywords/:id/update", requireAuth, (req: any, res) => {
       db.prepare(`UPDATE keywords SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`).run(...values);
     }
     console.log("Keyword updated successfully");
+    
+    // Auto-restart the keyword to apply changes
+    try {
+      const sniperService = (await import('./sniperService.js')).default;
+      
+      // First stop any existing search for this keyword
+      const stopResult = await sniperService.stopSniperSearchByKeyword(req.user.id, id);
+      if (stopResult.success) {
+        console.log(`🛑 Stopped existing search for keyword ID ${id}`);
+      }
+      
+      // Then start a new search with updated settings
+      const cronSchedule = '*/2 * * * *'; // Default schedule
+      const startResult = await sniperService.startSniperSearch(req.user.id, [id], cronSchedule);
+      if (startResult.success) {
+        console.log(`🚀 Auto-restarted keyword ID ${id} for user ${req.user.id}`);
+      } else {
+        console.log(`⚠️ Failed to auto-restart keyword ID ${id}: ${startResult.error}`);
+      }
+    } catch (error) {
+      console.log(`⚠️ Error auto-restarting keyword ID ${id}:`, error);
+    }
     
     // Check if this is a JSON request
     if (req.headers['content-type'] === 'application/json') {
