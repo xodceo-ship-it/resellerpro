@@ -73,7 +73,12 @@
       a:hover, button:hover, input[type=submit]:hover {
         background: var(--primary-hover);
         transform: translateY(-1px);
-        box-shadow: var(--shadow);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      a:active, button:active, input[type=submit]:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       }
 
       form input[type=text] {

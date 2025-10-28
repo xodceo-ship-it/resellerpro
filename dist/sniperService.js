@@ -185,7 +185,7 @@ class SniperService {
             }
             // Check Telegram config
             const telegramConfig = db.prepare(`
-        SELECT bot_token, chat_id FROM user_telegram_config 
+        SELECT user_id, bot_token, chat_id FROM user_telegram_config 
         WHERE user_id = ? AND is_active = 1
       `).get(userId);
             if (!telegramConfig) {

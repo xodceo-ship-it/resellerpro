@@ -342,44 +342,44 @@
       background: var(--primary);
       color: white;
     }
-    
+
     .btn-primary:hover {
       background: var(--primary-hover);
     }
-    
+
     .btn-primary.modified {
       background: var(--warning);
       color: white;
     }
-    
+
     .btn-primary.modified:hover {
       background: #d97706;
     }
-    
+
     .btn-secondary {
       background: var(--secondary);
       color: white;
     }
-    
+
     .btn-secondary:hover {
       background: #4b5563;
     }
-    
+
     .btn-success {
       background: var(--success);
       color: white;
     }
-    
+
     .btn-success:hover {
       background: #059669;
     }
-    
+
     .btn-outline {
       background: transparent;
       color: var(--txt);
       border: 1px solid var(--border);
     }
-    
+
     .btn-outline:hover {
       background: var(--surface-elevated);
     }
@@ -800,7 +800,8 @@
     .form-row {
       display: flex;
       gap: 12px;
-      align-items: center;
+      align-items: flex-start;
+      position: relative;
     }
     
     .form-input {
@@ -2078,6 +2079,8 @@
     /* Category suggestions styles */
     .keyword-input-wrapper {
       position: relative;
+      flex: 1;
+      z-index: 2;
     }
     
     .category-suggestions {
@@ -2089,9 +2092,10 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-      z-index: 1000;
+      z-index: 10001;
       max-height: 200px;
       overflow-y: auto;
+      margin-top: 4px;
     }
     
     .category-suggestions-header {
@@ -2137,11 +2141,20 @@
     }
     
     .category-selection {
-      margin-top: 12px;
+      margin-top: 16px;
       padding: 12px;
       background: var(--surface-elevated);
       border-radius: 8px;
       border: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+      transition: all 0.3s ease;
+    }
+    
+    .category-selection.blurred {
+      opacity: 0.4;
+      filter: blur(1px);
+      pointer-events: none;
     }
     
     .category-selection label {
@@ -3373,13 +3386,29 @@
         margin-top: 2px;
       }
       
-      /* Hide category suggestions completely on mobile */
+      /* Mobile category suggestions improvements */
       .category-suggestions {
-        display: none !important;
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        max-height: 50vh;
+        border-radius: 12px 12px 0 0;
+        z-index: 10002;
+        margin-top: 0;
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
       }
       
       .category-suggestions-backdrop {
-        display: none !important;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 10001;
+        display: none;
       }
       
     }
@@ -4266,7 +4295,7 @@
               <input type="text" name="term" placeholder="Add a keyword…" required class="form-input" id="keywordInput" />
               <div id="categorySuggestions" class="category-suggestions" style="display: none;">
                 <div class="category-suggestions-header">
-                  <span>💡 Suggested categories:</span>
+                  <span>Suggested categories:</span>
                 </div>
                 <div class="category-suggestions-list"></div>
               </div>
@@ -4316,7 +4345,7 @@
               Load More
             </button>
             <button class="btn btn-danger" onclick="clearAllAlerts()" id="clearAlertsBtn" style="display: none;">
-              🗑️ Clear Feed
+              Clear Feed
             </button>
           </div>
         </div>
@@ -4343,7 +4372,7 @@
         </table>
         
         <div id="emptyState" class="empty-state" style="display: none;">
-          <div class="empty-state-icon">🔍</div>
+          <div class="empty-state-icon"></div>
           <h3>No keywords yet</h3>
           <p>Add your first keyword above to start monitoring eBay listings</p>
         </div>
@@ -4358,7 +4387,6 @@
   <div class="container">
     <div class="modes-demo-section">
       <button class="demo-toggle" id="demoToggle" aria-expanded="true">
-        <span class="demo-toggle-icon">📊</span>
         How Scanning Modes Work
         <span id="demoToggleIcon">▼</span>
       </button>
@@ -4496,7 +4524,7 @@
       
       <div class="terminal-actions">
         <button class="terminal-btn terminal-btn-return" id="terminalReturn" style="display: none;">Return to Keywords</button>
-        <button class="terminal-btn terminal-btn-stop" id="terminalStop">⛔ Stop Scan</button>
+        <button class="terminal-btn terminal-btn-stop" id="terminalStop">Stop Scan</button>
       </div>
     </div>
   </div>
@@ -5099,9 +5127,9 @@
               <div class="actions">
                 <button type="button" class="btn btn-primary btn-sm" onclick="keywordsManager.saveKeyword(${keyword.id})">Save</button>
                 <form id="keyword-form-${keyword.id}" class="keyword-form" data-keyword-id="${keyword.id}" style="display: none;"></form>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="keywordsManager.showAdvancedSearch(${keyword.id})" title="View search details">🔍 Advanced</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="keywordsManager.showAdvancedSearch(${keyword.id})" title="View search details">Advanced</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="keywordsManager.deleteKeyword(${keyword.id}, '${this.escapeHtml(keyword.term)}')">Delete</button>
-                <button type="button" class="btn btn-warning btn-sm sniper-stop-action" id="sniper-stop-${keyword.id}" onclick="keywordsManager.stopSniperForKeyword(${keyword.id})" style="display: none;">⛔ Stop</button>
+                <button type="button" class="btn btn-warning btn-sm sniper-stop-action" id="sniper-stop-${keyword.id}" onclick="keywordsManager.stopSniperForKeyword(${keyword.id})" style="display: none;">Stop</button>
               </div>
             </td>
           </tr>
@@ -5140,7 +5168,7 @@
               // this.showSniperTerminal(); // Show sniper terminal after starting
               // Refresh sniper status after starting new search
               setTimeout(() => this.loadSniperStatus(), 1000);
-              this.showSuccessMessage('🚀 Sniper search started successfully! Monitoring for new listings...');
+              this.showSuccessMessage('Sniper search started successfully! Monitoring for new listings...');
             } else {
               // Handle specific error types with custom modals
               if (data.error && data.error.includes('configure Telegram alerts')) {
@@ -5333,7 +5361,7 @@
         status.textContent = 'Starting...';
         progressBar.style.width = '100%';
         progressBar.style.background = 'linear-gradient(90deg, var(--warning), var(--success))';
-        stopBtn.textContent = '⛔ Stop Sniper';
+        stopBtn.textContent = 'Stop Sniper';
         stopBtn.style.display = 'inline-block';
         returnBtn.style.display = 'none';
         
@@ -5397,7 +5425,7 @@
           } catch (error) {
             append(`Error stopping sniper: ${error.message}`);
             stopBtn.disabled = false;
-            stopBtn.textContent = '⛔ Stop Sniper';
+            stopBtn.textContent = 'Stop Sniper';
           }
         });
       }
@@ -5827,7 +5855,7 @@
           <div id="premiumUpgradeModal" class="modal" style="display: flex;">
             <div class="modal-content premium-upgrade">
               <div class="modal-header">
-                <h3>🚀 Upgrade to Premium</h3>
+                <h3>Upgrade to Premium</h3>
                 <button type="button" class="modal-close" onclick="keywordsManager.hidePremiumUpgrade()">×</button>
               </div>
               <div class="modal-body">
@@ -5839,11 +5867,11 @@
                 <div class="premium-benefits">
                   <h4>Premium Benefits:</h4>
                   <ul>
-                    <li>🎯 <strong>Advanced Filters</strong> - Category, seller, condition, location filters</li>
-                    <li>🤖 <strong>AI Keyword Suggestions</strong> - Smart keyword recommendations</li>
-                    <li>⚡ <strong>Faster Scanning</strong> - Every 2 minutes instead of 5</li>
-                    <li>📊 <strong>Advanced Analytics</strong> - Detailed performance insights</li>
-                    <li>🔔 <strong>Priority Support</strong> - Faster response times</li>
+                    <li><strong>Advanced Filters</strong> - Category, seller, condition, location filters</li>
+                    <li><strong>AI Keyword Suggestions</strong> - Smart keyword recommendations</li>
+                    <li><strong>Faster Scanning</strong> - Every 2 minutes instead of 5</li>
+                    <li><strong>Advanced Analytics</strong> - Detailed performance insights</li>
+                    <li><strong>Priority Support</strong> - Faster response times</li>
                   </ul>
                 </div>
                 
@@ -5908,10 +5936,25 @@
         const categorySelect = document.getElementById('selectedCategory');
         const categoryNameInput = document.getElementById('selectedCategoryName');
         
-        if (!keywordInput || !suggestionsContainer || !suggestionsList) return;
+        if (!keywordInput) return;
         
         let suggestionTimeout;
         const isMobile = () => window.innerWidth <= 768;
+        
+        // For mobile, skip smart suggestions entirely and just show advanced category selection
+        if (isMobile()) {
+          // Show the category selection dropdown immediately for mobile
+          if (categorySelection) {
+            categorySelection.style.display = 'block';
+          }
+          
+          // Populate with all available categories for mobile advanced selection
+          this.populateAllCategories();
+          return;
+        }
+        
+        // Desktop smart suggestions functionality
+        if (!suggestionsContainer || !suggestionsList) return;
         
         keywordInput.addEventListener('input', (e) => {
           const keyword = e.target.value.trim();
@@ -5921,18 +5964,12 @@
             clearTimeout(suggestionTimeout);
           }
           
-          // Skip category suggestions on mobile devices
-          if (isMobile()) {
-            this.hideCategorySuggestions();
-            return;
-          }
-          
           if (keyword.length < 2) {
             this.hideCategorySuggestions();
             return;
           }
           
-          // Debounce API calls (desktop only)
+          // Debounce API calls for desktop
           suggestionTimeout = setTimeout(() => {
             this.fetchCategorySuggestions(keyword);
           }, 300);
@@ -5944,6 +5981,14 @@
             this.hideCategorySuggestions();
           }
         });
+        
+        // Handle backdrop click on mobile
+        const backdrop = document.getElementById('categorySuggestionsBackdrop');
+        if (backdrop) {
+          backdrop.addEventListener('click', () => {
+            this.hideCategorySuggestions();
+          });
+        }
         
         // Handle escape key
         document.addEventListener('keydown', (e) => {
@@ -5997,6 +6042,8 @@
         const suggestionsList = suggestionsContainer?.querySelector('.category-suggestions-list');
         const categorySelection = document.getElementById('categorySelection');
         const categorySelect = document.getElementById('selectedCategory');
+        const backdrop = document.getElementById('categorySuggestionsBackdrop');
+        const isMobile = () => window.innerWidth <= 768;
         
         if (!suggestionsList || !categorySelect) return;
         
@@ -6028,20 +6075,37 @@
           categorySelect.appendChild(option);
         });
         
-        // Show suggestions (desktop only due to mobile check in input handler)
+        // Show suggestions
         suggestionsContainer.style.display = 'block';
+        
+        // Show backdrop on mobile
+        if (isMobile() && backdrop) {
+          backdrop.style.display = 'block';
+        }
         
         if (categorySelection) {
           categorySelection.style.display = 'block';
+          // Blur the category selection when suggestions are showing
+          categorySelection.classList.add('blurred');
         }
       }
       
       hideCategorySuggestions() {
         const suggestionsContainer = document.getElementById('categorySuggestions');
         const categorySelection = document.getElementById('categorySelection');
+        const backdrop = document.getElementById('categorySuggestionsBackdrop');
         
         if (suggestionsContainer) {
           suggestionsContainer.style.display = 'none';
+        }
+        
+        if (backdrop) {
+          backdrop.style.display = 'none';
+        }
+        
+        // Remove blur effect from category selection
+        if (categorySelection) {
+          categorySelection.classList.remove('blurred');
         }
         
         // Keep category selection visible if a category is selected
@@ -6054,11 +6118,17 @@
       selectCategory(category) {
         const categorySelect = document.getElementById('selectedCategory');
         const categoryNameInput = document.getElementById('selectedCategoryName');
+        const categorySelection = document.getElementById('categorySelection');
         
         if (categorySelect && categoryNameInput) {
           // Set the selected category
           categorySelect.value = category.id;
           categoryNameInput.value = category.name;
+          
+          // Remove blur effect when category is selected
+          if (categorySelection) {
+            categorySelection.classList.remove('blurred');
+          }
           
           // Hide suggestions but keep selection visible
           const suggestionsContainer = document.getElementById('categorySuggestions');
@@ -6079,6 +6149,59 @@
         }
       }
       
+      // Populate all categories for mobile advanced selection
+      async populateAllCategories() {
+        const categorySelect = document.getElementById('selectedCategory');
+        const categoryNameInput = document.getElementById('selectedCategoryName');
+        
+        if (!categorySelect) return;
+        
+        try {
+          // Fetch all available categories
+          const response = await fetch('/api/categories');
+          const data = await response.json();
+          
+          if (data.success && data.categories) {
+            // Clear existing options
+            categorySelect.innerHTML = '<option value="">All categories</option>';
+            
+            // Add all categories
+            data.categories.forEach(category => {
+              const option = document.createElement('option');
+              option.value = category.id;
+              option.textContent = category.name;
+              categorySelect.appendChild(option);
+            });
+            
+            // Handle category selection change
+            if (categoryNameInput) {
+              categorySelect.addEventListener('change', (e) => {
+                const selectedOption = e.target.options[e.target.selectedIndex];
+                const categoryName = selectedOption.text === 'All categories' ? '' : selectedOption.text;
+                categoryNameInput.value = categoryName;
+                
+                // Update submit button based on category selection
+                const submitBtn = document.querySelector('#addKeywordForm button[type="submit"]');
+                if (submitBtn) {
+                  if (categoryName) {
+                    submitBtn.textContent = `Add Keyword with Category`;
+                    submitBtn.classList.add('btn-success');
+                    submitBtn.classList.remove('btn-primary');
+                  } else {
+                    submitBtn.textContent = `+ Add Keyword`;
+                    submitBtn.classList.add('btn-primary');
+                    submitBtn.classList.remove('btn-success');
+                  }
+                }
+              });
+            }
+          }
+        } catch (error) {
+          console.error('Error fetching categories:', error);
+          // Fallback to basic categories or keep empty
+        }
+      }
+      
       // Advanced search modal functionality
       showAdvancedSearch(keywordId) {
         const keyword = this.keywords.find(k => k.id === keywordId);
@@ -6089,7 +6212,7 @@
           <div class="advanced-search-modal" id="advancedSearchModal">
             <div class="advanced-search-content">
               <div class="advanced-search-header">
-                <h3 class="advanced-search-title">🔍 Advanced Search Configuration</h3>
+                <h3 class="advanced-search-title">Advanced Search Configuration</h3>
                 <button class="advanced-search-close" onclick="keywordsManager.closeAdvancedSearch()">×</button>
               </div>
               
@@ -6891,16 +7014,9 @@
       
       async deleteKeyword(keywordId, keywordTerm) {
         try {
-          // Confirm deletion with enhanced modal
-          const confirmed = await customModal.confirmDelete(
-            keywordTerm,
-            'keyword',
-            { 
-              confirmText: 'Delete Keyword',
-              cancelText: 'Cancel',
-              warningMessage: 'This will permanently remove the keyword and stop any active sniper searches for it.'
-            }
-          );
+          // Simple delete confirmation
+          const confirmed = await customModal.confirmDelete(keywordTerm);
+          
           if (!confirmed) {
             return;
           }

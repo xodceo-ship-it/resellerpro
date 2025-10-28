@@ -168,21 +168,27 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 16px;
-      border: none;
-      border-radius: var(--radius);
+      padding: 8px 16px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
       font-size: 14px;
       font-weight: 500;
       text-decoration: none;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.3s ease;
       background: var(--surface);
       color: var(--txt);
-      border: 1px solid var(--border);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+      min-height: 36px;
     }
     
     .btn:hover {
       background: var(--surface-elevated);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
     
     .btn-primary {
@@ -194,6 +200,8 @@
     .btn-primary:hover {
       background: var(--primary-hover);
       border-color: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
     }
     
     .btn-secondary {
@@ -205,16 +213,21 @@
     .btn-secondary:hover {
       background: var(--surface-elevated);
       border-color: var(--border);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
     
     .btn-outline {
-      background: transparent;
+      background: var(--surface);
       color: var(--txt);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
     }
     
     .btn-outline:hover {
       background: var(--surface);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
     
     .btn-success {
@@ -226,6 +239,8 @@
     .btn-success:hover {
       background: #059669;
       border-color: #059669;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
     }
     
     .btn-danger {
@@ -234,9 +249,9 @@
       border-color: var(--danger);
     }
     
-    .btn-danger:hover {
-      background: var(--danger-hover);
-      border-color: var(--danger-hover);
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
     
     /* Panels */
@@ -582,13 +597,30 @@
     }
     
     .api-link-container .form-input {
-      flex: 1;
       margin-bottom: 0;
     }
     
     .api-link-container .btn {
       flex-shrink: 0;
       white-space: nowrap;
+    }
+    
+    /* Make copy button smaller on all screen sizes and match input height */
+    .api-link-container #copyApiLink {
+      padding: 6px 12px;
+      font-size: 12px;
+      min-width: 75px;
+      height: 40px;
+      flex: 0 0 30%;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius) !important;
+      box-sizing: border-box;
+    }
+    
+    .api-link-container .form-input {
+      height: 40px;
+      flex: 0 0 70%;
+      padding: 8px 12px;
     }
     
     /* Responsive */
@@ -696,6 +728,26 @@
         font-size: 13px;
         line-height: 1.3;
       }
+      
+      /* Mobile API link container - maintain 70/30 layout */
+      .api-link-container #copyApiLink {
+        padding: 6px 8px;
+        font-size: 11px;
+        min-width: 65px;
+        height: 36px;
+        flex: 0 0 30%;
+        white-space: nowrap;
+        border: 1px solid var(--border) !important;
+        border-radius: var(--radius) !important;
+        box-sizing: border-box;
+      }
+      
+      .api-link-container .form-input {
+        flex: 0 0 70%;
+        font-size: 11px;
+        height: 36px;
+        padding: 6px 10px;
+      }
     }
     
     @media (max-width: 480px) {
@@ -711,6 +763,25 @@
       .page-subtitle {
         font-size: 12px;
         line-height: 1.3;
+      }
+      
+      /* Even smaller copy button on very small screens - maintain 70/30 */
+      .api-link-container #copyApiLink {
+        padding: 4px 6px;
+        font-size: 10px;
+        min-width: 55px;
+        height: 32px;
+        flex: 0 0 30%;
+        border: 1px solid var(--border) !important;
+        border-radius: var(--radius) !important;
+        box-sizing: border-box;
+      }
+      
+      .api-link-container .form-input {
+        flex: 0 0 70%;
+        font-size: 10px;
+        height: 32px;
+        padding: 4px 8px;
       }
     }
   </style>

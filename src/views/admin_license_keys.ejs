@@ -220,36 +220,48 @@
         }
         
         .btn {
-            padding: 10px 16px;
+            padding: 12px 20px;
             border: none;
-            border-radius: var(--radius);
+            border-radius: 4px;
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
             cursor: pointer;
             text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
+            display: inline-block;
+            text-align: center;
             transition: all 0.2s ease;
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            min-height: 44px;
         }
         
         .btn-primary {
             background: var(--primary);
             color: white;
+            border-color: var(--primary);
         }
         
         .btn-primary:hover {
             background: var(--primary-hover);
+            border-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
         }
         
         .btn-outline {
-            background: transparent;
+            background: var(--surface);
             color: var(--txt);
-            border: 1px solid var(--border);
+            border: 2px solid var(--border);
         }
         
         .btn-outline:hover {
             background: var(--surface-elevated);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
         
         .btn-sm {
@@ -266,37 +278,51 @@
         .btn-success {
             background: var(--success);
             color: white;
+            border-color: var(--success);
         }
         
         .btn-success:hover {
             background: #059669;
+            border-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
         }
         
         .btn-warning {
             background: var(--warning);
             color: white;
+            border-color: var(--warning);
         }
         
         .btn-warning:hover {
             background: #d97706;
+            border-color: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
         }
         
         .btn-danger {
             background: var(--danger);
             color: white;
+            border-color: var(--danger);
         }
         
         .btn-danger:hover {
             background: var(--danger-hover);
+            border-color: var(--danger-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
         }
         
         .btn-secondary {
             background: var(--secondary);
             color: white;
+            border-color: var(--secondary);
         }
         
-        .btn-secondary:hover {
-            background: #4b5563;
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
         
         .badge-success {

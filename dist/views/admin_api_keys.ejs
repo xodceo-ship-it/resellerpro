@@ -57,7 +57,6 @@
     
     .header-content {
       display: flex;
-      overflow-x: hidden;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
@@ -65,7 +64,6 @@
     
     .page-title-section {
       display: flex;
-      overflow-x: hidden;
       flex-direction: column;
       align-items: flex-start;
       gap: 4px;
@@ -78,7 +76,6 @@
     
     .header-left {
       display: flex;
-      overflow-x: hidden;
       align-items: center;
       gap: 16px;
     }
@@ -169,7 +166,6 @@
     /* Quick Access Button Styles for Back Navigation */
     .quick-access-btn {
       display: flex;
-      overflow-x: hidden;
       align-items: center;
       gap: 8px;
       padding: 8px 12px;
@@ -222,37 +218,42 @@
       background: var(--primary);
       color: white;
     }
-    
+
     .btn-primary:hover {
       background: var(--primary-hover);
     }
-    
+
     .btn-secondary {
       background: var(--secondary);
       color: white;
     }
-    
+
     .btn-secondary:hover {
       background: #4b5563;
     }
-    
+
     .btn-danger {
       background: var(--danger);
       color: white;
     }
-    
+
     .btn-danger:hover {
       background: var(--danger-hover);
     }
-    
+
     .btn-outline {
       background: transparent;
       color: var(--txt);
       border: 1px solid var(--border);
     }
-    
+
     .btn-outline:hover {
       background: var(--surface-elevated);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
     
     .btn-thin {
@@ -269,7 +270,6 @@
       padding: 20px;
       margin-bottom: 24px;
       display: flex;
-      overflow-x: hidden;
       gap: 16px;
       align-items: center;
       flex-wrap: wrap;
@@ -356,9 +356,30 @@
     /* Actions */
     .actions {
       display: flex;
-      overflow-x: hidden;
       gap: 8px;
       align-items: center;
+    }
+    
+    /* Button Groups */
+    .button-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    /* Mobile button group responsive */
+    @media (max-width: 768px) {
+      .button-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      
+      .button-group .btn {
+        width: 100%;
+        justify-content: center;
+      }
     }
     
     /* Modal */
@@ -383,7 +404,6 @@
       max-height: 90vh;
       overflow: hidden;
       display: flex;
-      overflow-x: hidden;
       flex-direction: column;
     }
     
@@ -734,17 +754,20 @@
       /* Modal mobile optimization */
       .modal {
         width: 95%;
-        max-height: 95vh;
-        margin: 20px;
+        max-height: 90vh;
+        margin: 10px;
       }
       
-      .modal-header,
-      .modal-body,
-      .modal-footer {
-        padding: 16px;
+      .modal-header {
+        padding: 12px 16px;
+      }
+      
+      .modal-body {
+        padding: 8px 16px 12px;
       }
       
       .modal-footer {
+        padding: 12px 16px;
         flex-direction: column;
         gap: 8px;
       }
@@ -752,6 +775,32 @@
       .modal-footer .btn {
         width: 100%;
         justify-content: center;
+        padding: 12px 16px;
+        min-height: 44px;
+      }
+      
+      /* Compact modal titles on mobile */
+      .modal-title {
+        font-size: 18px;
+        margin-bottom: 4px;
+      }
+      
+      .modal-subtitle {
+        font-size: 13px;
+      }
+      
+      /* Form grid mobile optimization */
+      .form-grid {
+        gap: 12px;
+      }
+      
+      .form-group {
+        margin-bottom: 12px;
+      }
+      
+      .form-label {
+        font-size: 13px;
+        margin-bottom: 6px;
       }
       
       /* Fix user dropdown positioning on mobile */
@@ -801,6 +850,65 @@
         max-height: 100vh;
         margin: 0;
         border-radius: 0;
+      }
+      
+      /* Extra compact for very small screens */
+      .modal-header {
+        padding: 10px 12px;
+      }
+      
+      .modal-body {
+        padding: 6px 12px 10px;
+      }
+      
+      .modal-footer {
+        padding: 10px 12px;
+      }
+      
+      .modal-title {
+        font-size: 16px;
+        margin-bottom: 2px;
+      }
+      
+      .modal-subtitle {
+        font-size: 12px;
+      }
+      
+      .form-grid {
+        gap: 10px;
+      }
+      
+      .form-group {
+        margin-bottom: 10px;
+      }
+      
+      .form-label {
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      
+      .form-input,
+      .form-select,
+      .form-textarea {
+        font-size: 14px;
+        padding: 10px 12px;
+        min-height: 40px;
+      }
+      
+      .toggle {
+        width: 40px;
+        height: 20px;
+      }
+      
+      .toggle-slider:before {
+        height: 14px;
+        width: 14px;
+        left: 3px;
+        bottom: 3px;
+      }
+      
+      .toggle input:checked + .toggle-slider:before {
+        transform: translateX(20px);
       }
     }
     /* Mobile Responsive */
@@ -881,9 +989,9 @@
             <strong>Token Expiry:</strong> <%= new Date(tokenExpiry).toLocaleString() %>
           </div>
         <% } %>
-        <div style="margin-bottom: 16px;">
+        <div class="button-group" style="margin-bottom: 16px;">
           <button class="btn btn-outline" onclick="location.reload()">🔄 Refresh</button>
-          <button class="btn btn-warning" onclick="checkRateLimits()" style="margin-left: 8px;">📊 Check Rate Limits</button>
+          <button class="btn btn-warning" onclick="checkRateLimits()">📊 Check Rate Limits</button>
         </div>
       </div>
 
@@ -986,7 +1094,6 @@
       <button class="btn btn-primary" onclick="apiKeysManager.openAddModal()">
         ➕ Add API Key
       </button>
-      
       <button class="btn btn-outline" onclick="apiKeysManager.refreshData()">
         🔄 Refresh
       </button>
@@ -1073,7 +1180,6 @@
           <div class="form-group" style="grid-column: 1 / -1;">
             <label class="form-label">Status</label>
             <div style="display: flex; align-items: center; gap: 12px;">
-      overflow-x: hidden;
               <label class="toggle">
                 <input type="checkbox" id="modalActive" checked>
                 <span class="toggle-slider"></span>
@@ -1183,7 +1289,6 @@
               <td>
                 <div style="min-width: 120px;">
                   <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
-      overflow-x: hidden;
                     <span>${key.daily_calls_used.toLocaleString()}</span>
                     <span>${key.daily_calls_limit.toLocaleString()}</span>
                   </div>
@@ -1408,11 +1513,14 @@
       }
     }
     
-      });
-    }
-    
     // Initialize manager
-    const apiKeysManager = new ApiKeysManager();
+    let apiKeysManager;
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      apiKeysManager = new ApiKeysManager();
+      // Make it globally accessible
+      window.apiKeysManager = apiKeysManager;
+    });
     
     // Check eBay API rate limits function
     async function checkRateLimits() {
@@ -1459,28 +1567,23 @@
           rateLimitInfo.innerHTML = `
             <div style="margin-bottom: 16px;">
               <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-      overflow-x: hidden;
                 <span style="color: ${statusColor}; font-size: 18px;">${statusIcon}</span>
                 <span style="font-weight: 600; color: ${statusColor};">${percentage}% Used</span>
               </div>
               <div style="background: var(--surface); padding: 12px; border-radius: var(--radius);">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-      overflow-x: hidden;
                   <span>API Calls Used:</span>
                   <strong>${usage.calls.toLocaleString()}</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-      overflow-x: hidden;
                   <span>Remaining Calls:</span>
                   <strong style="color: ${statusColor};">${remaining.toLocaleString()}</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-      overflow-x: hidden;
                   <span>Total Quota:</span>
                   <strong>${usage.quota.toLocaleString()}</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between;">
-      overflow-x: hidden;
                   <span>Resets At:</span>
                   <strong>${new Date(usage.resetTime).toLocaleString()}</strong>
                 </div>
