@@ -22,6 +22,9 @@
   justify-content: center;
   z-index: 9999;
   backdrop-filter: blur(6px);
+  -webkit-overflow-scrolling: touch;
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .custom-modal-overlay.show {
@@ -39,6 +42,8 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  touch-action: manipulation;
+  overscroll-behavior: contain;
 }
 
 
@@ -102,6 +107,41 @@
   background: var(--danger-hover);
 }
 
+/* Mobile optimizations */
+@media (max-width: 768px) {
+  .custom-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  
+  .custom-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 80vh;
+    border-radius: 16px 16px 0 0;
+    margin: 0;
+  }
+  
+  .custom-modal-body {
+    padding: 20px;
+    font-size: 16px;
+  }
+  
+  .custom-modal-footer {
+    padding: 16px 20px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .custom-modal-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 16px;
+    padding: 12px 16px;
+  }
+}
+
 @media (max-width: 768px) {
   .custom-modal {
     width: 95%;
@@ -147,13 +187,35 @@ window.customModal = {
   },
   
   show() {
-    this.overlay.classList.add('show');
+    // Prevent body scrolling on mobile
     document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${window.scrollY}px`;
+    document.body.style.width = '100%';
+    
+    this.overlay.classList.add('show');
+    
+    // Add touch event handling for mobile
+    this.overlay.addEventListener('touchstart', this.handleTouchStart.bind(this));
+    this.overlay.addEventListener('touchmove', this.handleTouchMove.bind(this));
   },
   
   hide() {
     this.overlay.classList.remove('show');
+    
+    // Restore body scrolling
+    const scrollY = document.body.style.top;
     document.body.style.overflow = '';
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    if (scrollY) {
+      window.scrollTo(0, parseInt(scrollY || '0') * -1);
+    }
+    
+    // Remove touch event listeners
+    this.overlay.removeEventListener('touchstart', this.handleTouchStart.bind(this));
+    this.overlay.removeEventListener('touchmove', this.handleTouchMove.bind(this));
   },
   
   close(result) {
@@ -254,6 +316,19 @@ window.customModal = {
       
       this.show();
     });
+  },
+  
+  // Handle touch events to prevent background scrolling
+  handleTouchStart(e) {
+    if (e.target === this.overlay) {
+      e.preventDefault();
+    }
+  },
+  
+  handleTouchMove(e) {
+    if (e.target === this.overlay) {
+      e.preventDefault();
+    }
   }
 };
 
