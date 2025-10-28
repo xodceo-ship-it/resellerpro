@@ -2199,6 +2199,8 @@
       align-items: center;
       justify-content: center;
       z-index: 10000;
+      -webkit-overflow-scrolling: touch;
+      overflow: hidden;
     }
     
     .advanced-search-content {
@@ -2212,6 +2214,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      touch-action: manipulation;
     }
     
     .advanced-search-header {
@@ -3205,6 +3208,58 @@
       .modes-demo-section {
         padding: 20px;
         margin-top: 24px;
+      }
+      
+      /* Mobile modal optimizations */
+      .advanced-search-modal {
+        align-items: flex-end;
+        padding: 0;
+      }
+      
+      .advanced-search-content {
+        width: 100%;
+        max-width: 100%;
+        max-height: 85vh;
+        border-radius: 16px 16px 0 0;
+        margin: 0;
+      }
+      
+      .advanced-search-header {
+        padding: 16px 20px;
+        border-radius: 16px 16px 0 0;
+      }
+      
+      .advanced-search-title {
+        font-size: 16px;
+      }
+      
+      .advanced-search-form {
+        padding: 16px 20px;
+        max-height: calc(85vh - 120px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      
+      .search-actions {
+        padding: 16px 20px;
+        gap: 8px;
+        flex-direction: column;
+      }
+      
+      .search-actions .btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+      }
+      
+      /* Modal backdrop touch handling */
+      .modal, .advanced-search-modal {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+      }
+      
+      .modal-content, .advanced-search-content {
+        overscroll-behavior: contain;
       }
 
       .modes-comparison {
@@ -5610,6 +5665,12 @@
       showAdvancedFilters(keywordId) {
         console.log('Showing advanced filters for keyword:', keywordId);
         
+        // Prevent body scrolling on mobile
+        document.body.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${window.scrollY}px`;
+        document.body.style.width = '100%';
+        
         // Load filter options and show modal
         this.loadFilterOptions().then(() => {
           const modal = document.getElementById('advancedFiltersModal');
@@ -5802,6 +5863,16 @@
         const modal = document.getElementById('advancedFiltersModal');
         if (modal) {
           modal.style.display = 'none';
+          
+          // Restore body scrolling
+          const scrollY = document.body.style.top;
+          document.body.style.overflow = '';
+          document.body.style.position = '';
+          document.body.style.top = '';
+          document.body.style.width = '';
+          if (scrollY) {
+            window.scrollTo(0, parseInt(scrollY || '0') * -1);
+          }
         }
       }
       
@@ -6207,6 +6278,12 @@
         const keyword = this.keywords.find(k => k.id === keywordId);
         if (!keyword) return;
         
+        // Prevent body scrolling on mobile
+        document.body.style.overflow = 'hidden';
+        document.body.style.position = 'fixed';
+        document.body.style.top = `-${window.scrollY}px`;
+        document.body.style.width = '100%';
+        
         // Create comprehensive advanced search modal
         const modalHtml = `
           <div class="advanced-search-modal" id="advancedSearchModal">
@@ -6367,12 +6444,35 @@
             this.closeAdvancedSearch();
           }
         });
+        
+        // Prevent touch events from passing through on mobile
+        modal.addEventListener('touchstart', (e) => {
+          if (e.target === modal) {
+            e.preventDefault();
+          }
+        });
+        
+        modal.addEventListener('touchmove', (e) => {
+          if (e.target === modal) {
+            e.preventDefault();
+          }
+        });
       }
       
       closeAdvancedSearch() {
         const modal = document.getElementById('advancedSearchModal');
         if (modal) {
           modal.remove();
+        }
+        
+        // Restore body scrolling
+        const scrollY = document.body.style.top;
+        document.body.style.overflow = '';
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        if (scrollY) {
+          window.scrollTo(0, parseInt(scrollY || '0') * -1);
         }
       }
       
@@ -7140,6 +7240,21 @@
         const modal = document.getElementById('advancedFiltersModal');
         if (modal && e.target === modal) {
           keywordsManager.hideAdvancedFilters();
+        }
+      });
+      
+      // Add touch event handling for mobile
+      document.addEventListener('touchstart', (e) => {
+        const modal = document.getElementById('advancedFiltersModal');
+        if (modal && e.target === modal) {
+          e.preventDefault();
+        }
+      });
+      
+      document.addEventListener('touchmove', (e) => {
+        const modal = document.getElementById('advancedFiltersModal');
+        if (modal && e.target === modal) {
+          e.preventDefault();
         }
       });
     });
