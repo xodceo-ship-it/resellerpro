@@ -1,9 +1,55 @@
-# Railway deployment ignore
-node_modules
-.git
-.DS_Store
-*.log
-backups
-dist
-.env*
+# Dependencies
+node_modules/
+npm-debug.log*
 
+# Build artifacts (will be built in Docker)
+dist/
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+data.db*
+
+# Git
+.git/
+.gitignore
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Backups
+backups/
+*.backup
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Documentation (not needed in container)
+*.md
+!README.md
+
+# Scripts (not needed in production)
+scripts/
+git-backups/
+
+# Source code backups
+ebay-alerts-backup-*.json
+ebay-alerts-source-*.zip
+
+# Docker files
+docker-compose*.yml
+.dockerignore

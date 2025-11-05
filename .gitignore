@@ -2,3 +2,23 @@
 # SQLite temporary files
 data.db-shm
 data.db-wal
+
+# Dependencies
+node_modules/
+
+# OS files
+.DS_Store
+.DS_Store?
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# Backups
+backups/
+*.backup
+
+# Build artifacts
+ dist/
+
