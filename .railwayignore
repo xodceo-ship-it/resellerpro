@@ -1,0 +1,65 @@
+# Dependencies (Railway will install these)
+node_modules/
+
+# Database files (Railway will create its own)
+data.db
+data.db-shm
+data.db-wal
+*.db
+
+# Backup files
+backups/
+*.backup
+
+# Git files
+.git/
+.gitignore
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Docker files
+.docker/
+**/.docker/
+docker-compose*.yml
+Dockerfile
+.dockerignore
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files (Railway uses its own env vars)
+.env
+.env.local
+.env.*.local
+
+# Build artifacts (Railway will build from source)
+# Note: dist/ is excluded but Railway will rebuild it during deployment
+dist/
+
+# Documentation (not needed for deployment)
+*.md
+!README.md
+
+# Scripts that aren't needed in production
+scripts/
+
+# Source code backups
+git-backups/
+ebay-alerts-backup-*.json
+ebay-alerts-source-*.zip
+

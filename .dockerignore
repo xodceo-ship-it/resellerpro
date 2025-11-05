@@ -1,0 +1,9 @@
+# Railway deployment ignore
+node_modules
+.git
+.DS_Store
+*.log
+backups
+dist
+.env*
+

@@ -7176,6 +7176,19 @@
     document.addEventListener('DOMContentLoaded', function() {
       console.log('DOM loaded, adding advanced filters modal...');
       
+      // Check URL parameters for error messages
+      const urlParams = new URLSearchParams(window.location.search);
+      const error = urlParams.get('error');
+      
+      if (error === 'telegram_required') {
+        keywordsManager.showNotification(
+          'Telegram Configuration Required',
+          'Keywords cannot be created or run until you configure your Telegram settings. Please set up your bot token and chat ID in <a href="/telegram-config" style="color: var(--primary); text-decoration: underline;">Telegram Configuration</a>.',
+          'error',
+          10000 // Show for 10 seconds
+        );
+      }
+      
       const advancedFiltersModal = `
       <div id="advancedFiltersModal" class="modal" style="display: none;">
         <div class="modal-content">

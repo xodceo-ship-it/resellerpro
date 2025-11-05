@@ -627,22 +627,145 @@
             max-width: 33.333333%;
         }
         
+        /* Stats card mobile optimization */
+        .col-6 {
+            flex: 0 0 50%;
+            max-width: 50%;
+        }
+        
         .col-12 {
             flex: 0 0 100%;
             max-width: 100%;
         }
         
-        /* Action Buttons */
-        .action-buttons {
-            display: flex;
-            gap: 12px;
+        /* Action Dropdown */
+        .action-dropdown-container {
+            position: relative;
+            display: inline-block;
             margin-bottom: 24px;
+        }
+        
+        .action-dropdown-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-dropdown-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .action-dropdown-btn .chevron {
+            transition: transform 0.2s ease;
+        }
+        
+        .action-dropdown-btn.open .chevron {
+            transform: rotate(180deg);
+        }
+        
+        .action-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            min-width: 280px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            background: rgba(26, 26, 26, 0.95);
+        }
+        
+        .action-dropdown.show {
+            display: block !important;
+        }
+        
+        .action-dropdown-menu {
+            padding: 8px 0;
+        }
+        
+        .action-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--txt);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+        }
+        
+        .action-dropdown-item:hover {
+            background: var(--surface);
+            color: var(--txt);
+        }
+        
+        .action-dropdown-item .action-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .action-dropdown-separator {
+            border-top: 1px solid var(--border);
+            margin: 4px 0;
+        }
+        
+        .action-dropdown-item.danger {
+            color: var(--danger);
+        }
+        
+        .action-dropdown-item.danger:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        /* Subscription cards mobile layout */
+        .subscription-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -12px;
+        }
+        
+        @media (max-width: 768px) {
+            .subscription-row .col-md-4:nth-child(3) {
+                display: flex;
+                justify-content: center;
+            }
+            
+            .subscription-row .col-md-4:nth-child(3) .card {
+                max-width: 280px;
+                width: 100%;
+            }
         }
         
         /* Mobile Responsive */
         @media (max-width: 768px) {
             .container {
                 padding: 0 16px;
+            }
+            
+            .row {
+                margin: 0 -6px;
             }
             
             .header-content {
@@ -667,10 +790,22 @@
                 line-height: 1.3;
             }
             
-            .col-md-3,
+            .col-md-3 {
+                flex: 0 0 50%;
+                max-width: 50%;
+                padding: 0 6px;
+            }
+            
             .col-md-4 {
+                flex: 0 0 50%;
+                max-width: 50%;
+                padding: 0 6px;
+            }
+            
+            .col-md-4:nth-child(3) {
                 flex: 0 0 100%;
                 max-width: 100%;
+                padding: 0 12px;
             }
             
             .table-responsive {
@@ -696,18 +831,20 @@
                 margin: 20px;
             }
             
-            .action-buttons {
-                flex-direction: row;
-                flex-wrap: wrap;
-                gap: 8px;
+            .action-dropdown-container {
+                width: 100%;
             }
             
-            .action-buttons .btn {
-                flex: 1;
-                min-width: 120px;
+            .action-dropdown-btn {
+                width: 100%;
                 justify-content: center;
-                padding: 10px 12px;
-                font-size: 13px;
+            }
+            
+            .action-dropdown {
+                left: 50%;
+                transform: translateX(-50%);
+                min-width: 90vw;
+                max-width: 320px;
             }
             
             .btn-icon {
@@ -779,6 +916,10 @@
                 padding: 0 12px;
             }
             
+            .row {
+                margin: 0 -4px;
+            }
+            
             .page-title {
                 font-size: 18px;
                 line-height: 1.2;
@@ -789,12 +930,48 @@
                 line-height: 1.3;
             }
             
+            .col-md-3 {
+                padding: 0 4px;
+                margin-bottom: 12px;
+            }
+            
             .stats-card {
                 padding: 12px;
             }
             
+            .stats-card h6 {
+                font-size: 11px !important;
+                margin-bottom: 4px !important;
+            }
+            
             .stats-card h3 {
-                font-size: 18px;
+                font-size: 18px !important;
+            }
+            
+            .stats-card .fas {
+                font-size: 18px !important;
+            }
+            
+            .col-md-4 {
+                padding: 0 4px;
+                margin-bottom: 12px;
+            }
+            
+            .col-md-4:nth-child(3) {
+                padding: 0 8px;
+            }
+            
+            .card-body {
+                padding: 12px;
+            }
+            
+            .card-title {
+                font-size: 12px !important;
+                margin-bottom: 4px !important;
+            }
+            
+            .card-body h4 {
+                font-size: 18px !important;
             }
             
             .table th,
@@ -860,28 +1037,38 @@
             </a>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="action-buttons">
-            <button class="btn btn-primary" onclick="openCreateKeyModal()">
-                <i class="fas fa-plus"></i>
-                Generate New Key
+        <!-- Action Dropdown -->
+        <div class="action-dropdown-container">
+            <button class="action-dropdown-btn" onclick="toggleActionDropdown()" id="actionDropdownBtn">
+                <i class="fas fa-cog"></i>
+                <span>License Actions</span>
+                <i class="fas fa-chevron-down chevron"></i>
             </button>
-            <button class="btn btn-primary" onclick="openBulkGeneratorModal()">
-                <i class="fas fa-layer-group"></i>
-                Bulk Generator
-            </button>
-            <button class="btn btn-success" onclick="openExportModal()">
-                <i class="fas fa-download"></i>
-                Export Keys
-            </button>
-            <button class="btn btn-outline" onclick="openCleanupModal()">
-                <i class="fas fa-broom"></i>
-                Cleanup Expired Subscriptions
-            </button>
-            <button class="btn btn-outline" onclick="openCleanupExpiredKeysModal()" style="border-color: var(--danger); color: var(--danger);">
-                <i class="fas fa-trash"></i>
-                Delete Expired License Keys
-            </button>
+            <div class="action-dropdown" id="actionDropdown">
+                <div class="action-dropdown-menu">
+                    <button class="action-dropdown-item" onclick="openCreateKeyModal(); closeActionDropdown();">
+                        <i class="fas fa-plus action-icon"></i>
+                        <span>Generate New Key</span>
+                    </button>
+                    <button class="action-dropdown-item" onclick="openBulkGeneratorModal(); closeActionDropdown();">
+                        <i class="fas fa-layer-group action-icon"></i>
+                        <span>Bulk Generator</span>
+                    </button>
+                    <button class="action-dropdown-item" onclick="openExportModal(); closeActionDropdown();">
+                        <i class="fas fa-download action-icon"></i>
+                        <span>Export Keys</span>
+                    </button>
+                    <div class="action-dropdown-separator"></div>
+                    <button class="action-dropdown-item" onclick="openCleanupModal(); closeActionDropdown();">
+                        <i class="fas fa-broom action-icon"></i>
+                        <span>Cleanup Expired Subscriptions</span>
+                    </button>
+                    <button class="action-dropdown-item danger" onclick="openCleanupExpiredKeysModal(); closeActionDropdown();">
+                        <i class="fas fa-trash action-icon"></i>
+                        <span>Delete Expired License Keys</span>
+                    </button>
+                </div>
+            </div>
         </div>
 
         <!-- Statistics Cards -->
@@ -941,7 +1128,7 @@
         </div>
 
         <!-- Subscription Statistics -->
-        <div class="row" style="margin-bottom: 24px;">
+        <div class="row subscription-row" style="margin-bottom: 24px;">
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-body">
@@ -1731,6 +1918,44 @@
             }
         }
 
+        // Action dropdown functionality
+        function toggleActionDropdown() {
+            const dropdown = document.getElementById('actionDropdown');
+            const btn = document.getElementById('actionDropdownBtn');
+            
+            if (dropdown && btn) {
+                dropdown.classList.toggle('show');
+                btn.classList.toggle('open');
+            }
+        }
+        
+        function closeActionDropdown() {
+            const dropdown = document.getElementById('actionDropdown');
+            const btn = document.getElementById('actionDropdownBtn');
+            
+            if (dropdown && btn) {
+                dropdown.classList.remove('show');
+                btn.classList.remove('open');
+            }
+        }
+        
+        // Close action dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const container = document.querySelector('.action-dropdown-container');
+            const dropdown = document.getElementById('actionDropdown');
+            
+            if (container && dropdown && !container.contains(event.target)) {
+                closeActionDropdown();
+            }
+        });
+        
+        // Close action dropdown on escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeActionDropdown();
+            }
+        });
+        
         // User dropdown functionality
         function toggleUserDropdown() {
             const dropdown = document.getElementById('userDropdown');

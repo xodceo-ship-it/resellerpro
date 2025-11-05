@@ -1795,6 +1795,12 @@ app.post("/keywords", requireAuth, async (req: any, res) => {
   if (!term) {
     return res.redirect("/keywords");
   }
+
+  // Check if user has Telegram configured
+  if (!hasTelegramConfig(req.user.id)) {
+    console.log(`🚫 User ${req.user.id} attempted to create keyword without Telegram configured`);
+    return res.redirect("/keywords?error=telegram_required");
+  }
   
   try {
     // Extract category data from the form
@@ -2433,6 +2439,21 @@ app.get("/test", requireAuth, async (_req, res) => {
 });
 
 /* ============================================================================
+   Helper Functions
+   ========================================================================== */
+
+// Check if user has Telegram configured
+function hasTelegramConfig(userId: number): boolean {
+  try {
+    const config = db.prepare("SELECT id FROM user_telegram_config WHERE user_id = ? AND is_active = 1 AND bot_token IS NOT NULL AND chat_id IS NOT NULL").get(userId);
+    return !!config;
+  } catch (error) {
+    console.error('Error checking Telegram config:', error);
+    return false;
+  }
+}
+
+/* ============================================================================
    Admin (list + manage modal APIs)
    ========================================================================== */
 const qUsers = db.prepare(`
@@ -2443,6 +2464,7 @@ const qUsers = db.prepare(`
   GROUP BY u.id
   ORDER BY u.created_at DESC
 `);
+
 
 // Single-user fetch for modal
 const qUserDetails = db.prepare(`
@@ -2616,6 +2638,15 @@ app.post("/admin/keywords/:userId", requireAdmin, async (req: any, res) => {
     const userExists = db.prepare("SELECT id FROM users WHERE id = ?").get(userId);
     if (!userExists) {
       return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    // Check if user has Telegram configured
+    if (!hasTelegramConfig(userId)) {
+      return res.status(400).json({ 
+        success: false, 
+        message: "Keywords cannot be created until the user configures their Telegram settings. Please ensure the user has set up their bot token and chat ID in the Telegram configuration.",
+        error_type: "telegram_required"
+      });
     }
 
     // Parse numeric values properly

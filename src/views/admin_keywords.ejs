@@ -1,1885 +1,1147 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Admin — <%= target.username %> Keywords</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <style>
-    :root { 
-      --bg:#0a0a0a; 
-      --surface:#111111; 
-      --surface-elevated:#1a1a1a;
-      --txt:#ffffff; 
-      --txt-secondary:#a0a0a0; 
-      --txt-muted:#666666; 
-      --border:#2a2a2a; 
-      --border-light:#333333;
-      --primary:#3b82f6; 
-      --primary-hover:#2563eb;
-      --secondary:#374151; 
-      --success:#10b981; 
-      --warning:#f59e0b; 
-      --danger:#ef4444; 
-      --danger-hover:#dc2626;
-      --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-      --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-      --radius:8px;
-      --radius-lg:12px;
-    }
-    
-    * {
-      box-sizing: border-box;
-    }
-    
-    body { 
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
-      background:var(--bg); 
-      color:var(--txt); 
-      margin:0; 
-      line-height: 1.6;
-      font-size: 14px;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-    
-    main {
-      flex: 1;
-    }
-    
-    .container { 
-      max-width: 1200px; 
-      margin: 0 auto; 
-      padding: 0 20px;
-      overflow-x: hidden;
-    }
-    
-    /* Ensure all content stays within container width */
-    .toolbar,
-    .table-container,
-    .empty-state,
-    .back-navigation,
-    .cards-container,
-    .view-toggle {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-    
-    /* Prevent any child elements from exceeding container width */
-    .toolbar *,
-    .table-container *,
-    .empty-state *,
-    .back-navigation *,
-    .cards-container *,
-    .view-toggle * {
-      max-width: 100%;
-      box-sizing: border-box;
-    }
-    
-    /* Toolbar */
-    .toolbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      margin-bottom: 24px;
-      width: 100%;
-      max-width: 100%;
-      box-sizing: border-box;
-    }
-    
-    .toolbar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-    
-    .toolbar-title {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--txt);
-    }
-    
-    .toolbar-actions {
-      display: flex;
-      gap: 12px;
-    }
-    
-    .search-container {
-      flex: 1;
-      position: relative;
-      margin-bottom: 20px;
-    }
-    
-    .search-input {
-      width: 100%;
-      padding: 14px 16px 14px 48px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      color: var(--txt);
-      font-size: 14px;
-      transition: all 0.2s;
-    }
-    
-    .search-input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-    }
-    
-    .search-icon {
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--txt-muted);
-      font-size: 18px;
-    }
-    
-    .filters-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    
-    .filter-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--txt-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    
-    .filter-select {
-      padding: 12px 16px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--txt);
-      font-size: 14px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    
-    .filter-select:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-    
-    /* Buttons */
-    .btn {
-      padding: 10px 16px;
-      border: none;
-      border-radius: var(--radius);
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-
-    /* Back Navigation */
-    .back-navigation {
-      padding: 12px 0;
-      border-top: 1px solid var(--border);
-      margin-top: 20px;
-    }
-
-    .btn-thin {
-      padding: 6px 12px;
-      font-size: 13px;
-      border-width: 1px;
-    }
-    
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-    }
-    
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-    
-    .btn-secondary {
-      background: var(--secondary);
-      color: white;
-    }
-    
-    .btn-secondary:hover {
-      background: #4b5563;
-    }
-    
-    .btn-outline {
-      background: transparent;
-      color: var(--txt);
-      border: 1px solid var(--border);
-    }
-    
-    .btn-outline:hover {
-      background: var(--surface-elevated);
-      border-color: var(--border-light);
-    }
-    
-    .btn-success {
-      background: var(--success);
-      color: white;
-    }
-    
-    .btn-success:hover {
-      background: #059669;
-    }
-    
-    /* Advanced Table */
-    .table-container {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      width: 100%;
-      max-width: 100%;
-      box-sizing: border-box;
-    }
-    
-    .table {
-      width: 100%;
-      max-width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-    
-    .table th {
-      background: var(--surface-elevated);
-      padding: 20px 16px;
-      text-align: left;
-      font-weight: 600;
-      color: var(--txt-secondary);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border-bottom: 1px solid var(--border);
-    }
-    
-    .table td {
-      padding: 20px 16px;
-      border-bottom: 1px solid var(--border-light);
-      vertical-align: middle;
-    }
-    
-    .table tbody tr:hover {
-      background: var(--surface-elevated);
-    }
-    
-    .table tbody tr:last-child td {
-      border-bottom: none;
-    }
-    
-    /* Keyword Cards */
-    .keyword-card {
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      margin-bottom: 16px;
-      transition: all 0.2s;
-    }
-    
-    .keyword-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-lg);
-    }
-    
-    .keyword-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 16px;
-    }
-    
-    .keyword-main {
-      flex: 1;
-    }
-    
-    .keyword-term {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--txt);
-      margin-bottom: 8px;
-    }
-    
-    .keyword-id {
-      font-size: 12px;
-      color: var(--txt-muted);
-      font-family: 'Monaco', 'Menlo', monospace;
-    }
-    
-    .keyword-actions {
-      display: flex;
-      gap: 8px;
-    }
-    
-    .keyword-details {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    
-    .detail-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    
-    .detail-label {
-      font-size: 11px;
-      color: var(--txt-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      font-weight: 600;
-    }
-    
-    .detail-value {
-      font-size: 14px;
-      color: var(--txt);
-      font-weight: 500;
-    }
-    
-    .keyword-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    
-    /* Badges */
-    .badge {
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    
-    .badge-success {
-      background: rgba(16, 185, 129, 0.1);
-      color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.2);
-    }
-    
-    .badge-warning {
-      background: rgba(245, 158, 11, 0.1);
-      color: var(--warning);
-      border: 1px solid rgba(245, 158, 11, 0.2);
-    }
-    
-    .badge-info {
-      background: rgba(59, 130, 246, 0.1);
-      color: var(--primary);
-      border: 1px solid rgba(59, 130, 246, 0.2);
-    }
-    
-    .badge-neutral {
-      background: rgba(156, 163, 175, 0.1);
-      color: var(--txt-secondary);
-      border: 1px solid rgba(156, 163, 175, 0.2);
-    }
-    
-    .badge-premium {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1));
-      color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    
-    /* Filter Indicators */
-    .filter-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 11px;
-      color: var(--txt-secondary);
-    }
-    
-    .filter-indicator.has-filters {
-      background: rgba(59, 130, 246, 0.1);
-      color: var(--primary);
-      border-color: rgba(59, 130, 246, 0.2);
-    }
-    
-    /* Empty state */
-    .empty-state {
-      text-align: center;
-      padding: 80px 20px;
-      color: var(--txt-secondary);
-    }
-    
-    .empty-state-icon {
-      font-size: 64px;
-      margin-bottom: 24px;
-      opacity: 0.5;
-    }
-    
-    .empty-state h3 {
-      margin: 0 0 12px 0;
-      font-size: 24px;
-      color: var(--txt);
-      font-weight: 600;
-    }
-    
-    .empty-state p {
-      margin: 0;
-      font-size: 16px;
-      max-width: 400px;
-      margin: 0 auto;
-    }
-    
-    /* View Toggle */
-    .view-toggle {
-      display: flex;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 4px;
-      margin-bottom: 20px;
-    }
-    
-    .view-toggle-btn {
-      padding: 8px 16px;
-      border: none;
-      background: transparent;
-      color: var(--txt-secondary);
-      border-radius: var(--radius);
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
-      transition: all 0.2s;
-    }
-    
-    .view-toggle-btn.active {
-      background: var(--primary);
-      color: white;
-    }
-    
-
-    /* Responsive */
-      
-      .header-content {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 16px;
-      }
-      
-      .header-left {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 16px;
-        width: 100%;
-      }
-      
-      .header-info {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-        width: 100%;
-      }
-      
-      
-      
-      
-      .toolbar {
-        padding: 16px;
-        flex-direction: column;
-        gap: 12px;
-      }
-      
-      .toolbar-header {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 12px;
-      }
-      
-      .toolbar-actions {
-        justify-content: stretch;
-        flex-direction: column;
-        gap: 8px;
-      }
-      
-      .toolbar-actions .btn {
-        width: 100%;
-        justify-content: center;
-      }
-      
-      .filters-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-      
-      .filter-select,
-      .search-input {
-        font-size: 16px; /* Prevent zoom on iOS */
-        padding: 14px 16px;
-        min-height: 48px;
-      }
-      
-      .btn {
-        padding: 12px 16px;
-        font-size: 14px;
-        min-height: 48px;
-      }
-      
-      .keyword-details {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-      
-      .keyword-header {
-        flex-direction: column;
-        gap: 12px;
-      }
-      
-      .keyword-actions {
-        align-self: stretch;
-        flex-direction: column;
-        gap: 8px;
-      }
-      
-      .keyword-actions .btn {
-        width: 100%;
-        justify-content: center;
-      }
-      
-      /* Table mobile optimization */
-      .table-container {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        border-radius: var(--radius);
-      }
-      
-      .table {
-        min-width: 800px;
-        font-size: 12px;
-      }
-      
-      .table th,
-      .table td {
-        padding: 10px 8px;
-        white-space: nowrap;
-      }
-      
-      .table th:first-child,
-      .table td:first-child {
-        position: sticky;
-        left: 0;
-        background: var(--surface-elevated);
-        z-index: 5;
-      }
-      
-      .actions {
-        flex-direction: column;
-        gap: 4px;
-        min-width: 120px;
-      }
-      
-      .btn-sm {
-        width: 100%;
-        justify-content: center;
-        padding: 8px 12px;
-        font-size: 12px;
-        min-height: 40px;
-      }
-    }
-    
-      
-      .header {
-        padding: 16px 0;
-        margin-bottom: 16px;
-      }
-      
-      .header h1 {
-        font-size: 20px;
-      }
-      
-      .header-stats {
-        display: none; /* Hide stats on very small screens */
-      }
-      
-      .toolbar {
-        padding: 12px;
-      }
-      
-      .btn {
-        width: 100%;
-        justify-content: center;
-        padding: 14px 16px;
-        font-size: 16px;
-        min-height: 48px;
-      }
-      
-      .table {
-        min-width: 700px;
-        font-size: 11px;
-      }
-      
-      .table th,
-      .table td {
-        padding: 8px 6px;
-      }
-      
-      .btn-sm {
-        padding: 6px 10px;
-        font-size: 11px;
-        min-height: 36px;
-      }
-    }
-    
-    /* Loading states */
-    .loading {
-      opacity: 0.6;
-      pointer-events: none;
-    }
-    
-    /* Animation */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    
-    .fade-in {
-      animation: fadeIn 0.3s ease-out;
-    }
-    
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(-20px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    
-             .slide-in {
-      animation: slideIn 0.3s ease-out;
-    }
-    
-    /* Notification System */
-    .notification-container {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      z-index: 10001;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    
-    .notification {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      min-width: 300px;
-      max-width: 400px;
-      box-shadow: var(--shadow-lg);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transform: translateX(100%);
-      opacity: 0;
-      transition: all 0.3s ease-out;
-    }
-    
-    .notification.show {
-      transform: translateX(0);
-      opacity: 1;
-    }
-    
-    .notification.success {
-      border-left: 4px solid var(--success);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
-    }
-    
-    .notification.error {
-      border-left: 4px solid var(--danger);
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
-    }
-    
-    .notification.warning {
-      border-left: 4px solid var(--warning);
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
-    }
-    
-    .notification.info {
-      border-left: 4px solid var(--primary);
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05));
-    }
-    
-    .notification-icon {
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-    
-    .notification-content {
-      flex: 1;
-    }
-    
-    .notification-title {
-      font-weight: 600;
-      color: var(--txt);
-      margin-bottom: 4px;
-      font-size: 14px;
-    }
-    
-    .notification-message {
-      color: var(--txt-secondary);
-      font-size: 13px;
-      line-height: 1.4;
-    }
-    
-    .notification-close {
-      background: none;
-      border: none;
-      color: var(--txt-secondary);
-      cursor: pointer;
-      padding: 4px;
-      border-radius: 4px;
-      transition: all 0.2s;
-      font-size: 16px;
-    }
-    
-    .notification-close:hover {
-      background: var(--surface-elevated);
-      color: var(--txt);
-    }
-    
-    /* Action Buttons */
-     .action-buttons {
-       display: flex;
-       gap: 4px;
-     }
-     
-     .btn-sm {
-       padding: 6px 10px;
-       font-size: 12px;
-       border-radius: 6px;
-     }
-     
-     /* Modal Styles */
-     .modal {
-       display: none;
-       position: fixed;
-       z-index: 10000;
-       left: 0;
-       top: 0;
-       width: 100vw;
-       height: 100vh;
-       background-color: rgba(0, 0, 0, 0.8);
-       backdrop-filter: blur(4px);
-     }
-     
-     .modal.show {
-       display: flex;
-       align-items: center;
-       justify-content: center;
-     }
-     
-     .modal-content {
-       background: var(--surface);
-       border: 1px solid var(--border);
-       border-radius: var(--radius-lg);
-       width: 90%;
-       max-width: 600px;
-       max-height: 90vh;
-       overflow-y: auto;
-       animation: modalSlideIn 0.3s ease-out;
-     }
-     
-     @keyframes modalSlideIn {
-       from { opacity: 0; transform: scale(0.9) translateY(-20px); }
-       to { opacity: 1; transform: scale(1) translateY(0); }
-     }
-     
-     .modal-header {
-       padding: 24px 24px 0 24px;
-       border-bottom: 1px solid var(--border);
-       margin-bottom: 24px;
-     }
-     
-     .modal-title {
-       font-size: 20px;
-       font-weight: 600;
-       color: var(--txt);
-       margin: 0 0 8px 0;
-     }
-     
-     .modal-subtitle {
-       font-size: 14px;
-       color: var(--txt-secondary);
-       margin: 0;
-     }
-     
-     .modal-body {
-       padding: 0 24px 24px 24px;
-     }
-     
-     .form-group {
-       margin-bottom: 20px;
-     }
-     
-     .form-label {
-       display: block;
-       font-size: 14px;
-       font-weight: 600;
-       color: var(--txt);
-       margin-bottom: 8px;
-     }
-     
-     .form-input {
-       width: 100%;
-       padding: 12px 16px;
-       background: var(--surface-elevated);
-       border: 1px solid var(--border);
-       border-radius: var(--radius);
-       color: var(--txt);
-       font-size: 14px;
-       transition: all 0.2s;
-     }
-     
-     .form-input:focus {
-       outline: none;
-       border-color: var(--primary);
-       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-     }
-     
-     .form-row {
-       display: grid;
-       grid-template-columns: 1fr 1fr;
-       gap: 16px;
-     }
-     
-     .modal-footer {
-       padding: 24px;
-       border-top: 1px solid var(--border);
-       display: flex;
-       justify-content: flex-end;
-       gap: 12px;
-     }
-     
-     .btn-danger {
-       background: var(--danger);
-       color: white;
-     }
-     
-     .btn-danger:hover {
-       background: var(--danger-hover);
-     }
-     
-     /* Confirmation Modal */
-     .confirmation-modal .modal-content {
-       max-width: 400px;
-     }
-     
-     .confirmation-content {
-       text-align: center;
-       padding: 32px 24px;
-     }
-     
-     .confirmation-icon {
-       font-size: 48px;
-       margin-bottom: 16px;
-     }
-     
-     .confirmation-title {
-       font-size: 18px;
-       font-weight: 600;
-       color: var(--txt);
-       margin-bottom: 8px;
-     }
-     
-     .confirmation-message {
-       font-size: 14px;
-       color: var(--txt-secondary);
-       margin-bottom: 24px;
-     }
-    /* Mobile Responsive */
-    @media (max-width: 768px) {
-      .container {
-        padding: 0 16px;
-      }
-      
-      .page-title-section {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      
-      .page-title {
-        font-size: 20px;
-        line-height: 1.2;
-      }
-      
-      .page-subtitle {
-        font-size: 13px;
-        line-height: 1.3;
-      }
-    }
-    
-    @media (max-width: 480px) {
-      .container {
-        padding: 0 12px;
-      }
-      
-      .page-title {
-        font-size: 18px;
-        line-height: 1.2;
-      }
-      
-      .page-subtitle {
-        font-size: 12px;
-        line-height: 1.3;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= target.username %> Keywords - ReSellerPro Admin</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { 
+            --bg:#0a0a0a; 
+            --surface:#111111; 
+            --surface-elevated:#1a1a1a;
+            --txt:#ffffff; 
+            --txt-secondary:#a0a0a0; 
+            --txt-muted:#666666; 
+            --border:#2a2a2a; 
+            --border-light:#333333;
+            --primary:#3b82f6; 
+            --primary-hover:#2563eb;
+            --secondary:#374151; 
+            --success:#10b981; 
+            --warning:#f59e0b; 
+            --danger:#ef4444; 
+            --danger-hover:#dc2626;
+            --shadow:0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg:0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius:8px;
+            --radius-lg:12px;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; 
+            background:var(--bg); 
+            color:var(--txt); 
+            margin:0; 
+            line-height: 1.6;
+            font-size: 14px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+        
+        main {
+            flex: 1;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 0 20px;
+            overflow-x: hidden;
+            width: 100%;
+        }
+        
+        /* Page Header */
+        .page-header {
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+            margin-bottom: 0;
+        }
+        
+        .page-header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        
+        .page-title-section {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+        
+        .page-title {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--txt);
+        }
+        
+        .page-subtitle {
+            margin: 0;
+            font-size: 14px;
+            color: var(--txt-secondary);
+        }
+        
+        /* Back Navigation */
+        .back-navigation {
+            padding: 12px 0;
+            margin-top: 0;
+        }
+        
+        .back-navigation .quick-access-btn {
+            display: inline-flex;
+            width: auto;
+        }
+        
+        /* Quick Access Button Styles for Back Navigation */
+        .quick-access-btn {
+            display: flex;
+            overflow-x: hidden;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            text-decoration: none;
+            color: var(--txt);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        
+        .quick-access-btn:hover {
+            background: var(--surface);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .btn-title {
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        
+        .card-header {
+            background: var(--surface-elevated);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .card-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--txt);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            min-height: 44px;
+            justify-content: center;
+            white-space: nowrap;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+            border: 2px solid var(--success);
+        }
+        
+        .btn-success:hover:not(:disabled) {
+            background: #059669;
+            border-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-outline {
+            background: var(--surface);
+            color: var(--txt);
+            border: 2px solid var(--border);
+        }
+        
+        .btn-outline:hover:not(:disabled) {
+            background: var(--surface-elevated);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: 2px solid var(--danger);
+        }
+        
+        .btn-danger:hover:not(:disabled) {
+            background: var(--danger-hover);
+            border-color: var(--danger-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            min-height: 36px;
+        }
+        
+        /* Button Groups */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        /* Table */
+        .table-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            max-width: 100%;
+        }
+        
+        .table-responsive {
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+        
+        .table th,
+        .table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .table th {
+            background: var(--surface-elevated);
+            font-weight: 600;
+            color: var(--txt);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .table td {
+            color: var(--txt-secondary);
+            font-size: 14px;
+        }
+        
+        .table tbody tr:hover {
+            background: var(--surface-elevated);
+        }
+        
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: var(--radius);
+        }
+        
+        .badge-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .badge-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .badge-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .badge-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--txt-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-state h3 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            color: var(--txt);
+        }
+        
+        .empty-state p {
+            margin: 0;
+            font-size: 14px;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            -webkit-overflow-scrolling: touch;
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+        }
+        
+        .modal-content {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            touch-action: manipulation;
+            overscroll-behavior: contain;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .modal-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--txt);
+        }
+        
+        .modal-subtitle {
+            margin: 4px 0 0 0;
+            font-size: 14px;
+            color: var(--txt-secondary);
+        }
+        
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--txt-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-close:hover {
+            color: var(--txt);
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--txt);
+            font-size: 14px;
+        }
+        
+        .form-input,
+        .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface-elevated);
+            color: var(--txt);
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+            
+            .page-header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            
+            .page-title {
+                font-size: 20px;
+            }
+            
+            .page-subtitle {
+                font-size: 13px;
+            }
+            
+            .back-navigation .quick-access-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            
+            .button-group .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .table-responsive {
+                font-size: 12px;
+            }
+            
+            .table th,
+            .table td {
+                padding: 8px 12px;
+                white-space: nowrap;
+            }
+            
+            .table {
+                min-width: 600px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal {
+                align-items: flex-end;
+                padding: 0;
+            }
+            
+            .modal-content {
+                width: 100%;
+                max-width: 100%;
+                max-height: 85vh;
+                border-radius: 16px 16px 0 0;
+                margin: 0;
+            }
+            
+            .modal-header,
+            .modal-body,
+            .modal-footer {
+                padding: 16px;
+            }
+            
+            .modal-footer {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .modal-footer .btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 12px;
+            }
+            
+            .page-title {
+                font-size: 18px;
+            }
+            
+            .page-subtitle {
+                font-size: 12px;
+            }
+            
+            .table {
+                min-width: 500px;
+            }
+            
+            .table th,
+            .table td {
+                padding: 6px 8px;
+                font-size: 11px;
+            }
+        }
+    </style>
 </head>
 <body>
-  <%- include('partials/_main_header') %>
-  
-  <main>
-  <div class="container">
-    <!-- Back Navigation -->
-    <div class="back-navigation">
-      <a href="/admin" class="btn btn-outline btn-thin">← Back to Admin Dashboard</a>
-    </div>
-
-    <!-- Advanced Toolbar -->
-    <div class="toolbar">
-      <div class="toolbar-header">
-        <div class="toolbar-title">Keyword Management</div>
-                         <div class="toolbar-actions">
-          <button id="addKeywordBtn" class="btn btn-success">
-            ➕ Add Keyword
-          </button>
-          <button id="exportBtn" class="btn btn-outline">
-            📊 Export Data
-          </button>
-          <button id="refreshBtn" class="btn btn-primary">
-            🔄 Refresh
-          </button>
-          <button id="bulkActionsBtn" class="btn btn-secondary">
-            ⚡ Bulk Actions
-          </button>
-        </div>
-      </div>
-      
-      <div class="search-container">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" class="search-input" placeholder="Search keywords, categories, sellers...">
-      </div>
-      
-      <div class="filters-grid">
-        <div class="filter-group">
-          <label class="filter-label">Format Type</label>
-          <select id="formatFilter" class="filter-select">
-            <option value="">All Formats</option>
-            <option value="AUCTION">🏷️ Auction</option>
-            <option value="FIXED_PRICE">💰 Buy It Now</option>
-            <option value="Any">🔄 Any</option>
-          </select>
-        </div>
-        
-        <div class="filter-group">
-          <label class="filter-label">Price Filters</label>
-          <select id="priceFilter" class="filter-select">
-            <option value="">All Keywords</option>
-            <option value="with-filters">💎 With Price Filters</option>
-            <option value="no-filters">🔓 No Price Filters</option>
-          </select>
-        </div>
-        
-        <div class="filter-group">
-          <label class="filter-label">Advanced Filters</label>
-          <select id="advancedFilter" class="filter-select">
-            <option value="">All Keywords</option>
-            <option value="with-advanced">⭐ With Advanced Filters</option>
-            <option value="no-advanced">📝 Basic Keywords Only</option>
-          </select>
-        </div>
-        
-        <div class="filter-group">
-          <label class="filter-label">User Role</label>
-          <select id="roleFilter" class="filter-select">
-            <option value="">All Users</option>
-            <option value="premium">👑 Premium Users</option>
-            <option value="standard">📋 Standard Users</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- View Toggle -->
-    <div class="view-toggle">
-      <button class="view-toggle-btn active" data-view="cards">📋 Card View</button>
-      <button class="view-toggle-btn" data-view="table">📊 Table View</button>
-    </div>
-
-    <!-- Cards View -->
-    <div id="cardsView" class="cards-container">
-      <div id="keywordsCards">
-        <!-- Keywords will be populated by JavaScript -->
-      </div>
-      
-      <div id="emptyStateCards" class="empty-state" style="display: <%= (!keywords || keywords.length === 0) ? 'block' : 'none' %>;">
-        <div class="empty-state-icon">🔍</div>
-        <h3>No keywords found</h3>
-        <p>This user hasn't created any keywords yet, or no keywords match your current filters.</p>
-      </div>
-    </div>
-
-    <!-- Table View -->
-    <div id="tableView" class="table-container" style="display: none;">
-      <table class="table" id="keywordsTable">
-        <thead>
-          <tr>
-            <th style="width: 80px;">ID</th>
-            <th>Keyword</th>
-            <th style="width: 140px;">Price Range</th>
-            <th style="width: 120px;">Format</th>
-            <th style="width: 120px;">Advanced Filters</th>
-            <th style="width: 160px;">Created</th>
-            <th style="width: 100px;">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="keywordsTableBody">
-          <!-- Keywords will be populated by JavaScript -->
-        </tbody>
-      </table>
-      
-      <div id="emptyStateTable" class="empty-state" style="display: <%= (!keywords || keywords.length === 0) ? 'block' : 'none' %>;">
-        <div class="empty-state-icon">🔍</div>
-        <h3>No keywords found</h3>
-        <p>This user hasn't created any keywords yet, or no keywords match your current filters.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Edit Keyword Modal -->
-  <div id="editKeywordModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <div class="modal-title" id="modalTitle">Edit Keyword</div>
-        <div class="modal-subtitle" id="modalSubtitle">Update keyword settings and filters</div>
-      </div>
-      
-      <div class="modal-body">
-        <form id="keywordForm">
-          <input type="hidden" id="keywordId" name="id">
-          
-          <div class="form-group">
-            <label class="form-label" for="keywordTerm">Keyword</label>
-            <input type="text" id="keywordTerm" name="term" class="form-input" required>
-          </div>
-          
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label" for="minPrice">Min Price (£)</label>
-              <input type="number" id="minPrice" name="min_price" class="form-input" min="0" step="0.01">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="maxPrice">Max Price (£)</label>
-              <input type="number" id="maxPrice" name="max_price" class="form-input" min="0" step="0.01">
-            </div>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label" for="listingFormat">Listing Format</label>
-            <select id="listingFormat" name="listing_format" class="form-input">
-              <option value="">Any Format</option>
-              <option value="AUCTION">Auction</option>
-              <option value="FIXED_PRICE">Buy It Now</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label" for="categoryName">Category (Optional)</label>
-            <input type="text" id="categoryName" name="category_name" class="form-input" placeholder="e.g., Electronics, Clothing">
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label" for="sellerUsername">Seller Username (Optional)</label>
-            <input type="text" id="sellerUsername" name="seller_username" class="form-input" placeholder="e.g., trusted_seller">
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label" for="sellerInclude">Seller Filter Type</label>
-            <select id="sellerInclude" name="seller_include" class="form-input">
-              <option value="1">Include this seller</option>
-              <option value="0">Exclude this seller</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label" for="conditionFilter">Condition Filter (Optional)</label>
-            <select id="conditionFilter" name="condition_filter" class="form-input">
-              <option value="">Any Condition</option>
-              <option value="NEW">New</option>
-              <option value="USED_EXCELLENT">Used - Excellent</option>
-              <option value="USED_VERY_GOOD">Used - Very Good</option>
-              <option value="USED_GOOD">Used - Good</option>
-              <option value="USED_ACCEPTABLE">Used - Acceptable</option>
-            </select>
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label" for="locationFilter">Location Filter (Optional)</label>
-            <input type="text" id="locationFilter" name="location_filter" class="form-input" placeholder="e.g., United Kingdom">
-          </div>
-          
-          <div class="form-group">
-            <label class="form-label" for="shippingFilter">Shipping Filter (Optional)</label>
-            <select id="shippingFilter" name="shipping_filter" class="form-input">
-              <option value="">Any Shipping</option>
-              <option value="FREE">Free Shipping</option>
-              <option value="PAID">Paid Shipping</option>
-            </select>
-          </div>
-        </form>
-      </div>
-      
-      <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="keywordsManager.closeModal()">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="keywordsManager.saveKeyword()">Save Changes</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Delete Confirmation Modal -->
-  <div id="deleteModal" class="modal confirmation-modal">
-    <div class="modal-content">
-      <div class="confirmation-content">
-        <div class="confirmation-icon">🗑️</div>
-        <div class="confirmation-title">Delete Keyword</div>
-        <div class="confirmation-message" id="deleteMessage">
-          Are you sure you want to delete this keyword? This action cannot be undone.
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline" onclick="keywordsManager.closeDeleteModal()">Cancel</button>
-          <button type="button" class="btn btn-danger" onclick="keywordsManager.confirmDelete()">Delete Keyword</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Notification Container -->
-  <div id="notificationContainer" class="notification-container">
-    <!-- Notifications will be dynamically added here -->
-  </div>
-
-  <script>
-    class AdvancedKeywordsManager {
-      constructor() {
-        this.keywords = <%- JSON.stringify(keywords || []) %>;
-        this.filteredKeywords = [...this.keywords];
-        this.targetUser = <%- JSON.stringify(target) %>;
-        this.currentView = 'cards';
-        this.lastRefreshTime = new Date();
-        
-        this.init();
-      }
-      
-      init() {
-        this.bindEvents();
-        this.renderKeywords();
-        this.updateStats();
-        
-        // Set up automatic refresh every 30 seconds
-        this.setupAutoRefresh();
-      }
-      
-      bindEvents() {
-        // Search
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-          this.filterKeywords();
-        });
-        
-        // Filters
-        document.getElementById('formatFilter').addEventListener('change', () => {
-          this.filterKeywords();
-        });
-        
-        document.getElementById('priceFilter').addEventListener('change', () => {
-          this.filterKeywords();
-        });
-        
-        document.getElementById('advancedFilter').addEventListener('change', () => {
-          this.filterKeywords();
-        });
-        
-        document.getElementById('roleFilter').addEventListener('change', () => {
-          this.filterKeywords();
-        });
-        
-        // View toggle
-        document.querySelectorAll('.view-toggle-btn').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            this.switchView(e.target.dataset.view);
-          });
-        });
-        
-        // Add keyword
-        document.getElementById('addKeywordBtn').addEventListener('click', () => {
-          this.addKeyword();
-        });
-        
-        // Export
-        document.getElementById('exportBtn').addEventListener('click', () => {
-          this.exportKeywords();
-        });
-        
-        // Refresh
-        document.getElementById('refreshBtn').addEventListener('click', () => {
-          this.refreshKeywords();
-        });
-        
-        // Modal close on outside click
-        document.addEventListener('click', (e) => {
-          if (e.target.classList.contains('modal')) {
-            this.closeModal();
-            this.closeDeleteModal();
-          }
-        });
-      }
-      
-      filterKeywords() {
-        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-        const formatFilter = document.getElementById('formatFilter').value;
-        const priceFilter = document.getElementById('priceFilter').value;
-        const advancedFilter = document.getElementById('advancedFilter').value;
-        const roleFilter = document.getElementById('roleFilter').value;
-        
-        this.filteredKeywords = this.keywords.filter(keyword => {
-          const matchesSearch = !searchTerm || 
-            keyword.term.toLowerCase().includes(searchTerm) ||
-            (keyword.category_name && keyword.category_name.toLowerCase().includes(searchTerm)) ||
-            (keyword.seller_username && keyword.seller_username.toLowerCase().includes(searchTerm));
-          
-          const matchesFormat = !formatFilter || 
-            keyword.listing_format === formatFilter ||
-            (!keyword.listing_format && formatFilter === 'Any');
-          
-          const hasPriceFilters = keyword.min_price || keyword.max_price;
-          const matchesPrice = !priceFilter || 
-            (priceFilter === 'with-filters' && hasPriceFilters) ||
-            (priceFilter === 'no-filters' && !hasPriceFilters);
-          
-          const hasAdvancedFilters = keyword.category_id || keyword.seller_username || keyword.condition_filter || keyword.location_filter || keyword.shipping_filter;
-          const matchesAdvanced = !advancedFilter || 
-            (advancedFilter === 'with-advanced' && hasAdvancedFilters) ||
-            (advancedFilter === 'no-advanced' && !hasAdvancedFilters);
-          
-          const matchesRole = !roleFilter || 
-            (roleFilter === 'premium' && this.targetUser.role === 'premium') ||
-            (roleFilter === 'standard' && this.targetUser.role === 'standard');
-          
-          return matchesSearch && matchesFormat && matchesPrice && matchesAdvanced && matchesRole;
-        });
-        
-        this.renderKeywords();
-        this.updateStats();
-      }
-      
-      switchView(view) {
-        this.currentView = view;
-        
-        // Update toggle buttons
-        document.querySelectorAll('.view-toggle-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.view === view);
-        });
-        
-        // Show/hide containers
-        document.getElementById('cardsView').style.display = view === 'cards' ? 'block' : 'none';
-        document.getElementById('tableView').style.display = view === 'table' ? 'block' : 'none';
-        
-        this.renderKeywords();
-      }
-      
-      renderKeywords() {
-        if (this.currentView === 'cards') {
-          this.renderCards();
-        } else {
-          this.renderTable();
-        }
-      }
-      
-      renderCards() {
-        const container = document.getElementById('keywordsCards');
-        const emptyState = document.getElementById('emptyStateCards');
-        
-        if (this.filteredKeywords.length === 0) {
-          container.innerHTML = '';
-          emptyState.style.display = 'block';
-          return;
-        }
-        
-        emptyState.style.display = 'none';
-        
-        container.innerHTML = this.filteredKeywords.map(keyword => {
-          const hasAdvancedFilters = keyword.category_id || keyword.seller_username || keyword.condition_filter || keyword.location_filter || keyword.shipping_filter;
-          
-          const filtersHtml = this.renderAdvancedFilters(keyword);
-          
-          const priceHtml = keyword.min_price || keyword.max_price ? 
-            `<div class="detail-value">
-              ${keyword.min_price ? `£${keyword.min_price}` : 'No min'} - ${keyword.max_price ? `£${keyword.max_price}` : 'No max'}
-            </div>` : 
-            '<div class="detail-value">No price filters</div>';
-          
-          const formatHtml = keyword.listing_format === 'AUCTION' ? 
-            '<span class="badge badge-warning">🏷️ Auction</span>' :
-            keyword.listing_format === 'FIXED_PRICE' ? 
-            '<span class="badge badge-success">💰 Buy It Now</span>' :
-            '<span class="badge badge-neutral">🔄 Any</span>';
-          
-          const dateHtml = keyword.created_at ? 
-            new Date(keyword.created_at).toLocaleDateString() + ' ' + 
-            new Date(keyword.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) :
-            '—';
-          
-          return `
-            <div class="keyword-card fade-in" data-keyword-id="${keyword.id}">
-              <div class="keyword-header">
-                <div class="keyword-main">
-                  <div class="keyword-term">${this.escapeHtml(keyword.term)}</div>
-                  <div class="keyword-id">#${keyword.id}</div>
-                </div>
-                                 <div class="keyword-actions">
-                   ${hasAdvancedFilters ? '<span class="badge badge-premium">⭐ Premium</span>' : ''}
-                   ${formatHtml}
-                   <div class="action-buttons">
-                     <button class="btn btn-outline btn-sm" onclick="keywordsManager.editKeyword(${keyword.id})" title="Edit">
-                       ✏️
-                     </button>
-                     <button class="btn btn-outline btn-sm" onclick="keywordsManager.deleteKeyword(${keyword.id})" title="Delete">
-                       🗑️
-                     </button>
-                   </div>
-                 </div>
-              </div>
-              
-              <div class="keyword-details">
-                <div class="detail-item">
-                  <div class="detail-label">Price Range</div>
-                  ${priceHtml}
-                </div>
-                <div class="detail-item">
-                  <div class="detail-label">Created</div>
-                  <div class="detail-value">${dateHtml}</div>
-                </div>
-                <div class="detail-item">
-                  <div class="detail-label">Advanced Filters</div>
-                  <div class="detail-value">
-                    ${hasAdvancedFilters ? 
-                      '<span class="filter-indicator has-filters">🔧 Active</span>' : 
-                      '<span class="filter-indicator">📝 None</span>'
-                    }
-                  </div>
-                </div>
-              </div>
-              
-              ${hasAdvancedFilters ? `
-                <div class="keyword-filters">
-                  ${filtersHtml}
-                </div>
-              ` : ''}
-            </div>
-          `;
-        }).join('');
-      }
-      
-      renderTable() {
-        const tbody = document.getElementById('keywordsTableBody');
-        const emptyState = document.getElementById('emptyStateTable');
-        
-        if (this.filteredKeywords.length === 0) {
-          tbody.innerHTML = '';
-          emptyState.style.display = 'block';
-          return;
-        }
-        
-        emptyState.style.display = 'none';
-        
-        tbody.innerHTML = this.filteredKeywords.map(keyword => {
-          const hasAdvancedFilters = keyword.category_id || keyword.seller_username || keyword.condition_filter || keyword.location_filter || keyword.shipping_filter;
-          
-          const priceHtml = keyword.min_price || keyword.max_price ? 
-            '<div class="price-range">' +
-            (keyword.min_price ? '<span class="price-min">Min: £' + keyword.min_price + '</span>' : '') +
-            (keyword.max_price ? (keyword.min_price ? ' • ' : '') + '<span class="price-max">Max: £' + keyword.max_price + '</span>' : '') +
-            '</div>' : 
-            '<span class="price-range">No filters</span>';
-          
-          const formatHtml = keyword.listing_format === 'AUCTION' ? 
-            '<span class="badge badge-warning">🏷️ Auction</span>' :
-            keyword.listing_format === 'FIXED_PRICE' ? 
-            '<span class="badge badge-success">💰 Buy It Now</span>' :
-            '<span class="badge badge-neutral">🔄 Any</span>';
-          
-          const advancedHtml = hasAdvancedFilters ? 
-            '<span class="badge badge-premium">⭐ Active</span>' :
-            '<span class="badge badge-neutral">📝 None</span>';
-          
-          const dateHtml = keyword.created_at ? 
-            '<div class="date-time">' + new Date(keyword.created_at).toLocaleDateString() + '</div>' +
-            '<div class="date-time">' + new Date(keyword.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</div>' :
-            '<span class="date-time">—</span>';
-          
-          return '<tr data-keyword-id="' + keyword.id + '" class="fade-in">' +
-            '<td><div class="keyword-info"><span class="keyword-id">#' + keyword.id + '</span></div></td>' +
-            '<td><div class="keyword-info"><div class="keyword-term">' + this.escapeHtml(keyword.term) + '</div></div></td>' +
-            '<td><div class="price-info">' + priceHtml + '</div></td>' +
-            '<td><div class="format-badge">' + formatHtml + '</div></td>' +
-            '<td><div class="format-badge">' + advancedHtml + '</div></td>' +
-            '<td><div class="date-info">' + dateHtml + '</div></td>' +
-                         '<td><div class="action-buttons">' +
-               '<button class="btn btn-outline btn-sm" onclick="keywordsManager.editKeyword(' + keyword.id + ')" title="Edit">✏️</button>' +
-               '<button class="btn btn-outline btn-sm" onclick="keywordsManager.deleteKeyword(' + keyword.id + ')" title="Delete">🗑️</button>' +
-               '</div></td>' +
-            '</tr>';
-        }).join('');
-      }
-      
-      renderAdvancedFilters(keyword) {
-        const filters = [];
-        
-        if (keyword.category_name) {
-          filters.push(`<span class="badge badge-info">📂 ${this.escapeHtml(keyword.category_name)}</span>`);
-        }
-        
-        if (keyword.seller_username) {
-          const includeText = keyword.seller_include ? 'Include' : 'Exclude';
-          filters.push(`<span class="badge badge-info">👤 ${includeText}: ${this.escapeHtml(keyword.seller_username)}</span>`);
-        }
-        
-        if (keyword.condition_filter) {
-          filters.push(`<span class="badge badge-info">📦 ${this.escapeHtml(keyword.condition_filter)}</span>`);
-        }
-        
-        if (keyword.location_filter) {
-          filters.push(`<span class="badge badge-info">📍 ${this.escapeHtml(keyword.location_filter)}</span>`);
-        }
-        
-        if (keyword.shipping_filter) {
-          filters.push(`<span class="badge badge-info">🚚 ${this.escapeHtml(keyword.shipping_filter)}</span>`);
-        }
-        
-        return filters.join('');
-      }
-      
-      updateStats() {
-        const totalKeywords = this.keywords.length;
-        const activeKeywords = this.keywords.filter(k => !k.min_price && !k.max_price).length;
-        const premiumKeywords = this.keywords.filter(k => k.category_id || k.seller_username || k.condition_filter).length;
-        
-        // Only update stats if the elements exist
-        const totalElement = document.getElementById('totalKeywords');
-        const activeElement = document.getElementById('activeKeywords');
-        const premiumElement = document.getElementById('premiumKeywords');
-        
-        if (totalElement) totalElement.textContent = totalKeywords;
-        if (activeElement) activeElement.textContent = activeKeywords;
-        if (premiumElement) premiumElement.textContent = premiumKeywords;
-      }
-      
-      exportKeywords() {
-        const csvContent = this.generateCSV();
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        
-        if (link.download !== undefined) {
-          const url = URL.createObjectURL(blob);
-          link.setAttribute('href', url);
-          link.setAttribute('download', `${this.targetUser.username}_keywords_${new Date().toISOString().split('T')[0]}.csv`);
-          link.style.visibility = 'hidden';
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        }
-      }
-      
-      generateCSV() {
-        const headers = ['ID', 'Keyword', 'Min Price', 'Max Price', 'Format', 'Category', 'Seller', 'Condition', 'Location', 'Shipping', 'Created'];
-        const rows = this.filteredKeywords.map(k => [
-          k.id,
-          k.term,
-          k.min_price || '',
-          k.max_price || '',
-          k.listing_format || 'Any',
-          k.category_name || '',
-          k.seller_username || '',
-          k.condition_filter || '',
-          k.location_filter || '',
-          k.shipping_filter || '',
-          k.created_at ? new Date(k.created_at).toISOString() : ''
-        ]);
-        
-        return [headers, ...rows]
-          .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-          .join('\n');
-      }
-      
-      // CRUD Operations
-      addKeyword() {
-        this.currentKeywordId = null;
-        this.showModal('Add New Keyword', 'Create a new keyword for this user');
-        this.clearForm();
-      }
-      
-      editKeyword(id) {
-        console.log('editKeyword called with id:', id);
-        const keyword = this.keywords.find(k => k.id === id);
-        if (!keyword) {
-          console.error('Keyword not found with id:', id);
-          return;
-        }
-        
-        console.log('Found keyword:', keyword);
-        this.currentKeywordId = id;
-        this.showModal('Edit Keyword', 'Update keyword settings and filters');
-        this.populateForm(keyword);
-      }
-      
-      deleteKeyword(id) {
-        console.log('deleteKeyword called with id:', id);
-        const keyword = this.keywords.find(k => k.id === id);
-        if (!keyword) {
-          console.error('Keyword not found with id:', id);
-          return;
-        }
-        
-        console.log('Found keyword to delete:', keyword);
-        this.currentKeywordId = id;
-        this.showDeleteModal(keyword.term);
-      }
-      
-      showModal(title, subtitle) {
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalSubtitle').textContent = subtitle;
-        document.getElementById('editKeywordModal').classList.add('show');
-      }
-      
-      closeModal() {
-        document.getElementById('editKeywordModal').classList.remove('show');
-        this.currentKeywordId = null;
-      }
-      
-      showDeleteModal(keywordTerm) {
-        document.getElementById('deleteMessage').textContent = 
-          `Are you sure you want to delete the keyword "${keywordTerm}"? This action cannot be undone.`;
-        document.getElementById('deleteModal').classList.add('show');
-      }
-      
-      closeDeleteModal() {
-        document.getElementById('deleteModal').classList.remove('show');
-        this.currentKeywordId = null;
-      }
-      
-      populateForm(keyword) {
-        document.getElementById('keywordId').value = keyword.id;
-        document.getElementById('keywordTerm').value = keyword.term;
-        document.getElementById('minPrice').value = keyword.min_price || '';
-        document.getElementById('maxPrice').value = keyword.max_price || '';
-        document.getElementById('listingFormat').value = keyword.listing_format || '';
-        document.getElementById('categoryName').value = keyword.category_name || '';
-        document.getElementById('sellerUsername').value = keyword.seller_username || '';
-        document.getElementById('sellerInclude').value = keyword.seller_include !== undefined ? keyword.seller_include : '1';
-        document.getElementById('conditionFilter').value = keyword.condition_filter || '';
-        document.getElementById('locationFilter').value = keyword.location_filter || '';
-        document.getElementById('shippingFilter').value = keyword.shipping_filter || '';
-      }
-      
-      clearForm() {
-        document.getElementById('keywordForm').reset();
-        document.getElementById('keywordId').value = '';
-      }
-      
-      async saveKeyword() {
-        const formData = new FormData(document.getElementById('keywordForm'));
-        const keywordData = Object.fromEntries(formData.entries());
-        
-        // Convert empty strings to null for optional fields (but not required fields)
-        const optionalFields = ['min_price', 'max_price', 'listing_format', 'category_name', 'seller_username', 'condition_filter', 'location_filter', 'shipping_filter'];
-        Object.keys(keywordData).forEach(key => {
-          if (keywordData[key] === '' && optionalFields.includes(key)) {
-            keywordData[key] = null;
-          }
-        });
-        
-        try {
-          const url = this.currentKeywordId ? 
-            `/admin/keywords/${this.targetUser.id}/${this.currentKeywordId}` : 
-            `/admin/keywords/${this.targetUser.id}`;
-          
-          const method = this.currentKeywordId ? 'PUT' : 'POST';
-          
-          const response = await fetch(url, {
-            method: method,
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(keywordData)
-          });
-          
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-          
-          const result = await response.json();
-          
-          if (result.success) {
-            this.showSuccessMessage(this.currentKeywordId ? 'Keyword updated successfully!' : 'Keyword created successfully!');
-            this.closeModal();
-            this.refreshKeywords(true); // Pass true to indicate silent refresh
-          } else {
-            throw new Error(result.message || 'Failed to save keyword');
-          }
-        } catch (error) {
-          console.error('Error saving keyword:', error);
-          this.showErrorMessage('Failed to save keyword: ' + error.message);
-        }
-      }
-      
-      async confirmDelete() {
-        try {
-          const response = await fetch(`/admin/keywords/${this.targetUser.id}/${this.currentKeywordId}`, {
-            method: 'DELETE'
-          });
-          
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-          
-          const result = await response.json();
-          
-          if (result.success) {
-            this.showSuccessMessage('Keyword deleted successfully!');
-            this.closeDeleteModal();
-            this.refreshKeywords(true); // Silent refresh
-          } else {
-            throw new Error(result.message || 'Failed to delete keyword');
-          }
-        } catch (error) {
-          console.error('Error deleting keyword:', error);
-          this.showErrorMessage('Failed to delete keyword: ' + error.message);
-        }
-      }
-      
-      setupAutoRefresh() {
-        // Auto-refresh every 30 seconds
-        setInterval(() => {
-          this.autoRefresh();
-        }, 30000);
-      }
-      
-      async autoRefresh() {
-        try {
-          const response = await fetch(`/admin/keywords/${this.targetUser.id}`);
-          if (response.ok) {
-            const result = await response.json();
-            const newKeywords = result.keywords || [];
-            
-            // Check if data has changed
-            if (JSON.stringify(this.keywords) !== JSON.stringify(newKeywords)) {
-              this.keywords = newKeywords;
-              this.filteredKeywords = [...this.keywords];
-              this.renderKeywords();
-              this.updateStats();
-              this.lastRefreshTime = new Date();
-              console.log('Keywords auto-refreshed at:', this.lastRefreshTime.toLocaleTimeString());
-            }
-          }
-        } catch (error) {
-          console.error('Auto-refresh error:', error);
-        }
-      }
-      
-      async refreshKeywords(silent = false) {
-        try {
-          // Show loading state only if not silent
-          const refreshBtn = document.getElementById('refreshBtn');
-          let originalText = '';
-          if (!silent) {
-            originalText = refreshBtn.textContent;
-            refreshBtn.textContent = '🔄 Refreshing...';
-            refreshBtn.disabled = true;
-          }
-          
-          const response = await fetch(`/admin/keywords/${this.targetUser.id}`);
-          if (response.ok) {
-            const result = await response.json();
-            this.keywords = result.keywords || [];
-            this.filteredKeywords = [...this.keywords];
-            this.renderKeywords();
-            this.updateStats();
-            this.lastRefreshTime = new Date();
-            
-            // Only show success message if not silent
-            if (!silent) {
-              this.showSuccessMessage('Keywords refreshed successfully!');
-            }
-          } else {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-          }
-        } catch (error) {
-          console.error('Error refreshing keywords:', error);
-          // Always show error messages, even in silent mode
-          this.showErrorMessage('Failed to refresh keywords: ' + error.message);
-        } finally {
-          // Restore button state only if not silent
-          if (!silent) {
-            const refreshBtn = document.getElementById('refreshBtn');
-            refreshBtn.textContent = '🔄 Refresh';
-            refreshBtn.disabled = false;
-          }
-        }
-      }
-      
-      showNotification(type, title, message, duration = 5000) {
-        const container = document.getElementById('notificationContainer');
-        const notification = document.createElement('div');
-        notification.className = `notification ${type}`;
-        
-        const icons = {
-          success: '✅',
-          error: '❌',
-          warning: '⚠️',
-          info: 'ℹ️'
-        };
-        
-        notification.innerHTML = `
-          <div class="notification-icon">${icons[type] || 'ℹ️'}</div>
-          <div class="notification-content">
-            <div class="notification-title">${title}</div>
-            <div class="notification-message">${message}</div>
-          </div>
-          <button class="notification-close" onclick="this.parentElement.remove()">×</button>
-        `;
-        
-        container.appendChild(notification);
-        
-        // Trigger animation
-        setTimeout(() => {
-          notification.classList.add('show');
-        }, 10);
-        
-        // Auto-remove after duration
-        if (duration > 0) {
-          setTimeout(() => {
-            notification.classList.remove('show');
-            setTimeout(() => {
-              if (notification.parentNode) {
-                notification.parentNode.removeChild(notification);
-              }
-            }, 300);
-          }, duration);
-        }
-      }
-      
-      showSuccessMessage(message) {
-        this.showNotification('success', 'Success!', message);
-      }
-      
-      showErrorMessage(message) {
-        this.showNotification('error', 'Error', message);
-      }
-      
-      showWarningMessage(message) {
-        this.showNotification('warning', 'Warning', message);
-      }
-      
-      showInfoMessage(message) {
-        this.showNotification('info', 'Info', message);
-      }
-      
-      viewKeyword(id) {
-        // Could open a modal or navigate to keyword details
-        console.log('Viewing keyword:', id);
-      }
-      
-      escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-      }
-    }
+    <%- include('partials/_main_header') %>
     
-      });
-    }
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <div class="page-header-content">
+                <div class="page-title-section">
+                    <h1 class="page-title"><%= target.username %> Keywords</h1>
+                    <p class="page-subtitle">Manage keywords for <%= target.email %></p>
+                </div>
+            </div>
+        </div>
+    </div>
     
-    // Initialize keywords manager
-    window.keywordsManager = new AdvancedKeywordsManager();
-  </script>
-  </main>
+    <main>
+        <div class="container">
+            <!-- Back Navigation -->
+            <div class="back-navigation">
+                <a href="/admin" class="quick-access-btn">
+                    <div class="btn-icon">🏠</div>
+                    <span class="btn-title">Back to Admin Dashboard</span>
+                </a>
+            </div>
+
+            <!-- Action Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-search"></i>
+                        Keyword Management
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-success" onclick="openAddModal()">
+                            <i class="fas fa-plus"></i>
+                            Add Keyword
+                        </button>
+                        <button class="btn btn-primary" onclick="refreshKeywords()">
+                            <i class="fas fa-refresh"></i>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Keywords Table -->
+            <div class="table-container">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i>
+                        Keywords (<span id="keywordCount"><%= keywords.length %></span>)
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Keyword</th>
+                                <th>Price Range</th>
+                                <th>Format</th>
+                                <th>Category</th>
+                                <th>Seller</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="keywordsTableBody">
+                            <% if (keywords && keywords.length > 0) { %>
+                                <% keywords.forEach(keyword => { %>
+                                    <tr>
+                                        <td>
+                                            <strong><%= keyword.term %></strong>
+                                        </td>
+                                        <td>
+                                            <% if (keyword.min_price || keyword.max_price) { %>
+                                                £<%= keyword.min_price || '0' %> - £<%= keyword.max_price || '∞' %>
+                                            <% } else { %>
+                                                <span class="badge badge-secondary">Any</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <% if (keyword.listing_format) { %>
+                                                <span class="badge <%= keyword.listing_format === 'AUCTION' ? 'badge-warning' : 'badge-success' %>">
+                                                    <%= keyword.listing_format === 'AUCTION' ? 'Auction' : 'Buy It Now' %>
+                                                </span>
+                                            <% } else { %>
+                                                <span class="badge badge-secondary">Any</span>
+                                            <% } %>
+                                        </td>
+                                        <td><%= keyword.category_name || '—' %></td>
+                                        <td>
+                                            <% if (keyword.seller_username) { %>
+                                                <span class="badge <%= keyword.seller_include ? 'badge-success' : 'badge-danger' %>">
+                                                    <%= keyword.seller_include ? 'Include' : 'Exclude' %>
+                                                </span>
+                                                <%= keyword.seller_username %>
+                                            <% } else { %>
+                                                —
+                                            <% } %>
+                                        </td>
+                                        <td><%= new Date(keyword.created_at).toLocaleDateString() %></td>
+                                        <td>
+                                            <div class="button-group">
+                                                <button class="btn btn-outline btn-sm" onclick="editKeyword(<%= keyword.id %>)">
+                                                    <i class="fas fa-edit"></i>
+                                                    Edit
+                                                </button>
+                                                <button class="btn btn-danger btn-sm" onclick="deleteKeyword(<%= keyword.id %>, '<%= keyword.term %>')">
+                                                    <i class="fas fa-trash"></i>
+                                                    Delete
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <% }); %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="7" class="empty-state">
+                                        <div class="empty-state-icon">🔍</div>
+                                        <h3>No Keywords Found</h3>
+                                        <p>This user hasn't created any keywords yet. Click "Add Keyword" to create one.</p>
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Keyword Modal -->
+    <div id="keywordModal" class="modal">
+        <div class="modal-overlay" onclick="closeModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="modalTitle">Add Keyword</h3>
+                    <p class="modal-subtitle" id="modalSubtitle">Create a new keyword for <%= target.username %></p>
+                </div>
+                <button class="btn-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="keywordForm">
+                    <input type="hidden" id="keywordId" name="keywordId">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="term">Keyword *</label>
+                        <input type="text" id="term" name="term" class="form-input" required placeholder="Enter search term">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="min_price">Min Price (£)</label>
+                            <input type="number" id="min_price" name="min_price" class="form-input" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="max_price">Max Price (£)</label>
+                            <input type="number" id="max_price" name="max_price" class="form-input" min="0" step="0.01" placeholder="No limit">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="listing_format">Listing Format</label>
+                        <select id="listing_format" name="listing_format" class="form-select">
+                            <option value="">Any Format</option>
+                            <option value="AUCTION">Auction</option>
+                            <option value="FIXED_PRICE">Buy It Now</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="category_name">Category</label>
+                        <input type="text" id="category_name" name="category_name" class="form-input" placeholder="e.g., Electronics, Clothing">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="seller_username">Seller Username</label>
+                            <input type="text" id="seller_username" name="seller_username" class="form-input" placeholder="eBay username">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="seller_include">Seller Filter</label>
+                            <select id="seller_include" name="seller_include" class="form-select">
+                                <option value="1">Include this seller</option>
+                                <option value="0">Exclude this seller</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="condition_filter">Condition</label>
+                        <select id="condition_filter" name="condition_filter" class="form-select">
+                            <option value="">Any Condition</option>
+                            <option value="NEW">New</option>
+                            <option value="USED_EXCELLENT">Used - Excellent</option>
+                            <option value="USED_VERY_GOOD">Used - Very Good</option>
+                            <option value="USED_GOOD">Used - Good</option>
+                            <option value="USED_ACCEPTABLE">Used - Acceptable</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="location_filter">Location</label>
+                            <input type="text" id="location_filter" name="location_filter" class="form-input" placeholder="e.g., United Kingdom">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="shipping_filter">Shipping</label>
+                            <select id="shipping_filter" name="shipping_filter" class="form-select">
+                                <option value="">Any Shipping</option>
+                                <option value="FREE">Free Shipping</option>
+                                <option value="PAID">Paid Shipping</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveKeyword()" id="saveBtn">
+                    <i class="fas fa-save"></i>
+                    Save Keyword
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Footer -->
-  <footer style="margin-top: 60px; padding: 20px 0; background: var(--surface); border-top: 1px solid var(--border);">
-      <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-              <div style="color: var(--txt-secondary); font-size: 14px;">
-                  © 2025 ReSellerPro. All rights reserved.
-              </div>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                  <div id="status-indicator" style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></div>
-                  <span id="status-text" style="color: var(--txt-secondary); font-size: 14px; font-weight: 500;">ONLINE</span>
-              </div>
-          </div>
-      </div>
-  </footer>
+    <footer style="margin-top: 40px; padding: 20px 0; background: var(--surface); border-top: 1px solid var(--border);">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+                <div style="color: var(--txt-secondary); font-size: 14px;">
+                    © 2025 ReSellerPro. All rights reserved.
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div id="status-indicator" style="width: 8px; height: 8px; background: var(--success); border-radius: 50%;"></div>
+                    <span id="status-text" style="color: var(--success); font-size: 14px; font-weight: 500;">ONLINE</span>
+                </div>
+            </div>
+        </div>
+    </footer>
 
-  <script>
-    // Update status indicator
-    async function updateStatus() {
-      try {
-        const response = await fetch('/health');
-        const data = await response.json();
-        const indicator = document.getElementById('status-indicator');
-        const text = document.getElementById('status-text');
-        
-        if (data.status === 'healthy') {
-          indicator.style.background = 'var(--success)';
-          text.textContent = 'ONLINE';
-          text.style.color = 'var(--success)';
-        } else {
-          indicator.style.background = 'var(--danger)';
-          text.textContent = 'OFFLINE';
-          text.style.color = 'var(--danger)';
+    <script>
+        const userId = <%= target.id %>;
+        let keywords = <%- JSON.stringify(keywords) %>;
+        let currentKeywordId = null;
+
+        // Modal functions
+        function openAddModal() {
+            currentKeywordId = null;
+            document.getElementById('modalTitle').textContent = 'Add Keyword';
+            document.getElementById('modalSubtitle').textContent = 'Create a new keyword for <%= target.username %>';
+            document.getElementById('saveBtn').innerHTML = '<i class="fas fa-save"></i> Save Keyword';
+            clearForm();
+            showModal();
         }
-      } catch (error) {
-        const indicator = document.getElementById('status-indicator');
-        const text = document.getElementById('status-text');
-        indicator.style.background = 'var(--danger)';
-        text.textContent = 'OFFLINE';
-        text.style.color = 'var(--danger)';
-      }
-    }
 
-    // Update status on load and every 30 seconds
-    updateStatus();
-    setInterval(updateStatus, 30000);
-  </script>
+        function editKeyword(keywordId) {
+            const keyword = keywords.find(k => k.id === keywordId);
+            if (!keyword) return;
+
+            currentKeywordId = keywordId;
+            document.getElementById('modalTitle').textContent = 'Edit Keyword';
+            document.getElementById('modalSubtitle').textContent = 'Update keyword: ' + keyword.term;
+            document.getElementById('saveBtn').innerHTML = '<i class="fas fa-save"></i> Update Keyword';
+            
+            // Populate form
+            document.getElementById('keywordId').value = keyword.id;
+            document.getElementById('term').value = keyword.term || '';
+            document.getElementById('min_price').value = keyword.min_price || '';
+            document.getElementById('max_price').value = keyword.max_price || '';
+            document.getElementById('listing_format').value = keyword.listing_format || '';
+            document.getElementById('category_name').value = keyword.category_name || '';
+            document.getElementById('seller_username').value = keyword.seller_username || '';
+            document.getElementById('seller_include').value = keyword.seller_include ? '1' : '0';
+            document.getElementById('condition_filter').value = keyword.condition_filter || '';
+            document.getElementById('location_filter').value = keyword.location_filter || '';
+            document.getElementById('shipping_filter').value = keyword.shipping_filter || '';
+            
+            showModal();
+        }
+
+        function showModal() {
+            const modal = document.getElementById('keywordModal');
+            modal.classList.add('show');
+            
+            // Lock body scroll
+            document.body.style.overflow = 'hidden';
+            document.body.style.position = 'fixed';
+            document.body.style.top = `-${window.scrollY}px`;
+            document.body.style.width = '100%';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('keywordModal');
+            modal.classList.remove('show');
+            
+            // Restore body scroll
+            const scrollY = document.body.style.top;
+            document.body.style.overflow = '';
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.width = '';
+            if (scrollY) {
+                window.scrollTo(0, parseInt(scrollY || '0') * -1);
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('keywordForm').reset();
+            document.getElementById('keywordId').value = '';
+        }
+
+        async function saveKeyword() {
+            const form = document.getElementById('keywordForm');
+            const formData = new FormData(form);
+            
+            const data = {
+                term: formData.get('term')?.trim(),
+                min_price: formData.get('min_price') || null,
+                max_price: formData.get('max_price') || null,
+                listing_format: formData.get('listing_format') || null,
+                category_name: formData.get('category_name')?.trim() || null,
+                seller_username: formData.get('seller_username')?.trim() || null,
+                seller_include: formData.get('seller_include') === '1',
+                condition_filter: formData.get('condition_filter') || null,
+                location_filter: formData.get('location_filter')?.trim() || null,
+                shipping_filter: formData.get('shipping_filter') || null
+            };
+
+            if (!data.term) {
+                alert('Please enter a keyword term');
+                return;
+            }
+
+            const saveBtn = document.getElementById('saveBtn');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            saveBtn.disabled = true;
+
+            try {
+                const url = currentKeywordId 
+                    ? `/admin/keywords/${userId}/${currentKeywordId}`
+                    : `/admin/keywords/${userId}`;
+                
+                const method = currentKeywordId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    closeModal();
+                    await refreshKeywords();
+                    showNotification(currentKeywordId ? 'Keyword updated successfully' : 'Keyword added successfully', 'success');
+                } else {
+                    // Handle special Telegram configuration error
+                    if (result.error_type === 'telegram_required') {
+                        showNotification(
+                            result.message + ' You can configure the user\'s Telegram settings from the admin dashboard.',
+                            'error'
+                        );
+                    } else {
+                        showNotification(result.message || 'Failed to save keyword', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Error saving keyword:', error);
+                showNotification('Network error occurred', 'error');
+            } finally {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            }
+        }
+
+        async function deleteKeyword(keywordId, keywordTerm) {
+            if (!confirm(`Are you sure you want to delete the keyword "${keywordTerm}"? This action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/keywords/${userId}/${keywordId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    await refreshKeywords();
+                    showNotification('Keyword deleted successfully', 'success');
+                } else {
+                    showNotification(result.message || 'Failed to delete keyword', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting keyword:', error);
+                showNotification('Network error occurred', 'error');
+            }
+        }
+
+        async function refreshKeywords() {
+            try {
+                const response = await fetch(`/admin/keywords/${userId}`);
+                const result = await response.json();
+                
+                keywords = result.keywords;
+                updateKeywordsTable();
+                document.getElementById('keywordCount').textContent = keywords.length;
+            } catch (error) {
+                console.error('Error refreshing keywords:', error);
+                showNotification('Failed to refresh keywords', 'error');
+            }
+        }
+
+        function updateKeywordsTable() {
+            const tbody = document.getElementById('keywordsTableBody');
+            
+            if (keywords.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <div class="empty-state-icon">🔍</div>
+                            <h3>No Keywords Found</h3>
+                            <p>This user hasn't created any keywords yet. Click "Add Keyword" to create one.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = keywords.map(keyword => `
+                <tr>
+                    <td><strong>${escapeHtml(keyword.term)}</strong></td>
+                    <td>
+                        ${keyword.min_price || keyword.max_price ? 
+                            `£${keyword.min_price || '0'} - £${keyword.max_price || '∞'}` : 
+                            '<span class="badge badge-secondary">Any</span>'
+                        }
+                    </td>
+                    <td>
+                        ${keyword.listing_format ? 
+                            `<span class="badge ${keyword.listing_format === 'AUCTION' ? 'badge-warning' : 'badge-success'}">
+                                ${keyword.listing_format === 'AUCTION' ? 'Auction' : 'Buy It Now'}
+                            </span>` : 
+                            '<span class="badge badge-secondary">Any</span>'
+                        }
+                    </td>
+                    <td>${escapeHtml(keyword.category_name) || '—'}</td>
+                    <td>
+                        ${keyword.seller_username ? 
+                            `<span class="badge ${keyword.seller_include ? 'badge-success' : 'badge-danger'}">
+                                ${keyword.seller_include ? 'Include' : 'Exclude'}
+                            </span>
+                            ${escapeHtml(keyword.seller_username)}` : 
+                            '—'
+                        }
+                    </td>
+                    <td>${new Date(keyword.created_at).toLocaleDateString()}</td>
+                    <td>
+                        <div class="button-group">
+                            <button class="btn btn-outline btn-sm" onclick="editKeyword(${keyword.id})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteKeyword(${keyword.id}, '${escapeHtml(keyword.term)}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message, type = 'info') {
+            // Simple notification system
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 10000;
+                transition: all 0.3s ease;
+                background: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--primary)'};
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Status indicator update
+        async function updateStatus() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                const indicator = document.getElementById('status-indicator');
+                const text = document.getElementById('status-text');
+                
+                if (data.status === 'healthy') {
+                    indicator.style.background = 'var(--success)';
+                    text.textContent = 'ONLINE';
+                    text.style.color = 'var(--success)';
+                } else {
+                    indicator.style.background = 'var(--danger)';
+                    text.textContent = 'OFFLINE';
+                    text.style.color = 'var(--danger)';
+                }
+            } catch (error) {
+                const indicator = document.getElementById('status-indicator');
+                const text = document.getElementById('status-text');
+                indicator.style.background = 'var(--danger)';
+                text.textContent = 'OFFLINE';
+                text.style.color = 'var(--danger)';
+            }
+        }
+
+        // Update status on load and every 30 seconds
+        updateStatus();
+        setInterval(updateStatus, 30000);
+    </script>
 </body>
 </html>
